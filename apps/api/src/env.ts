@@ -7,10 +7,12 @@ export interface Env {
   BETTER_AUTH_URL: string;
   /** Anything other than "development" is treated as production (wrangler.jsonc defaults to "production"). */
   ENVIRONMENT?: 'development' | 'production';
-  /** Recognises meal photos. Without it the app does not offer them. */
+  /** Recognises meal photos and answers in the diet assistant. Without it the app offers neither. */
   DEEPSEEK_API_KEY?: string;
   /** A DeepSeek model that reads images (wrangler.jsonc). */
   MEAL_PHOTO_MODEL: string;
+  /** The DeepSeek model of the diet assistant (wrangler.jsonc). */
+  ASSISTANT_MODEL: string;
 }
 
 /** Hono environment. `user` / `session` are set by the `requireSession` middleware. */

@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import type { ReactNode, Ref } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { tokens } from '../theme/tokens';
 
@@ -9,25 +9,38 @@ type ScreenProps = {
   children: ReactNode;
   centered?: boolean;
   inTabs?: boolean;
+  /** The content is at least as tall as the screen, so a child with `flexGrow` takes the space that is left. */
+  fill?: boolean;
   /** Pinned to the bottom above the content, whatever is scrolled (a short-lived result line). */
   overlay?: ReactNode;
+  /** Stays under the scrolling content and above the keyboard (the chat's input). */
+  footer?: ReactNode;
+  scrollRef?: Ref<ScrollViewInstance>;
 };
 
 /**
  * Full-screen container: safe area, keyboard avoidance and scrolling for form screens.
  * `inTabs`: the tab bar already covers the bottom inset, so leave it out.
  */
-export function Screen({ children, centered = false, inTabs = false, overlay }: ScreenProps) {
+export function Screen({ children, centered = false, inTabs = false, fill = false, overlay, footer, scrollRef }: ScreenProps) {
   return (
     <SafeAreaView style={styles.safe} edges={inTabs ? TAB_SCREEN_EDGES : undefined}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
+          ref={scrollRef}
           indicatorStyle="white"
+          // A page that fits does not move while something on it is dragged.
+          alwaysBounceVertical={!fill}
           contentContainerStyle={[styles.content, centered && styles.centered]}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={styles.column}>{children}</View>
+          <View style={[styles.column, fill && styles.fill]}>{children}</View>
         </ScrollView>
+        {footer ? (
+          <View style={styles.footer}>
+            <View style={styles.column}>{footer}</View>
+          </View>
+        ) : null}
         {overlay ? (
           // Taps go through to what is under it.
           <View pointerEvents="none" style={styles.overlay}>
@@ -62,6 +75,15 @@ const styles = StyleSheet.create({
     maxWidth: 480,
     alignSelf: 'center',
     gap: tokens.space.lg,
+  },
+  fill: {
+    flexGrow: 1,
+  },
+  footer: {
+    paddingHorizontal: tokens.space.lg,
+    paddingVertical: tokens.space.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: tokens.color.cardBorder,
   },
   overlay: {
     position: 'absolute',

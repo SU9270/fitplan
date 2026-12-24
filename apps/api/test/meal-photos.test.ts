@@ -2,10 +2,11 @@ import Anthropic from '@anthropic-ai/sdk';
 import { describe, expect, it } from 'vitest';
 import usdaZhCsv from '../data/usda-zh.csv?raw';
 import { parseZhNames } from '../src/foods/usda-import';
-import { foodOptions, type FoodOption } from '../src/meal-photos/food-options';
+import { foodOptions, type FoodOption } from '../src/foods/food-options';
 import { JSON_FORMAT, systemPrompt, USER_PROMPT } from '../src/meal-photos/prompt';
 import { cleanRecognition } from '../src/meal-photos/recognition';
-import { recognizeMeal, type MessagesClient } from '../src/meal-photos/recognize';
+import type { MessagesClient } from '../src/ai/ask-json';
+import { recognizeMeal } from '../src/meal-photos/recognize';
 
 const VEGETABLES = 'Vegetables and Vegetable Products';
 const listed = (nameZh: string, category: string | null = null) => ({ id: `id-${nameZh}`, nameZh, category });
@@ -34,8 +35,8 @@ describe('foodOptions', () => {
       { code: 2, id: 'id-b', nameZh: 'b' },
       { code: 3, id: 'id-c', nameZh: 'c' },
     ];
-    expect(foodOptions(foods)).toEqual(expected);
-    expect(foodOptions([...foods].reverse())).toEqual(expected);
+    expect(foodOptions(foods)).toMatchObject(expected);
+    expect(foodOptions([...foods].reverse())).toMatchObject(expected);
   });
 
   it('leaves no dry noodles or raw meat of the shipped names', () => {

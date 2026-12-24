@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { FoodOption } from './food-options.ts';
+import type { FoodOption } from '../foods/food-options.ts';
 
 /**
  * What the model returns. Structured outputs cannot enforce lengths, so those are checked in

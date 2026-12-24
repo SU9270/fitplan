@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_MEAL_SHARES } from './constants';
 import {
   dayGap,
+  gapLevels,
   mealTargets,
   plateSlot,
   suggestDayAdjustments,
@@ -303,5 +304,27 @@ describe('suggestDayAdjustments', () => {
     const first = suggestDayAdjustments(input);
     expect(first[0]).toMatchObject({ reason: 'protein', quantity: 2 });
     expect(suggestDayAdjustments({ ...input, candidates: [...candidates].reverse() })).toEqual(first);
+  });
+});
+
+describe('gapLevels', () => {
+  const target = { kcal: 2000, proteinG: 100, carbsG: 200, fatG: 60 };
+
+  it('says how short the day is without numbers, and never that something was too much', () => {
+    expect(gapLevels(target, { kcal: 2600, proteinG: 90, carbsG: 120, fatG: 29 })).toEqual({
+      kcal: 'enough',
+      proteinG: 'enough', // −10 % still counts as met
+      carbsG: 'short',
+      fatG: 'very_short',
+    });
+  });
+
+  it('is very short below half of the target, not at half', () => {
+    expect(gapLevels(target, { kcal: 1000, proteinG: 49.9, carbsG: 0, fatG: 30 })).toEqual({
+      kcal: 'short',
+      proteinG: 'very_short',
+      carbsG: 'very_short',
+      fatG: 'short',
+    });
   });
 });

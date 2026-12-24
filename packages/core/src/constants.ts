@@ -111,6 +111,12 @@ export const PROTEIN_SLOT_MIN_ENERGY_SHARE = 0.3;
 /** Within ±10 % of the daily target counts as met (requirements §3.3 says it per meal). */
 export const GAP_TOLERANCE = 0.1;
 /**
+ * Having eaten less than this share of a daily target is "very short" for the diet assistant,
+ * which is told in words how the day stands, never in numbers. Our own choice: half a target is
+ * more than one meal can be expected to make up.
+ */
+export const VERY_SHORT_SHARE = 0.5;
+/**
  * The day's feedback ("今天还差…") shows once this meal has something logged: the last main meal,
  * so the feedback comes at the end of the day. Meals are not compared one by one: people split
  * the day differently (differs from requirements §3.3, which gives feedback per meal).

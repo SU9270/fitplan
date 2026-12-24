@@ -11,7 +11,7 @@
   - `apps/api`：Hono，跑在 Cloudflare Workers；D1（SQLite）+ Drizzle；Better Auth
   - `packages/core`：纯计算，包括目标计算、四格盘子、缺口反馈、调整建议、食物库分组
   - `packages/validators`：Zod 校验规则
-- 「AI」在需求文档里只用于后台为灵感库起草内容（不碰营养数字，也不直接面向用户），这部分还没做。唯一直接面向用户的 AI 是拍照记录（见「现状」），它同样不碰营养数字。目前的代码由负责人指挥 Claude Code 写成。
+- 「AI」在需求文档里只用于后台为灵感库起草内容（不碰营养数字，也不直接面向用户），灵感库 2026-12-24 起不做了。直接面向用户的 AI 有两个：拍照记录和饮食助手（见「现状」），都不碰营养数字。目前的代码由负责人指挥 Claude Code 写成。
 
 ## 现状（2026-12-24）
 
@@ -39,6 +39,10 @@
   - 设计见 `docs/superpowers/specs/2026-12-23-photo-logging-design.md`，做法见 `docs/superpowers/plans/2026-12-24-photo-logging-steps-2-3.md`；服务器代码在 `apps/api/src/meal-photos/`，手机端在 `apps/mobile/src/photo/` 和 `app/food/photo.tsx`
   - 准确度只测了 5 张照片，平均认对 75%，没到原来定的 80%；负责人没有更多照片，决定先做出来。所以核对页必须好改，不要去掉核对这一步
   - 拉取后要运行一次 `pnpm install`（新加了三个 Expo 包），迁移 `0009` 会在 `pnpm dev` 启动时自动应用。密钥 `DEEPSEEK_API_KEY` 放在 `apps/api/.dev.vars`；没有密钥时 App 不显示拍照按钮
+- **饮食助手**（2026-12-24 做完，代替原计划的灵感库）：底部标签「助手」。问吃什么 → 最多 2 张餐食卡片 → 核对页 → 记进这一餐；问怎么用 → 步骤加跳转按钮。模型是 DeepSeek（`ASSISTANT_MODEL`）。
+  - 设计见 `docs/superpowers/specs/2026-12-24-diet-assistant-design.md`，做法见 `docs/superpowers/plans/2026-12-24-diet-assistant.md`，回答的测试方法和结果见 `docs/assistant-eval.md`；服务器代码在 `apps/api/src/assistant/`，和拍照共用的部分在 `apps/api/src/ai/`，手机端在 `apps/mobile/src/assistant/` 和 `app/(tabs)/assistant.tsx`
+  - 迁移 `0010`（`pnpm dev` 启动时自动应用）。拉取后**必须**重新运行一次 `food:import`，否则食物都没有过敏标注，有过敏的人得不到任何推荐
+  - `usda-zh.csv` 新加两列：`usual_portion`（第一次记这样食物时默认的份量）和 `contains`（含哪些过敏原、猪肉、牛肉；`none` 是都没有，`unsure` 是不确定）。标注由 AI 标了两遍，两遍不一致的写成 `unsure`，**上线前要有人看一遍**
 - 还没部署，没有真实用户。`apps/api/wrangler.jsonc` 里的 D1 `database_id` 仍是占位值。
 
 ## 负责人的工作方式
@@ -75,6 +79,16 @@
   - 「全天还没有蔬菜」只在全天都没有蔬菜时提示
   - 只提醒缺的，不提醒多的（2026-11-22 负责人定的）：没有缺的就整张卡片都不显示，不写「全天已吃够」「比全天目标多」；展开后吃多的项算进「已够」；建议里也不再有「把米饭减半」这类减量建议
 - **拍照记录**（负责人 2026-12-23、12-24 定的）：AI 只认食物，不估克数，不给任何营养数字；份量先填常用的，用户核对后才存。照片不保存，日志里不记照片、食物名和 AI 的回答。照片发给谁写在同意页里，换 AI 公司或改说明时要改 `PHOTO_CONSENT_VERSION`，让用户重新同意。每人每天 20 次（`MEAL_PHOTOS_PER_DAY`）。
+- **饮食助手**（负责人 2026-12-24 定的）：
+  - 名字不叫「营养师」，也不说自己是医生或营养师；不贴「推荐吃 / 不推荐吃」
+  - AI 只挑食物、写文字，不给热量和克数。带数字的句子服务器会去掉，卡片上的千卡由食物数据库算
+  - 记进日记前必须经过核对页，AI 不能自己记
+  - 过敏和忌口在第一次打开助手时问。不合适的食物在发给 AI 之前就去掉；有过敏时 `unsure` 的食物也去掉。自己写的忌口由 `assistant/avoid-text.ts` 识别，拿不准时宁可多去掉。不要改成「告诉 AI 别推荐」
+  - 过敏页是**滑卡片**（2026-12-24 负责人从 7 个设计里选的，嫌原来的像表格）：一张卡片一种食物，左滑不能吃、右滑能吃，最后一页核对再保存。「能吃」「不能吃」两个按钮故意长得一样，都不用黄色。逻辑在 `assistant/allergy-cards.ts`，手势和动画在 `components/allergy-deck.tsx`；大图在 `assets/allergens/`，底色必须和 `tokens.color.paper` 一样，改了这个颜色要重新生成（见 `docs/food-library-images.md`）
+  - 没同意、没选过敏、问卷里勾了健康情况的人，不会有任何内容发给 AI，只能看常见问题
+  - 三处提示不要去掉（设计文档第 6 节）：聊天页底部「助手是 AI……」、卡片下面「有过敏请自己再确认」、自己写的忌口下面「不保证没有」
+  - 聊天内容不保存，日志不记消息、食物名和回答。同意说明改了要改 `ASSISTANT_CONSENT_VERSION`。每人每天 30 次（`ASSISTANT_MESSAGES_PER_DAY`）
+  - **改了 App 的功能或按钮名字，要一起改两份使用说明**：`apps/api/src/assistant/guide.ts`（给 AI 看）和 `zh.ts` / `en.ts` 里的 `assistant.faq.*`（给用户看）。测试只检查引号里的按钮名存在，步骤对不对要自己看。改完提示词或说明要重跑 `assistant:eval`
 - 问卷**不问**怀孕或哺乳。`pregnantOrNursing` 字段保留，App 总是提交 `false`，这是负责人明确的决定。
 - 营养素未知时存 `NULL`，不存 0；日记记录和「我的餐」保存营养**快照**。
 - 迁移只用 `ALTER TABLE … ADD COLUMN`。SQLite 给已有表加 `CHECK` 约束要重建整张表，所以合法性交给 Zod 校验。唯一的例外是 `0008`（2026-11-22，为了馒头给 `foods` 加 `cn_fct` 来源，负责人同意）。以后真要重建表，照它的写法做，不要直接用 drizzle-kit 生成的版本：D1 的迁移跑在事务里，`PRAGMA foreign_keys=OFF` 不起作用，`DROP TABLE` 会触发所有 ON DELETE（删掉份量、收藏，清空日记里的食物链接）。必须先把子表的数据存到临时表，重建后再放回去，并用 `test/food-source-migration.test.ts` 那样的测试验证。
@@ -82,6 +96,7 @@
 - 所有用户可见的文字都放进 `apps/mobile/src/i18n/zh.ts` 和 `en.ts`，两份的键必须一致。
 - 常用份量的名字在中文界面显示中文（2026-12-24 负责人定的）：数据库里仍是 USDA 原文，显示时由 `apps/mobile/src/i18n/portion-zh.ts` 翻译，英寸尺寸不显示。有不认识的词就整条显示英文，不猜；新加食物后要看一遍它的份量名，缺的词补进词表和测试。用户自己写的份量名不翻译。
 - 请求一律走 `apps/mobile/src/lib/request.ts` 的 `call()` 和 `failureText()`：它把失败分成网络、服务器、等太久、版本不一致、输入不对、未同意、不存在、次数用完几类，并用 `console.warn` 打到 Metro 终端。判断断网用 `lib/network-error.ts`，不要写 `instanceof TypeError`：Expo 换掉了全局的 `fetch`，连不上时抛的是它自己的 `FetchError`。
+- 新加食物时，`usual_portion` 和 `contains` 也要填，测试会检查。
 - 食物库的食物在 `apps/api/data/usda-zh.csv` 和 `cn-foods.csv` 的 `library` 列里标出。图片放在 `apps/mobile/assets/library/<key>.png`，并在 `apps/mobile/src/library/images.ts` 里登记；测试会检查这三处一致。
 
 ## 开发环境里的坑（云端容器）
@@ -97,7 +112,7 @@
 ## 下一步候选（按负责人说过的顺序）
 
 0. 拍照记录收尾：真手机测试用 `pnpm dev --phone`，步骤在 README「在真 iPhone 上试」（负责人现在的 Wi-Fi 连不上，要用 iPhone 热点）；攒到更多照片后再测准确度（`docs/photo-eval.md`）。
-1. 第 4 阶段「灵感库」。开工前要负责人决定四件事：内容从哪里来、配图、首批做多少套、问卷要不要加忌口和可用厨具。
+1. 饮食助手收尾：负责人看 10 个「吃什么」的回答合不合理（要 8 个以上说得过去）、有人把过敏标注看一遍、在真 iPhone 上试、上线前请懂法律的人看设计文档第 3 节。
 2. 「午餐和晚餐接住早餐没吃够的部分」：2026-11-22 反馈改成按全天给以后，这一项不用再做（早餐少吃的自然算进全天还差的量里）。
 3. 部署（Cloudflare）和邀请制试点（目标 50–200 人）。
 4. 「定期问体重，重新调整计划」（2026-11-21 负责人提出，只是想法，还没定方案，先别写代码）：App 定期询问用户体重变轻了还是变重了，再据此重新调整整个计划（每日目标等）。动手前要和负责人确认：多久问一次，用户是填具体体重还是只选变轻 / 变重，以及调整是自动生效还是先让用户确认。

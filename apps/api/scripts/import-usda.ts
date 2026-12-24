@@ -76,6 +76,11 @@ if (data.unmatchedSuggestPortions.length > 0) {
     `data/usda-zh.csv suggest_portion labels without a matching portion (fix the label):\n  ${data.unmatchedSuggestPortions.join('\n  ')}`,
   );
 }
+if (data.unmatchedUsualPortions.length > 0) {
+  fail(
+    `data/usda-zh.csv usual_portion labels without a matching portion (fix or fill in the label):\n  ${data.unmatchedUsualPortions.join('\n  ')}`,
+  );
+}
 const suggestable = data.foods.filter((f) => f.suggestPortionId !== null).length;
 console.log(`Suggestion candidates: ${suggestable}`);
 if (data.unmatchedNdbNumbers.length > 0) {

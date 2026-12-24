@@ -1,32 +1,20 @@
-import { MAX_BATCH_ITEMS } from '@fitplan/validators';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
-import { Card, CardHeader } from '../../components/card';
-import { ErrorText, PrimaryButton, SoftButton, TextButton } from '../../components/form';
-import { ReviewFoodCard } from '../../components/review-food';
+import { ErrorText, PrimaryButton, TextButton } from '../../components/form';
+import { MealReview } from '../../components/meal-review';
 import { Screen } from '../../components/screen';
 import { ScreenHeader } from '../../components/screen-header';
+import type { MealPhotoItem } from '../../diary/api-types';
 import { localDate } from '../../diary/dates';
 import { dateParam, mealParam } from '../../diary/route-params';
 import { useLocale } from '../../i18n';
 import { api } from '../../lib/api';
 import { call, failureText, problemOfThrown, type Failure } from '../../lib/request';
-import { createInFlightGuard } from '../../onboarding/in-flight';
-import { currentPhoto, requestFood, setCurrentPhoto } from '../../photo/hand-over';
-import {
-  addOrReplace,
-  changeAmount,
-  missingCount,
-  removeRow,
-  reviewItems,
-  reviewTotal,
-  rowsFrom,
-  type ReviewRow,
-} from '../../photo/review';
+import { currentPhoto, setCurrentPhoto } from '../../photo/hand-over';
 import { tokens } from '../../theme/tokens';
 
-type Asked = { state: 'asking' } | { state: 'failed'; failure: Failure } | { state: 'empty' } | { state: 'review' };
+type Asked = { state: 'asking' } | { state: 'failed'; failure: Failure } | { state: 'empty' } | { state: 'review'; items: MealPhotoItem[] };
 
 /** The foods recognised in the photo, for the user to correct; nothing is logged before 「添加到…」. */
 export default function PhotoReview() {
@@ -36,10 +24,6 @@ export default function PhotoReview() {
   const meal = mealParam(params.meal);
   const [photo] = useState(currentPhoto);
   const [asked, setAsked] = useState<Asked>({ state: 'asking' });
-  const [rows, setRows] = useState<ReviewRow[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [saveFailure, setSaveFailure] = useState<Failure | null>(null);
-  const [runExclusive] = useState(createInFlightGuard);
   /** Counts up on every question and on leaving, so a late answer changes nothing. */
   const question = useRef(0);
 
@@ -58,8 +42,7 @@ export default function PhotoReview() {
     try {
       const { items } = await out.res.json();
       if (mine !== question.current) return;
-      setRows(rowsFrom(items));
-      setAsked({ state: items.length > 0 ? 'review' : 'empty' });
+      setAsked(items.length > 0 ? { state: 'review', items } : { state: 'empty' });
     } catch (thrown) {
       // The connection broke halfway through the answer.
       if (mine !== question.current) return;
@@ -76,34 +59,6 @@ export default function PhotoReview() {
   }, [ask]);
 
   if (!photo) return <Redirect href="/today" />;
-
-  /** The list is fixed while it is being saved: a change now would be on screen, but not logged. */
-  function edit(change: (rows: ReviewRow[]) => ReviewRow[]) {
-    if (!busy) setRows(change);
-  }
-
-  /** Pick a food in the search page: for the row `key`, or as a new one. */
-  function pick(key: string | null) {
-    if (busy) return;
-    requestFood((food) => setRows((current) => addOrReplace(current, key, food)));
-    router.push({ pathname: '/food/search', params: { pick: '1', date, meal } });
-  }
-
-  const items = reviewItems(rows);
-  const total = reviewTotal(rows);
-  const missing = missingCount(rows);
-
-  function save() {
-    if (!items || items.length === 0) return;
-    void runExclusive(async () => {
-      setBusy(true);
-      setSaveFailure(null);
-      const out = await call('photo.saveError', () => api.api.diary.entries.batch.$post({ json: { date, meal, items } }));
-      setBusy(false);
-      if (out.kind === 'failed') setSaveFailure(out.failure);
-      if (out.kind === 'ok') router.dismissTo('/today');
-    });
-  }
 
   return (
     <Screen>
@@ -142,35 +97,7 @@ export default function PhotoReview() {
         </>
       ) : null}
 
-      {asked.state === 'review' ? (
-        <>
-          <Text style={styles.muted}>{t('photo.hint')}</Text>
-          {rows.map((row) => (
-            <ReviewFoodCard
-              key={row.key}
-              row={row}
-              onReplace={() => pick(row.key)}
-              onRemove={() => edit((current) => removeRow(current, row.key))}
-              onChangeAmount={(amount) => edit((current) => changeAmount(current, row.key, amount))}
-            />
-          ))}
-          {rows.length < MAX_BATCH_ITEMS ? (
-            <SoftButton dashed title={`+ ${t('photo.addMore')}`} onPress={() => pick(null)} />
-          ) : null}
-          <Card>
-            <CardHeader label={t('photo.total')} title={String(total.kcal)} unit={t('diary.kcalUnit')} />
-          </Card>
-          {total.unknown ? <Text style={styles.muted}>{t('photo.totalUnknown')}</Text> : null}
-          {missing > 0 ? <Text style={styles.muted}>{t('photo.notLogged', { n: missing })}</Text> : null}
-          <ErrorText message={saveFailure && failureText(saveFailure, t)} />
-          <PrimaryButton
-            title={t('food.addTo', { meal: t(`meal.${meal}`) })}
-            onPress={save}
-            busy={busy}
-            disabled={!items || items.length === 0}
-          />
-        </>
-      ) : null}
+      {asked.state === 'review' ? <MealReview items={asked.items} date={date} meal={meal} hint={t('photo.hint')} /> : null}
     </Screen>
   );
 }

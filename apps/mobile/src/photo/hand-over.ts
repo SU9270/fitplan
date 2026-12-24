@@ -11,6 +11,18 @@ export function setCurrentPhoto(next: Photo | null): void {
   photo = next;
 }
 
+let meal: readonly ReviewFood[] | null = null;
+
+/** The foods of the assistant's card that the review page works on. */
+export const currentMeal = (): readonly ReviewFood[] | null => meal;
+export function setCurrentMeal(foods: readonly ReviewFood[]): void {
+  meal = foods;
+}
+/** The page that showed `foods` is gone. Another card may have been opened by then: that one stays. */
+export function forgetMeal(foods: readonly ReviewFood[]): void {
+  if (meal === foods) meal = null;
+}
+
 let receive: ((food: ReviewFood) => void) | null = null;
 
 /** Ask the search page (opened with `pick`) for one food. Going back without one calls nothing. */

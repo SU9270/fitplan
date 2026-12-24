@@ -14,4 +14,7 @@ export type MealPhotoItem = InferResponseType<(typeof api.api)['meal-photos']['r
 /** What the review page needs of a food; `FoodDetail` has it too. */
 export type ReviewFood = NonNullable<MealPhotoItem['food']>;
 export type PhotoStatus = InferResponseType<(typeof api.api)['meal-photos']['status']['$get'], 200>;
+export type AssistantStatus = InferResponseType<typeof api.api.assistant.status.$get, 200>;
+/** `answer` null: the model gave nothing usable. */
+export type AssistantReply = InferResponseType<typeof api.api.assistant.messages.$post, 200>;
 export type MealTemplate = InferResponseType<(typeof api.api)['meal-templates']['$get'], 200>['templates'][number];

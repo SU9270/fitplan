@@ -87,8 +87,11 @@ export function SoftButton({ title, onPress, accessibilityLabel, disabled = fals
 
 type TextButtonProps = ButtonProps & {
   accessibilityLabel?: string;
-  /** quiet: gray, for ways out (back, cancel, sign out, language) that should not compete with the screen's actions. */
-  tone?: 'primary' | 'quiet';
+  /**
+   * quiet: gray, for ways out (back, cancel, sign out, language) that should not compete with the
+   * screen's actions. plain: white, for an answer that yellow would seem to recommend.
+   */
+  tone?: 'primary' | 'quiet' | 'plain';
 };
 
 /** Low-emphasis text action (links between screens, language switch, sign-out). */
@@ -103,7 +106,7 @@ export function TextButton({ title, onPress, accessibilityLabel, disabled = fals
       onPress={onPress}
       style={({ pressed }) => [styles.textButton, pressed && styles.pressed, disabled && styles.inactive]}
     >
-      <Text style={[styles.textButtonText, tone === 'quiet' && styles.textButtonQuiet]}>{title}</Text>
+      <Text style={[styles.textButtonText, tone === 'quiet' && styles.textButtonQuiet, tone === 'plain' && styles.textButtonPlain]}>{title}</Text>
     </Pressable>
   );
 }
@@ -196,6 +199,9 @@ const styles = StyleSheet.create({
   textButtonQuiet: {
     color: tokens.color.textSecondary,
     fontWeight: tokens.fontWeight.medium,
+  },
+  textButtonPlain: {
+    color: tokens.color.text,
   },
   error: {
     color: tokens.color.danger,

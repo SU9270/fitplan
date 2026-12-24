@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { createAuth } from './auth';
 import type { AppEnv } from './env';
 import { handleError } from './errors';
+import { assistantRoutes } from './routes/assistant';
 import { diaryRoutes } from './routes/diary';
 import { foodRoutes } from './routes/foods';
 import { meRoutes } from './routes/me';
@@ -15,7 +16,8 @@ const app = new Hono<AppEnv>()
   .route('/api/foods', foodRoutes)
   .route('/api/diary', diaryRoutes)
   .route('/api/meal-templates', templateRoutes)
-  .route('/api/meal-photos', mealPhotoRoutes);
+  .route('/api/meal-photos', mealPhotoRoutes)
+  .route('/api/assistant', assistantRoutes);
 
 app.onError(handleError);
 

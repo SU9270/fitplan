@@ -116,6 +116,15 @@ glaze, like a ceramic toy food.
 | 76 | `cantaloupe.png` | 哈密瓜 | cantaloupe melon cut in half showing orange flesh and netted rind |
 | 77 | `mantou.png` | 馒头 | pair of plain round white Chinese steamed buns (mantou), smooth soft domed tops（另加 no plate, no steamer basket） |
 
+## 过敏卡片的大图（9 张）
+
+过敏页每张卡片一张大图，放在 `apps/mobile/assets/allergens/<过敏原>.png`，在 `apps/mobile/src/assistant/allergen-images.ts` 里登记。和上面的 77 张分开放，因为尺寸和底色不同，芝麻也不是食物库里的食物。
+
+- **720 × 720**，255 色加一个底色，每张约 100 KB，共 1 MB。食物同样占 76%
+- 底色是卡片的纸色 `#F4F1EA`（`tokens.color.paper`），不是白色，所以卡片上看不到方框。改了这个颜色要重新生成
+- 用原图和 `food-images-gpt/to-card.py` 生成：`python3 to-card.py <输出文件夹> peanut_butter=peanut walnuts=tree_nut greek_yogurt=milk egg=egg salmon=fish shrimp=shellfish edamame=soy whole_wheat_bread=wheat sesame=sesame`
+- 芝麻是 2026-12-24 新生成的，参考图用奇亚籽。提示词把开头换成 `A single small neat pile of toasted golden sesame seeds, individual teardrop-shaped seeds clearly visible,`，其余和上面一样
+
 ## USDA 没有的食物
 
 USDA SR Legacy 里没有的中国常见食物（目前只有馒头），营养数据用《中国食物成分表》，写在 `apps/api/data/cn-foods.csv`：每 100 克的热量和营养素（空着表示未知，存 NULL，不写 0）、一个份量（如 `1 medium`, 100 克）、`reference` 列写明数字出自哪个条目。`food:import` 会把它们和 USDA 食物一起导入，来源记为 `cn_fct`，食物页显示「数据来源：中国食物成分表」。`category` 填一个 USDA 分类名（馒头填 `Baked Products`），这样盘子分格和「早餐、加餐只推荐轻食」的规则把它当作同类 USDA 食物处理。这些食物排在食物库每组的最后。

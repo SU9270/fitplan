@@ -17,6 +17,7 @@ import {
   SUGGESTION_PORTION_STEP,
   VEGETABLE_CATEGORIES,
   VEGETABLE_SUGGESTION_GRAMS,
+  VERY_SHORT_SHARE,
 } from './constants';
 import { scaleNutrients, sumNutrients } from './nutrition';
 import type { MacroTargets, Meal, MealShares, Nutrients, PlateSlot } from './types';
@@ -80,6 +81,19 @@ export function dayGap(target: MacroTargets, eaten: MacroTargets): DayGap {
     carbsG: nutrientGap(target.carbsG, eaten.carbsG),
     fatG: nutrientGap(target.fatG, eaten.fatG),
   };
+}
+
+/** How a nutrient stands, in words: too much counts as enough, because only what is missing is mentioned. */
+export type GapLevel = 'enough' | 'short' | 'very_short';
+export type GapLevels = Record<keyof MacroTargets, GapLevel>;
+
+export function gapLevels(target: MacroTargets, eaten: MacroTargets): GapLevels {
+  const gap = dayGap(target, eaten);
+  const level = (key: keyof MacroTargets): GapLevel => {
+    if (gap[key].status !== 'short') return 'enough';
+    return eaten[key] < target[key] * VERY_SHORT_SHARE ? 'very_short' : 'short';
+  };
+  return { kcal: level('kcal'), proteinG: level('proteinG'), carbsG: level('carbsG'), fatG: level('fatG') };
 }
 
 /** A diary entry as the suggestion engine sees it. */

@@ -2,6 +2,7 @@
 // lacks, from the China Food Composition Table), into rows for `foods` and `food_portions`,
 // and those rows into idempotent SQL. Pure (no file system): the CLI in
 // scripts/import-usda.ts reads the files and runs wrangler. See the phase 2 spec, section 2.
+import { CONTAINS_SEPARATOR, parseContains, type ContainsLabel } from './contains.ts';
 import { csvRecords } from './csv.ts';
 import { ALIAS_SEPARATOR, buildSearchText } from './search-text.ts';
 
@@ -45,6 +46,12 @@ export interface ZhName {
   suggestPortion: string | null;
   /** Image key of the food in the library tab (e.g. "salmon"); null = not in the library. */
   library: string | null;
+  /**
+   * Label of an everyday amount ("1 large" for an egg, not USDA's first "1 cup, chopped"). It
+   * becomes the first portion, which the app fills in. Null only when USDA lists no portion.
+   */
+  usualPortion: string | null;
+  contains: ContainsLabel[];
 }
 
 /** Library keys name image files: lowercase letters, digits and underscores. */
@@ -67,6 +74,8 @@ export type UsdaFoodRow = {
   libraryKey: string | null;
   /** Position among the library rows of data/usda-zh.csv (0 = first). */
   libraryRank: number | null;
+  /** `|`-separated labels (foods/contains.ts); null = not labelled. */
+  contains: string | null;
 } & Record<NutrientField, number | null>;
 
 export interface UsdaPortionRow {
@@ -84,7 +93,12 @@ export interface UsdaImport {
   unmatchedNdbNumbers: string[];
   /** `suggest_portion` labels that match none of the food's portions ("<ndb>: <label>"). */
   unmatchedSuggestPortions: string[];
+  /** The same for `usual_portion`, and foods with portions of which none is chosen ("(blank)"). */
+  unmatchedUsualPortions: string[];
 }
+
+/** Before every USDA portion (their numbers start at 0). */
+const USUAL_PORTION_SORT_ORDER = -1;
 
 export const usdaFoodId = (fdcId: number) => `usda-${fdcId}`;
 const usdaPortionId = (portionId: string) => `usda-portion-${portionId}`;
@@ -93,8 +107,8 @@ const usdaPortionId = (portionId: string) => `usda-portion-${portionId}`;
 const normalizeNdb = (ndb: string) => ndb.trim().replace(/^0+(?=\d)/, '');
 
 /**
- * Reads apps/api/data/usda-zh.csv (`ndb_number,name_zh,aliases,suggest_portion,library`). Throws
- * on duplicates, blanks or a malformed library key.
+ * Reads apps/api/data/usda-zh.csv (`ndb_number,name_zh,aliases,suggest_portion,library,
+ * usual_portion,contains`). Throws on duplicates, blanks, a malformed library key or bad labels.
  */
 export function parseZhNames(text: string): ZhName[] {
   const names: ZhName[] = [];
@@ -125,6 +139,8 @@ export function parseZhNames(text: string): ZhName[] {
       aliases,
       suggestPortion: suggestPortion === '' ? null : suggestPortion,
       library: library === '' ? null : library,
+      usualPortion: (r.usual_portion ?? '').trim() || null,
+      contains: parseContains(r.contains ?? '', `usda-zh ${ndbNumber}`),
     });
   }
   return names;
@@ -189,6 +205,7 @@ export function buildUsdaImport(files: UsdaCsvFiles, zhNames: readonly ZhName[])
       omega3EpaDhaG: null,
       libraryKey: zh?.library ?? null,
       libraryRank: libraryRank.get(ndbByFdc.get(fdc) ?? '') ?? null,
+      contains: zh?.contains.join(CONTAINS_SEPARATOR) ?? null,
       kcal: null,
       proteinG: null,
       carbsG: null,
@@ -235,14 +252,21 @@ export function buildUsdaImport(files: UsdaCsvFiles, zhNames: readonly ZhName[])
     portions.push({ id: usdaPortionId(r.id), foodId: food.id, label, grams, sortOrder: parseAmount(r.seq_num) ?? 0 });
   }
 
-  // Resolve each curated suggestion portion label to the food's portion id.
+  // Resolve the curated portion labels to the food's portions.
   const unmatchedSuggestPortions: string[] = [];
+  const unmatchedUsualPortions: string[] = [];
   for (const food of foodsByFdc.values()) {
-    const wanted = zhByFoodId.get(food.id)?.suggestPortion;
-    if (!wanted) continue;
-    const portion = portions.find((p) => p.foodId === food.id && p.label === wanted);
-    if (portion) food.suggestPortionId = portion.id;
-    else unmatchedSuggestPortions.push(`${zhByFoodId.get(food.id)?.ndbNumber}: ${wanted}`);
+    const zh = zhByFoodId.get(food.id);
+    if (!zh) continue;
+    const own = portions.filter((p) => p.foodId === food.id);
+    if (zh.suggestPortion) {
+      const portion = own.find((p) => p.label === zh.suggestPortion);
+      if (portion) food.suggestPortionId = portion.id;
+      else unmatchedSuggestPortions.push(`${zh.ndbNumber}: ${zh.suggestPortion}`);
+    }
+    const usual = own.find((p) => p.label === zh.usualPortion);
+    if (usual) usual.sortOrder = USUAL_PORTION_SORT_ORDER;
+    else if (zh.usualPortion || own.length > 0) unmatchedUsualPortions.push(`${zh.ndbNumber}: ${zh.usualPortion ?? '(blank)'}`);
   }
 
   return {
@@ -250,6 +274,7 @@ export function buildUsdaImport(files: UsdaCsvFiles, zhNames: readonly ZhName[])
     portions,
     unmatchedNdbNumbers: zhNames.map((z) => z.ndbNumber).filter((ndb) => !matchedNdb.has(normalizeNdb(ndb))),
     unmatchedSuggestPortions,
+    unmatchedUsualPortions,
   };
 }
 
@@ -274,6 +299,7 @@ export interface CnFood {
   suggest: boolean;
   /** Image key in the library tab, or null; must equal `key` (one id per food). */
   library: string | null;
+  contains: ContainsLabel[];
 }
 
 const cnFoodId = (key: string) => `cn-${key}`;
@@ -336,6 +362,7 @@ export function parseCnFoods(text: string): CnFood[] {
       portion: { label: portionLabelText, grams: portionGrams },
       suggest: suggestPortion !== '',
       library: library === '' ? null : library,
+      contains: parseContains(text('contains'), where),
     });
   }
   return out;
@@ -361,6 +388,7 @@ export function buildCnImport(cnFoods: readonly CnFood[], firstLibraryRank: numb
     omega3EpaDhaG: null,
     libraryKey: f.library,
     libraryRank: f.library === null ? null : rank++,
+    contains: f.contains.join(CONTAINS_SEPARATOR),
     kcal: f.kcal,
     proteinG: f.proteinG,
     carbsG: f.carbsG,
@@ -431,17 +459,18 @@ export function toImportSql(data: Pick<UsdaImport, 'foods' | 'portions'>, now: s
         f.omega3EpaDhaG,
         f.libraryKey,
         f.libraryRank,
+        f.contains,
         now,
         now,
       ].map(sqlValue),
     );
     statements.push(
-      'INSERT INTO foods (id, source, fdc_id, owner_user_id, name, name_zh, aliases, search_text, category, suggest_portion_id, kcal, protein_g, carbs_g, fat_g, fiber_g, sugars_g, sodium_mg, omega3_ala_g, omega3_epa_dha_g, library_key, library_rank, created_at, updated_at) VALUES\n' +
+      'INSERT INTO foods (id, source, fdc_id, owner_user_id, name, name_zh, aliases, search_text, category, suggest_portion_id, kcal, protein_g, carbs_g, fat_g, fiber_g, sugars_g, sodium_mg, omega3_ala_g, omega3_epa_dha_g, library_key, library_rank, contains, created_at, updated_at) VALUES\n' +
         values.map((v) => `(${v.join(', ')})`).join(',\n') +
         '\nON CONFLICT(id) DO UPDATE SET name = excluded.name, name_zh = excluded.name_zh, aliases = excluded.aliases, ' +
         'search_text = excluded.search_text, category = excluded.category, suggest_portion_id = excluded.suggest_portion_id, kcal = excluded.kcal, protein_g = excluded.protein_g, carbs_g = excluded.carbs_g, ' +
         'fat_g = excluded.fat_g, fiber_g = excluded.fiber_g, sugars_g = excluded.sugars_g, sodium_mg = excluded.sodium_mg, ' +
-        'omega3_ala_g = excluded.omega3_ala_g, omega3_epa_dha_g = excluded.omega3_epa_dha_g, library_key = excluded.library_key, library_rank = excluded.library_rank, ' +
+        'omega3_ala_g = excluded.omega3_ala_g, omega3_epa_dha_g = excluded.omega3_epa_dha_g, library_key = excluded.library_key, library_rank = excluded.library_rank, contains = excluded.contains, ' +
         'updated_at = excluded.updated_at;',
     );
   }

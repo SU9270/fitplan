@@ -4,9 +4,9 @@ import { bodyLimit } from 'hono/body-limit';
 import { createDb } from '../db/client';
 import type { AppEnv } from '../env';
 import {
-  askDeepSeek,
   hasPhotoConsent,
   loadFoodOptions,
+  recognizePhoto,
   recordPhotoConsent,
   remainingPhotos,
   takePhotoUse,
@@ -52,7 +52,7 @@ export const mealPhotoRoutes = new Hono<AppEnv>()
       if (!body.ok) return c.json({ error: 'invalid_input' as const, fields: body.fields }, 400);
       if (!(await takePhotoUse(db, userId))) return c.json({ code: 'daily_limit' as const }, 429);
 
-      const recognition = await askDeepSeek(apiKey, c.env, body.data.jpegBase64, await loadFoodOptions(db));
+      const recognition = await recognizePhoto(apiKey, c.env, body.data.jpegBase64, await loadFoodOptions(db));
       if (recognition === null) return c.json({ code: 'model_error' as const }, 502);
       if (recognition.kind === 'failed' && recognition.reason === 'too_slow') return c.json({ code: 'too_slow' as const }, 504);
       // Refused, cut off or unreadable: for the user the same as a photo without food.
