@@ -53,6 +53,7 @@ export default function Assistant() {
   }
 
   const waiting = isAsking(exchanges);
+  const canAsk = ready && status.remaining > 0;
 
   function footer() {
     if (status === null) {
@@ -67,12 +68,7 @@ export default function Assistant() {
     if (status.helpOnly) return <Text style={styles.muted}>{t('assistant.helpOnly')}</Text>;
     if (!ready) return <PrimaryButton title={t('assistant.start')} onPress={() => setLater(false)} />;
     if (status.remaining === 0) return <Text style={styles.muted}>{t('assistant.usedUp')}</Text>;
-    return (
-      <View style={styles.input}>
-        <ChatInput waiting={waiting} onSend={(question) => void ask(question)} />
-        <Text style={styles.disclaimer}>{t('assistant.disclaimer')}</Text>
-      </View>
-    );
+    return <ChatInput waiting={waiting} onSend={(question) => void ask(question)} />;
   }
 
   return (
@@ -107,10 +103,10 @@ export default function Assistant() {
         <ActivityIndicator color={tokens.color.primary} accessibilityLabel={t('gate.loading')} />
       ) : (
         <>
-          {ready && status.remaining > 0 ? (
+          {canAsk ? (
             <PrimaryButton title={t('assistant.whatToEat')} onPress={() => void ask(t('assistant.whatToEat'))} />
           ) : null}
-          <FaqList />
+          <FaqList startOpen={!canAsk} />
         </>
       )}
     </Screen>
@@ -127,14 +123,6 @@ const styles = StyleSheet.create({
   titles: {
     flex: 1,
     gap: tokens.hairline,
-  },
-  input: {
-    gap: tokens.space.sm,
-  },
-  disclaimer: {
-    color: tokens.color.textTertiary,
-    fontSize: tokens.fontSize.caption,
-    textAlign: 'center',
   },
   muted: {
     color: tokens.color.textSecondary,

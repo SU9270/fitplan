@@ -6,7 +6,7 @@ import type { AnswerLocale } from './answer.ts';
  * every name in quotation marks is still a text of the app.
  */
 export const GUIDE: Record<AnswerLocale, string> = {
-  zh: `底部有四个标签：「今日」「食物库」「助手」「我的」。
+  zh: `底部有四个标签：「今日」「食物库」「AI 助手」「我的」。
 
 今日页
 - 最上面是日期，点 ‹ 和 › 换到前一天、后一天；不在今天时会出现「回到今天」。过去的日子也可以补记。
@@ -37,7 +37,7 @@ export const GUIDE: Record<AnswerLocale, string> = {
 - 常见食物的图片，按营养特点分组，数值都是每 100 克。点图片进入食物页。
 - 「我的」一组里是收藏的食物和「我的餐」，点「＋」按上次的份量加到今天、当前时间的那一餐。
 
-助手页（就是现在这里）
+AI 助手页（就是现在这里）
 - 问吃什么会得到餐食卡片。点卡片上的按钮进入核对页，在那里点了最下面的按钮才会记进今天。
 - 「新对话」清空聊天。聊天内容不保存，关掉 App 就没有了。每天能问的次数有限。
 - 助手只能回答和给卡片，不能自己记饭、改记录或改目标。
@@ -48,7 +48,7 @@ export const GUIDE: Record<AnswerLocale, string> = {
 - 「设置」里有语言、单位、「拍照记录」、「饮食助手」的开关、「过敏和忌口」和「退出登录」。昵称在这一页最上面，点「修改昵称」。
 
 现在没有的功能：记录体重变化、设目标体重、记录运动、扫条形码、提醒、一周菜单、购物清单。`,
-  en: `Four tabs at the bottom: “Today”, “Foods”, “Assistant”, “Me”.
+  en: `Four tabs at the bottom: “Today”, “Foods”, “AI Assistant”, “Me”.
 
 Today page
 - The date is at the top; tap ‹ and › for the day before or after. “Back to today” appears on other days. Past days can be filled in too.
@@ -79,7 +79,7 @@ Foods page
 - Pictures of common foods, grouped by nutrition, all values per 100 g. Tap a picture to open the food page.
 - The “Mine” group holds starred foods and “My meals”; “+” adds one to today, to the meal of the current time, with the amount of last time.
 
-Assistant page (this one)
+AI Assistant page (this one)
 - Asking what to eat gives meal cards. The button on a card opens the check page; only the button at the bottom of it logs the meal.
 - “New chat” clears the conversation. Chats are not kept and are gone when the app is closed. The number of questions per day is limited.
 - The assistant only answers and offers cards; it cannot log meals or change entries or targets by itself.

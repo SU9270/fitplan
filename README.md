@@ -60,7 +60,7 @@ FitPlan is an open-source fitness-diet app for Chinese international students in
 
 第四阶段「饮食助手」（[设计文档](docs/superpowers/specs/2026-12-24-diet-assistant-design.md)），代替原计划的「灵感库」：
 
-- 底部标签「助手」：问吃什么得到餐食卡片，核对后记进这一餐；问 App 怎么用得到步骤和跳转按钮
+- 底部标签「AI 助手」：问吃什么得到餐食卡片，核对后记进这一餐；问 App 怎么用得到步骤和跳转按钮
 - 第一次打开时问过敏和忌口，不合适的食物不会交给 AI 去挑
 - 热量由食物数据库计算，AI 不给营养数字
 - 不同意把内容发给 AI 公司，也能看常见问题

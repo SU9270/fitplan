@@ -39,7 +39,7 @@
   - 设计见 `docs/superpowers/specs/2026-12-23-photo-logging-design.md`，做法见 `docs/superpowers/plans/2026-12-24-photo-logging-steps-2-3.md`；服务器代码在 `apps/api/src/meal-photos/`，手机端在 `apps/mobile/src/photo/` 和 `app/food/photo.tsx`
   - 准确度只测了 5 张照片，平均认对 75%，没到原来定的 80%；负责人没有更多照片，决定先做出来。所以核对页必须好改，不要去掉核对这一步
   - 拉取后要运行一次 `pnpm install`（新加了三个 Expo 包），迁移 `0009` 会在 `pnpm dev` 启动时自动应用。密钥 `DEEPSEEK_API_KEY` 放在 `apps/api/.dev.vars`；没有密钥时 App 不显示拍照按钮
-- **饮食助手**（2026-12-24 做完，代替原计划的灵感库）：底部标签「助手」。问吃什么 → 最多 2 张餐食卡片 → 核对页 → 记进这一餐；问怎么用 → 步骤加跳转按钮。模型是 DeepSeek（`ASSISTANT_MODEL`）。
+- **饮食助手**（2026-12-24 做完，代替原计划的灵感库）：底部标签「AI 助手」。问吃什么 → 最多 2 张餐食卡片 → 核对页 → 记进这一餐；问怎么用 → 步骤加跳转按钮。模型是 DeepSeek（`ASSISTANT_MODEL`）。
   - 设计见 `docs/superpowers/specs/2026-12-24-diet-assistant-design.md`，做法见 `docs/superpowers/plans/2026-12-24-diet-assistant.md`，回答的测试方法和结果见 `docs/assistant-eval.md`；服务器代码在 `apps/api/src/assistant/`，和拍照共用的部分在 `apps/api/src/ai/`，手机端在 `apps/mobile/src/assistant/` 和 `app/(tabs)/assistant.tsx`
   - 迁移 `0010`（`pnpm dev` 启动时自动应用）。拉取后**必须**重新运行一次 `food:import`，否则食物都没有过敏标注，有过敏的人得不到任何推荐
   - `usda-zh.csv` 新加两列：`usual_portion`（第一次记这样食物时默认的份量）和 `contains`（含哪些过敏原、猪肉、牛肉；`none` 是都没有，`unsure` 是不确定）。标注由 AI 标了两遍，两遍不一致的写成 `unsure`，**上线前要有人看一遍**
@@ -62,6 +62,7 @@
   - 今日页四餐默认收起，每餐一行（名字、千卡、＋），点一下才展开食物；换日期后全部恢复收起（2026-12-23，团队讨论后负责人定的，见 `components/meal-card.tsx`）。空的一餐只有名字和 ＋，旁边不要再放会直接写记录的按钮：「复制昨天的晚餐」就是因为容易误触，2026-12-24 挪到了 ＋ 后面的添加页（`components/quick-picks.tsx`），「复制昨天的全部记录」直接去掉了
   - 页面越简单越好：负责人认为内容太长用户就懒得看，也不喜欢被反复提醒。新加内容时默认收起，或想清楚能不能不显示；但「缺什么 → 一键调整」是核心功能，只收起不删除（现在是全天一次，在今日页最下面）
   - 份量默认收起（2026-12-24 负责人定的，嫌一打开就铺开太乱）：加食物和改记录的页面只有一行「1 根小的 · 89 克 ⌄」，点开才有份量选项和数量（`components/amount-form.tsx`）；拍照核对页每样食物只有名字和千卡，点千卡才展开（`components/review-food.tsx`）。收起时如果数量填错，要把错误写出来，因为它会挡住保存
+  - 助手页的「常见问题」默认收成一行（2026-12-24 负责人定的，嫌太多太杂），不能提问时才默认展开（`components/faq-list.tsx`）
   - 食物库的分组标签下面不要再放「蛋白质提供至少 30% 的热量」这类规则说明（2026-12-24 负责人让去掉的，画面要简洁）。分组规则写在 `docs/superpowers/specs/2026-11-03-food-library-tab-design.md`
   - 黄色横幅里不要用大号英文字当背景纹理（2026-11-22 让去掉了）
   - 食物库的配图是 GPT 生图做的「釉面陶瓷小摆件」风格（2026-11-15 换掉了 Fluent Emoji 占位图）。提示词、尺寸和清单见 `docs/food-library-images.md`；原图和脚本在仓库上一级的 `food-images-gpt/`。新加食物的图要用同一个提示词和参考图，风格才统一
@@ -86,7 +87,7 @@
   - 过敏和忌口在第一次打开助手时问。不合适的食物在发给 AI 之前就去掉；有过敏时 `unsure` 的食物也去掉。自己写的忌口由 `assistant/avoid-text.ts` 识别，拿不准时宁可多去掉。不要改成「告诉 AI 别推荐」
   - 过敏页是**滑卡片**（2026-12-24 负责人从 7 个设计里选的，嫌原来的像表格）：一张卡片一种食物，左滑不能吃、右滑能吃，最后一页核对再保存。「能吃」「不能吃」两个按钮故意长得一样，都不用黄色。逻辑在 `assistant/allergy-cards.ts`，手势和动画在 `components/allergy-deck.tsx`；大图在 `assets/allergens/`，底色必须和 `tokens.color.paper` 一样，改了这个颜色要重新生成（见 `docs/food-library-images.md`）
   - 没同意、没选过敏、问卷里勾了健康情况的人，不会有任何内容发给 AI，只能看常见问题
-  - 三处提示不要去掉（设计文档第 6 节）：聊天页底部「助手是 AI……」、卡片下面「有过敏请自己再确认」、自己写的忌口下面「不保证没有」
+  - 两处提示不要去掉（设计文档第 6 节）：卡片下面「有过敏请自己再确认」、自己写的忌口下面「不保证没有」。聊天页底部的「助手是 AI……」2026-12-24 负责人让去掉了（画面要整洁），不要加回来；所以标签上的「AI」和同意页里「助手是 AI，不是医生或营养师，回答可能有错」这句要留着
   - 聊天内容不保存，日志不记消息、食物名和回答。同意说明改了要改 `ASSISTANT_CONSENT_VERSION`。每人每天 30 次（`ASSISTANT_MESSAGES_PER_DAY`）
   - **改了 App 的功能或按钮名字，要一起改两份使用说明**：`apps/api/src/assistant/guide.ts`（给 AI 看）和 `zh.ts` / `en.ts` 里的 `assistant.faq.*`（给用户看）。测试只检查引号里的按钮名存在，步骤对不对要自己看。改完提示词或说明要重跑 `assistant:eval`
 - 问卷**不问**怀孕或哺乳。`pregnantOrNursing` 字段保留，App 总是提交 `false`，这是负责人明确的决定。
