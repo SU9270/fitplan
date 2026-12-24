@@ -239,6 +239,43 @@ export const consents = sqliteTable(
   ],
 );
 
+/**
+ * Append-only log of consent to send meal photos to the AI company named in the text; the latest
+ * row per user is the current state. Separate from `consents`, whose CHECK allows only
+ * `health_data` and could not be changed without rebuilding that table.
+ */
+export const photoConsents = sqliteTable(
+  'photo_consents',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    /** `PHOTO_CONSENT_VERSION` of the text the user saw. */
+    version: text('version').notNull(),
+    granted: integer('granted', { mode: 'boolean' }).notNull(),
+    createdAt: text('created_at').notNull().default(nowIso),
+  },
+  (table) => [
+    index('photo_consents_user_created_idx').on(table.userId, table.createdAt),
+    check('photo_consents_granted_check', sql`${table.granted} IN (0, 1)`),
+  ],
+);
+
+/** Photos sent to the AI per user and UTC day, for the daily limit. */
+export const mealPhotoUsage = sqliteTable(
+  'meal_photo_usage',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    /** YYYY-MM-DD, UTC. */
+    day: text('day').notNull(),
+    count: integer('count').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.day] })],
+);
+
 // ---------------------------------------------------------------------------
 // Food library (phase 2). Nutrient columns are per 100 g; NULL means unknown.
 // ---------------------------------------------------------------------------

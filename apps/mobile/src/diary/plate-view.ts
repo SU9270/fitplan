@@ -8,8 +8,9 @@ import {
   type MealShares,
   type PlateSlot,
 } from '@fitplan/core';
-import type { t as translate } from '../i18n';
-import { formatNumber } from './amount';
+import { getLocale, type t as translate } from '../i18n';
+import { portionZh } from '../i18n/portion-zh';
+import { formatNumber, type AmountUnit } from './amount';
 import type { DiaryDay } from './api-types';
 
 type T = typeof translate;
@@ -74,11 +75,20 @@ export function feedbackSummary({ gap, hasVegetables }: FeedbackView, t: T): Fee
   return { text: t('gap.summary.short', { list: short.join(t('gap.summary.separator')) }), tone: 'short' };
 }
 
-/** "1.5 × 1 cup" or "150 克": an amount as portions of a label, or grams when there is no portion. */
+/** "1.5 杯" ("1.5 × 1 cup" in English) or "150 克": portions of a label, or grams when there is no portion. */
 export function amountLabel(quantity: number, portionId: string | null, portionLabel: string | null, t: T): string {
   if (portionId === null) return t('common.grams', { n: formatNumber(quantity) });
   const n = formatNumber(quantity, 2);
+  const zh = getLocale() === 'zh' && portionLabel !== null ? portionZh(portionLabel, quantity) : null;
+  if (zh !== null) return zh;
   return portionLabel === null ? t('food.servings', { n }) : t('diary.portionAmount', { n, label: portionLabel });
+}
+
+/** The one line a closed amount shows: "2 根小的 · 178 克", or just "80 克". */
+export function amountSummary(unit: AmountUnit, amount: { quantity: number; grams: number }, t: T): string {
+  if (unit.kind === 'grams') return amountLabel(amount.quantity, null, null, t);
+  const { id, label } = unit.portion;
+  return `${amountLabel(amount.quantity, id, label, t)} · ${t('common.grams', { n: formatNumber(amount.grams) })}`;
 }
 
 /** What a suggestion says, and what it brings ("+19 克蛋白质"). */

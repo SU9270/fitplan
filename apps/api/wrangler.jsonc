@@ -6,7 +6,8 @@
   // Better Auth relies on AsyncLocalStorage (node:async_hooks).
   "compatibility_flags": ["nodejs_compat"],
   // Overridden to "development" by .dev.vars for `wrangler dev`.
-  "vars": { "ENVIRONMENT": "production" },
+  // MEAL_PHOTO_MODEL: measured with `pnpm --filter @fitplan/api photo:eval` (docs/photo-eval.md).
+  "vars": { "ENVIRONMENT": "production", "MEAL_PHOTO_MODEL": "deepseek-flash" },
   "d1_databases": [
     {
       "binding": "DB",

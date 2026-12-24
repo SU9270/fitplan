@@ -3,6 +3,7 @@
 //   pnpm dev              backend + app, opens the iOS simulator
 //   pnpm dev --android    backend + app, opens the Android emulator
 //   pnpm dev --no-open    backend + app, opens nothing (press i / a in the Expo prompt later)
+//   pnpm dev --phone      backend + app for a real phone on the same network (scan the QR code)
 //
 // First it prepares what a fresh clone lacks (each step is skipped when already done):
 // apps/api/.dev.vars with a random secret, apps/mobile/.env, and pending local D1 migrations.
@@ -12,20 +13,23 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { networkInterfaces } from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { startPhoneProxy } from './phone-proxy.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const API_VARS = `${ROOT}apps/api/.dev.vars`;
 const API_VARS_EXAMPLE = `${ROOT}apps/api/.dev.vars.example`;
 const APP_ENV = `${ROOT}apps/mobile/.env`;
 const APP_ENV_EXAMPLE = `${ROOT}apps/mobile/.env.example`;
-const API_HEALTH = 'http://localhost:8787/health';
+const API_PORT = 8787;
+const API_HEALTH = `http://localhost:${API_PORT}/health`;
 /** The Android emulator's alias for the computer it runs on. */
 const ANDROID_API_URL = 'http://10.0.2.2:8787';
 const API_START_TIMEOUT_MS = 60_000;
 
 const args = new Set(process.argv.slice(2).filter((arg) => arg !== '--'));
-const target = args.has('--no-open') ? 'none' : args.has('--android') ? 'android' : 'ios';
+const target = args.has('--phone') ? 'phone' : args.has('--no-open') ? 'none' : args.has('--android') ? 'android' : 'ios';
 
 const say = (message) => console.log(`\x1b[32m[dev]\x1b[0m ${message}`);
 const warn = (message) => console.log(`\x1b[33m[dev]\x1b[0m ${message}`);
@@ -102,6 +106,29 @@ function checkFoods() {
   }
 }
 
+/**
+ * This computer's address on the local network, or null when offline. Skips virtual interfaces
+ * (VPNs, proxies, virtual machines): a phone cannot reach those.
+ */
+function lanAddress() {
+  const virtual = /^(utun|tun|tap|ppp|ipsec|bridge|vmnet|vnic|vboxnet|veth|docker|awdl|llw)/;
+  return (
+    Object.entries(networkInterfaces())
+      .filter(([name]) => !virtual.test(name))
+      .flatMap(([, addresses]) => addresses ?? [])
+      .find((a) => a.family === 'IPv4' && !a.internal && !a.address.startsWith('169.254.'))?.address ?? null
+  );
+}
+
+/** On an iPhone, Expo Go only opens projects of the Expo account it is signed in to. */
+function checkExpoLogin() {
+  const result = spawnSync('pnpm', ['--filter', '@fitplan/mobile', 'exec', 'expo', 'whoami'], { cwd: ROOT, encoding: 'utf8' });
+  if (result.status === 0) return;
+  warn('Not signed in to Expo: an iPhone will refuse to open the app. Stop with Ctrl+C, then run');
+  warn('  pnpm --filter @fitplan/mobile exec expo login');
+  warn('and sign in to Expo Go on the iPhone with the same account.');
+}
+
 async function waitForApi(api) {
   const started = Date.now();
   while (Date.now() - started < API_START_TIMEOUT_MS) {
@@ -133,7 +160,15 @@ ensureAppEnv();
 migrate();
 checkFoods();
 
-say('Starting the API on http://localhost:8787 …');
+const phoneHost = target === 'phone' ? lanAddress() : null;
+if (target === 'phone') {
+  if (!phoneHost) fail('No network connection found. Connect this computer to the same Wi-Fi as the phone.');
+  checkExpoLogin();
+}
+/** What the phone calls instead of localhost, which would be the phone itself. */
+const phoneApiUrl = phoneHost && `http://${phoneHost}:${API_PORT}`;
+
+say(`Starting the API on http://localhost:${API_PORT} …`);
 // Not attached to the terminal: wrangler then skips its own key shortcuts, which would
 // compete with Expo's for the keyboard. Its own process group (detached), so stopping it reaches
 // wrangler and workerd too: a signal to `pnpm` alone leaves them running, and this script with them.
@@ -159,6 +194,7 @@ function signalApi(signal) {
   }
 }
 
+let phoneProxy = null;
 let stopping = false;
 function stop(code) {
   if (stopping) {
@@ -168,6 +204,8 @@ function stop(code) {
   }
   stopping = true;
   process.exitCode = code;
+  phoneProxy?.close();
+  phoneProxy?.closeAllConnections();
   signalApi('SIGINT');
   setTimeout(() => {
     signalApi('SIGKILL');
@@ -184,8 +222,19 @@ api.on('exit', (code) => {
 });
 
 await waitForApi(api);
-say(`API is ready. Starting the app${target === 'none' ? '' : ` (${target === 'ios' ? 'iOS simulator' : 'Android emulator'})`} …`);
+if (phoneHost) {
+  phoneProxy = await startPhoneProxy({ host: phoneHost, port: API_PORT }).catch((error) => {
+    signalApi('SIGKILL');
+    return fail(`Could not open ${phoneApiUrl} for the phone: ${error.message}`);
+  });
+  say(`The phone reaches the API on ${phoneApiUrl}`);
+}
+const TARGET_NAMES = { ios: ' (iOS simulator)', android: ' (Android emulator)', phone: ' (scan the QR code with the phone)', none: '' };
+say(`API is ready. Starting the app${TARGET_NAMES[target]} …`);
 
-const expoArgs = ['--filter', '@fitplan/mobile', 'start', ...(target === 'none' ? [] : ['--', `--${target}`])];
-const app = spawn('pnpm', expoArgs, { cwd: ROOT, stdio: 'inherit' });
+const opens = target === 'ios' || target === 'android';
+const expoArgs = ['--filter', '@fitplan/mobile', 'start', ...(opens ? ['--', `--${target}`] : [])];
+// A variable that is already set wins over apps/mobile/.env, so that file keeps its localhost address.
+const appEnv = phoneApiUrl ? { ...process.env, EXPO_PUBLIC_API_URL: phoneApiUrl } : process.env;
+const app = spawn('pnpm', expoArgs, { cwd: ROOT, stdio: 'inherit', env: appEnv });
 app.on('exit', (code) => stop(code ?? 0));

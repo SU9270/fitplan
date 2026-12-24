@@ -20,7 +20,14 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
-      "expo-localization"
+      "expo-localization",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "拍下这一餐，认出里面的食物 · Photograph a meal to log its foods",
+          "microphonePermission": false
+        }
+      ]
     ]
   }
 }

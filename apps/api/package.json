@@ -15,21 +15,25 @@
     "db:migrate:local": "wrangler d1 migrations apply fitplan --local",
     "db:migrate:remote": "wrangler d1 migrations apply fitplan --remote",
     "invite:create": "node scripts/create-invite.ts",
-    "food:import": "node scripts/import-usda.ts"
+    "food:import": "node scripts/import-usda.ts",
+    "photo:eval": "node scripts/eval-photos.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
     "@better-auth/expo": "1.7.14",
     "@fitplan/core": "workspace:*",
     "@fitplan/validators": "workspace:*",
     "better-auth": "1.7.14",
     "drizzle-orm": "0.45.4",
-    "hono": "4.13.14"
+    "hono": "4.13.14",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "1.4.9",
     "@cloudflare/workers-types": "5.20261027.1",
     "@types/node": "24.19.2",
     "drizzle-kit": "0.31.11",
+    "sharp": "0.35.5",
     "typescript": "7.0.2",
     "vitest": "5.0.5",
     "wrangler": "4.154.0"

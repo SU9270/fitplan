@@ -92,6 +92,17 @@ export const diaryEntryInputSchema = z.object({
 });
 export type DiaryEntryInput = z.infer<typeof diaryEntryInputSchema>;
 
+/** At most this many foods are logged in one request (a recognised photo has up to 15). */
+export const MAX_BATCH_ITEMS = 20;
+
+/** POST /api/diary/entries/batch: several foods into one meal, all or none. */
+export const diaryBatchInputSchema = z.object({
+  date: isoDateSchema,
+  meal: mealSchema,
+  items: z.array(z.object({ foodId, portionId, quantity })).min(1).max(MAX_BATCH_ITEMS),
+});
+export type DiaryBatchInput = z.infer<typeof diaryBatchInputSchema>;
+
 /** Change the meal and/or the amount. The amount is `portionId` + `quantity`, always together. */
 export const diaryEntryPatchSchema = z
   .object({

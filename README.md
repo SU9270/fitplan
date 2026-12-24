@@ -108,8 +108,30 @@ pnpm dev
 
 - `pnpm dev --android`：改为打开 Android 模拟器（第一次运行会把 `apps/mobile/.env` 写成 `http://10.0.2.2:8787`）
 - `pnpm dev --no-open`：只启动，不自动打开模拟器，之后在 Expo 提示里按 `i` / `a`
+- `pnpm dev --phone`：给真手机用，见下面「在真 iPhone 上试」
 
-第一次使用还需要：生成邀请码（下面第 4 步）和导入食物数据（第 5 步，可选）。用真机调试仍按下面的分步说明操作。
+第一次使用还需要：生成邀请码（下面第 4 步）和导入食物数据（第 5 步，可选）。
+
+### 在真 iPhone 上试 On a real iPhone
+
+模拟器没有相机，拍照要用真手机试。第一次要先做两件事：
+
+1. 在 iPhone 的 App Store 里装 **Expo Go**（要支持 SDK 58）。
+2. 电脑和手机登录**同一个** Expo 账号（免费，在 <https://expo.dev/signup> 注册），否则 iPhone 上的 Expo Go 不肯打开项目（[官方说明](https://docs.expo.dev/get-started/set-up-your-environment/)）。手机上在 Expo Go 右上角的头像里登录，电脑上运行：
+
+```bash
+pnpm --filter @fitplan/mobile exec expo login
+```
+
+之后每次：手机和电脑连同一个 Wi-Fi，运行下面的命令，用 iPhone 的相机扫终端里的二维码；手机问能不能访问「本地网络」时选「允许」。
+
+```bash
+pnpm dev --phone
+```
+
+- 扫码后一直打不开，多半是这个 Wi-Fi 不让设备互相连接（校园网常见）。打开 iPhone 的「个人热点」，让电脑连上去，再重新运行一次。
+- 换了网络要重新运行：电脑的地址变了，而地址是启动时写进 App 的。
+- 手机只能访问 `/api/` 和 `/health`，由 `scripts/phone-proxy.mjs` 转发。不要改用 `wrangler dev --ip 0.0.0.0`：wrangler 的调试接口能读写本地数据库，那样同一个网络里的人都能打开它。
 
 ### 分步说明 Step by step
 
@@ -175,7 +197,7 @@ pnpm --filter @fitplan/mobile start
 
 - iOS 模拟器：默认的 `EXPO_PUBLIC_API_URL=http://localhost:8787` 即可。
 - **Android 模拟器**：模拟器里的 `localhost` 指向模拟器自己，需把 `apps/mobile/.env` 改成 `EXPO_PUBLIC_API_URL=http://10.0.2.2:8787`（`10.0.2.2` 是模拟器对宿主机的别名）。
-- 真机：改成 `http://<电脑的局域网 IP>:8787`，手机和电脑需在同一网络。
+- 真手机：用 `pnpm dev --phone`（见上面「在真 iPhone 上试」），不用改 `.env`。
 - `EXPO_PUBLIC_*` 在打包时写入，修改 `.env` 后需重启 `expo start`。
 
 **8. 注册并完成问卷**：在 App 里用第 4 步的邀请码注册，走完四步问卷，即可看到身体报告；之后在今日页搜索食物、记录饮食。

@@ -2,6 +2,7 @@ import type { TargetResult } from '@fitplan/core';
 import { CONSENT_VERSION, type ProfileInput } from '@fitplan/validators';
 import type { MessageKey } from '../i18n';
 import type { api } from '../lib/api';
+import { isNetworkError } from '../lib/network-error';
 import type { Submission } from './draft';
 
 export type MeClient = typeof api.api.me;
@@ -44,7 +45,6 @@ export async function submitProfile(
     if (res.status === 400) return { kind: 'error', message: 'onboarding.error.invalid' };
     return { kind: 'error', message: 'auth.error.unknown' };
   } catch (thrown) {
-    // React Native's fetch rejects with a TypeError ("Network request failed") when offline.
-    return { kind: 'error', message: thrown instanceof TypeError ? 'auth.error.network' : 'auth.error.unknown' };
+    return { kind: 'error', message: isNetworkError(thrown) ? 'auth.error.network' : 'auth.error.unknown' };
   }
 }

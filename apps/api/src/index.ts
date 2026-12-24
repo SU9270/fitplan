@@ -5,6 +5,7 @@ import { handleError } from './errors';
 import { diaryRoutes } from './routes/diary';
 import { foodRoutes } from './routes/foods';
 import { meRoutes } from './routes/me';
+import { mealPhotoRoutes } from './routes/meal-photos';
 import { templateRoutes } from './routes/templates';
 
 const app = new Hono<AppEnv>()
@@ -13,7 +14,8 @@ const app = new Hono<AppEnv>()
   .route('/api/me', meRoutes)
   .route('/api/foods', foodRoutes)
   .route('/api/diary', diaryRoutes)
-  .route('/api/meal-templates', templateRoutes);
+  .route('/api/meal-templates', templateRoutes)
+  .route('/api/meal-photos', mealPhotoRoutes);
 
 app.onError(handleError);
 

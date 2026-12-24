@@ -2,6 +2,8 @@
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
     "strict": true,
+    // The API's types come from its source, where `photo:eval` (plain Node) needs the extensions.
+    "allowImportingTsExtensions": true,
     "noUncheckedIndexedAccess": true,
     "forceConsistentCasingInFileNames": true,
     "isolatedModules": true,

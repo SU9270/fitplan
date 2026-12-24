@@ -7,3 +7,8 @@ BETTER_AUTH_SECRET=replace-me-with-a-long-random-string
 BETTER_AUTH_URL=http://localhost:8787
 # "development" trusts exp:// (Expo Go) origins/redirects. Never set it in production.
 ENVIRONMENT=development
+# DeepSeek API key: recognises meal photos. Without it the app does not offer photos; everything
+# else still works.
+# DEEPSEEK_API_KEY=
+# Anthropic API key, only to compare its models in `photo:eval`.
+# ANTHROPIC_API_KEY=

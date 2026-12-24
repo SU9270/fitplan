@@ -1,3 +1,4 @@
+import { FetchError } from 'expo/src/winter/fetch/FetchErrors';
 import { authErrorMessage, nameFromEmail, PASSWORD_MIN_LENGTH, validateSignIn, validateSignUp } from './auth-form';
 
 describe('validateSignUp', () => {
@@ -58,6 +59,7 @@ describe('authErrorMessage', () => {
   it('maps rate limiting, network failures and anything else', () => {
     expect(authErrorMessage({ status: 429 })).toEqual({ key: 'auth.error.tooManyRequests' });
     expect(authErrorMessage(new TypeError('Network request failed'))).toEqual({ key: 'auth.error.network' });
+    expect(authErrorMessage(new FetchError('Could not connect to the server.'))).toEqual({ key: 'auth.error.network' });
     expect(authErrorMessage({ status: 0 })).toEqual({ key: 'auth.error.network' });
     expect(authErrorMessage({ status: 500, code: 'internal_error' })).toEqual({ key: 'auth.error.unknown' });
     expect(authErrorMessage(undefined)).toEqual({ key: 'auth.error.unknown' });

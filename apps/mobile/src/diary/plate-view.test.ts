@@ -1,5 +1,5 @@
 import { setLocale, t } from '../i18n';
-import { feedbackItems, feedbackSummary, groupBySlot, splitPlate, shareTotal, stepShare, suggestionText, type SuggestionView } from './plate-view';
+import { amountLabel, amountSummary, feedbackItems, feedbackSummary, groupBySlot, splitPlate, shareTotal, stepShare, suggestionText, type SuggestionView } from './plate-view';
 
 afterEach(() => setLocale('en'));
 
@@ -86,6 +86,32 @@ describe('splitPlate', () => {
   });
 });
 
+describe('amountLabel', () => {
+  afterEach(() => setLocale('zh'));
+
+  it('counts portions in Chinese, and keeps a label it cannot translate', () => {
+    setLocale('zh');
+    expect(amountLabel(2, 'p', '1 cup, sliced', t)).toBe('2 杯切片');
+    expect(amountLabel(2, 'p', '1 碗', t)).toBe('2 × 1 碗');
+    expect(amountLabel(2, 'p', null, t)).toBe('2 份');
+    expect(amountLabel(150, null, null, t)).toBe('150 克');
+  });
+
+  it("keeps USDA's own label in English", () => {
+    setLocale('en');
+    expect(amountLabel(2, 'p', '1 cup, sliced', t)).toBe('2 × 1 cup, sliced');
+  });
+});
+
+describe('amountSummary', () => {
+  it('adds the grams to a portion, and does not repeat them for grams', () => {
+    setLocale('zh');
+    const ear = { id: 'p', label: '1 ear small (5-1/2" to 6-1/2" long)', grams: 89 };
+    expect(amountSummary({ kind: 'portion', portion: ear }, { quantity: 2, grams: 178 }, t)).toBe('2 根小的 · 178 克');
+    expect(amountSummary({ kind: 'grams' }, { quantity: 80, grams: 80 }, t)).toBe('80 克');
+  });
+});
+
 describe('suggestionText', () => {
   const name = (item: { name: string; nameZh: string | null }) => item.nameZh ?? item.name;
   const base = { name: 'Egg, whole, cooked, hard-boiled', nameZh: '水煮蛋', portionId: 'p', portionLabel: '1 large' };
@@ -100,7 +126,7 @@ describe('suggestionText', () => {
       quantity: 3,
       change: { kcal: 232.5, proteinG: 18.87, carbsG: 1.68, fatG: 15.9 },
     } as SuggestionView;
-    expect(suggestionText(add, name, t)).toEqual({ action: '加 3 × 1 large 水煮蛋', effect: '+19 克蛋白质' });
+    expect(suggestionText(add, name, t)).toEqual({ action: '加 3 个大的 水煮蛋', effect: '+19 克蛋白质' });
   });
 });
 
@@ -118,7 +144,7 @@ describe('suggestionText for a top-up', () => {
       quantity: 1.5,
       change: { kcal: 102.7, proteinG: 2.1, carbsG: 22.25, fatG: 0.2 },
     } as SuggestionView;
-    expect(suggestionText(more, (i) => i.nameZh ?? i.name, t)).toEqual({ action: '白米饭 加到 1.5 × 1 cup', effect: '+22 克碳水' });
+    expect(suggestionText(more, (i) => i.nameZh ?? i.name, t)).toEqual({ action: '白米饭 加到 1.5 杯', effect: '+22 克碳水' });
   });
 });
 
