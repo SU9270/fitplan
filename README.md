@@ -41,7 +41,7 @@ FitPlan is an open-source fitness-diet app for Chinese international students in
 记录效率（[设计文档](docs/superpowers/specs/2026-11-03-logging-efficiency-design.md)）：
 
 - 搜索页直接列出「常吃」「最近吃过」，点「+」按上次的份量一键再记
-- 复制昨天的某一餐或全部记录
+- 复制昨天的某一餐
 - 把一餐存成「我的餐」，以后一键加入
 - 快速添加：不选食物，只填热量（三大营养素可选）
 
