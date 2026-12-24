@@ -6,6 +6,11 @@ export function displayName(item: { name: string; nameZh: string | null }, local
   return locale === 'zh' && item.nameZh ? item.nameZh : item.name;
 }
 
+/** A Chinese name without its note in brackets: "鸡胸肉（烤）" → "鸡胸肉", where there is little room. */
+export function withoutNote(name: string): string {
+  return name.replace(/（[^）]*）$/, '').trim() || name;
+}
+
 /** Per-100 g values behind what an entry's grams contain (the snapshot the server scales). */
 export function per100gOf(nutrients: Nutrients, grams: number): Nutrients {
   const per = (v: number | null) => (v === null ? null : (v * NUTRIENT_BASIS_G) / grams);

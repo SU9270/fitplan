@@ -1,5 +1,6 @@
 import { LIBRARY_GROUPS, type LibraryGroup } from '@fitplan/core';
 import { formatNumber } from '../diary/amount';
+import { withoutNote } from '../diary/display';
 import type { Locale, t as translate } from '../i18n';
 import { shortName } from './library-view';
 
@@ -23,7 +24,7 @@ export function initialTab(favorites: number, templates: number): LibraryTab {
  */
 export function favoriteName(food: { name: string; nameZh: string | null; libraryKey: string | null }, locale: Locale): string {
   if (food.libraryKey !== null) return shortName({ key: food.libraryKey, nameZh: food.nameZh }, locale);
-  if (locale === 'zh' && food.nameZh) return food.nameZh.replace(/（[^）]*）$/, '').trim() || food.nameZh;
+  if (locale === 'zh' && food.nameZh) return withoutNote(food.nameZh);
   return food.name;
 }
 

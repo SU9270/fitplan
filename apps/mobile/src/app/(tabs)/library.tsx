@@ -106,12 +106,6 @@ export default function Library() {
           );
         })}
       </ScrollView>
-      {group === null ? null : (
-        <View style={styles.about}>
-          <Ionicons name="information-circle" size={tokens.fontSize.subtitle} color={tokens.color.primary} />
-          <Text style={styles.aboutText}>{t(`library.about.${group}`)}</Text>
-        </View>
-      )}
 
       {loaded.state === 'loading' ? (
         <ActivityIndicator color={tokens.color.primary} accessibilityLabel={t('gate.loading')} />
@@ -178,21 +172,6 @@ const styles = StyleSheet.create({
     marginTop: tokens.hairline,
     color: tokens.color.textSecondary,
     fontSize: tokens.fontSize.label,
-  },
-  about: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: tokens.space.sm,
-    paddingHorizontal: tokens.space.md,
-    paddingVertical: tokens.space.md,
-    borderRadius: tokens.radius.md,
-    backgroundColor: tokens.color.card,
-  },
-  aboutText: {
-    flex: 1,
-    color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
-    lineHeight: tokens.fontSize.caption * 1.4,
   },
   muted: {
     color: tokens.color.textSecondary,

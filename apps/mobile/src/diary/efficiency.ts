@@ -1,7 +1,7 @@
 import { quickAddInputSchema, type Meal, type QuickAddInput } from '@fitplan/validators';
 import type { Locale, MessageKey, t as translate } from '../i18n';
 import { parseDecimal } from './amount';
-import { displayName } from './display';
+import { displayName, withoutNote } from './display';
 
 type T = typeof translate;
 
@@ -9,6 +9,24 @@ type T = typeof translate;
 export function entryName(item: { name: string; nameZh: string | null; quick?: boolean }, locale: Locale, t: T): string {
   if (item.quick && item.name.trim() === '') return t('quick.defaultName');
   return displayName(item, locale);
+}
+
+/**
+ * What copying `meal` from the day before would add: its foods and their kcal. Null when nothing
+ * was logged for it, so there is nothing to offer.
+ */
+export function copySource(
+  before: {
+    entries: readonly { meal: Meal; name: string; nameZh: string | null; quick?: boolean }[];
+    meals: readonly { meal: Meal; totals: { kcal: number } }[];
+  },
+  meal: Meal,
+  locale: Locale,
+  t: T,
+): { foods: string; kcal: number } | null {
+  const names = before.entries.filter((e) => e.meal === meal).map((e) => withoutNote(entryName(e, locale, t)));
+  if (names.length === 0) return null;
+  return { foods: names.join(t('copy.separator')), kcal: before.meals.find((m) => m.meal === meal)?.totals.kcal ?? 0 };
 }
 
 /** Up to this many food names go into a saved meal's default name. */

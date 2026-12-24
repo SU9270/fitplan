@@ -1,4 +1,3 @@
-import { shiftDate } from '@fitplan/core';
 import type { Meal } from '@fitplan/validators';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
@@ -8,7 +7,7 @@ import { Card, CardHeader, Tile } from '../../components/card';
 import { DateSwitcher } from '../../components/date-switcher';
 import { DayFeedback } from '../../components/day-feedback';
 import { type } from '../../components/display';
-import { ErrorText, PrimaryButton, SoftButton } from '../../components/form';
+import { ErrorText, PrimaryButton } from '../../components/form';
 import { MealCard } from '../../components/meal-card';
 import { MACROS, MacroTiles } from '../../components/macro-tiles';
 import { Screen } from '../../components/screen';
@@ -43,15 +42,8 @@ export default function Today() {
   /** Why a suggestion could not be applied. */
   const [applyError, setApplyError] = useState<Failure | null>(null);
   const [runExclusive] = useState(createInFlightGuard);
-  /** After a copy: nothing to copy, or it failed — for a meal or the whole day. */
-  const [copyNote, setCopyNote] = useState<{ target: Meal | 'day'; failure: Failure | null } | null>(null);
   /** Meals opened to show their foods. Every day starts with all of them closed (2026-12-23). */
   const [openMeals, setOpenMeals] = useState<ReadonlySet<Meal>>(new Set());
-  /** Copy buttons copy from the day before the shown one: "yesterday" only when the shown day is today. */
-  const copyKeys =
-    date === today
-      ? ({ day: 'copy.day', meal: 'copy.meal', emptyDay: 'copy.emptyDay', emptyMeal: 'copy.emptyMeal' } as const)
-      : ({ day: 'copy.dayPrev', meal: 'copy.mealPrev', emptyDay: 'copy.emptyDayPrev', emptyMeal: 'copy.emptyMealPrev' } as const);
   /** Only the latest request may update the screen (switching days quickly). */
   const latestRequest = useRef(0);
 
@@ -77,7 +69,6 @@ export default function Today() {
   useFocusEffect(
     useCallback(() => {
       setToday(localDate(new Date()));
-      setCopyNote(null);
       void load(date);
     }, [load, date]),
   );
@@ -98,25 +89,6 @@ export default function Today() {
       );
       if (out.kind === 'failed') setApplyError(out.failure);
       if (out.kind === 'ok') await load(date);
-      setApplying(false);
-    });
-  }
-
-  /** Copy yesterday's meal (or whole day when `meal` is null) into the shown day. */
-  function copyYesterday(meal: Meal | null) {
-    void runExclusive(async () => {
-      setApplying(true);
-      setApplyError(null);
-      setCopyNote(null);
-      const out = await call('copy.error', () =>
-        api.api.diary.copy.$post({ json: { fromDate: shiftDate(date, -1), toDate: date, ...(meal ? { meal } : {}) } }),
-      );
-      if (out.kind === 'failed') setCopyNote({ target: meal ?? 'day', failure: out.failure });
-      if (out.kind === 'ok') {
-        const { copied } = await out.res.json();
-        if (copied === 0) setCopyNote({ target: meal ?? 'day', failure: null });
-        else await load(date);
-      }
       setApplying(false);
     });
   }
@@ -158,14 +130,6 @@ export default function Today() {
       ) : (
         <>
           <Summary day={day.day} />
-          {day.day.entries.length === 0 ? (
-            <>
-              <SoftButton title={t(copyKeys.day)} onPress={() => copyYesterday(null)} disabled={applying} />
-              {copyNote?.target === 'day' ? (
-                <Text style={styles.copyNote}>{copyNote.failure ? failureText(copyNote.failure, t) : t(copyKeys.emptyDay)}</Text>
-              ) : null}
-            </>
-          ) : null}
           {day.day.meals.map(({ meal, totals }) => (
             <MealCard
               key={meal}
@@ -177,16 +141,6 @@ export default function Today() {
               onAdd={() => addTo(meal)}
               onOpenEntry={(entry) => router.push({ pathname: '/entry/[id]', params: { id: entry.id } })}
               onSave={() => router.push({ pathname: '/food/save-meal', params: { date, meal } })}
-              copyLabel={t(copyKeys.meal, { meal: t(`meal.${meal}`) })}
-              onCopy={() => copyYesterday(meal)}
-              busy={applying}
-              note={
-                copyNote?.target !== meal
-                  ? null
-                  : copyNote.failure
-                    ? failureText(copyNote.failure, t)
-                    : t(copyKeys.emptyMeal, { meal: t(`meal.${meal}`) })
-              }
             />
           ))}
           {/* The whole day at once, at the end: meals are not compared one by one. */}
@@ -297,11 +251,5 @@ const styles = StyleSheet.create({
   tear: {
     marginHorizontal: -tokens.card.padding,
     marginBottom: tokens.space.md - tokens.card.gap,
-  },
-  // Neutral, not a red warning (requirements §3.3).
-  copyNote: {
-    paddingHorizontal: tokens.card.headerInset,
-    color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.label,
   },
 });

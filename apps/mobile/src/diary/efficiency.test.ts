@@ -1,5 +1,6 @@
+import type { Meal } from '@fitplan/validators';
 import { setLocale, t } from '../i18n';
-import { EMPTY_QUICK_FORM, defaultTemplateName, entryName, toQuickAddInput } from './efficiency';
+import { EMPTY_QUICK_FORM, copySource, defaultTemplateName, entryName, toQuickAddInput } from './efficiency';
 
 afterEach(() => setLocale('en'));
 
@@ -18,6 +19,35 @@ describe('defaultTemplateName', () => {
     expect(defaultTemplateName(['鸡胸肉（烤）', '白米饭'], t)).toBe('鸡胸肉（烤） + 白米饭');
     expect(defaultTemplateName(['a', 'b', 'c', 'd'], t)).toBe('a + b + c…');
     expect(defaultTemplateName(['x'.repeat(100)], t)).toHaveLength(80);
+  });
+});
+
+describe('copySource', () => {
+  const entry = (meal: Meal, name: string, nameZh: string | null, quick = false) => ({ meal, name, nameZh, quick });
+  const before = {
+    entries: [
+      entry('dinner', 'Chicken, roasted', '鸡胸肉（烤）'),
+      entry('lunch', 'Bagel', '贝果'),
+      entry('dinner', 'Rice, cooked', '白米饭'),
+      entry('dinner', '', null, true),
+    ],
+    meals: [
+      { meal: 'lunch' as const, totals: { kcal: 270 } },
+      { meal: 'dinner' as const, totals: { kcal: 458 } },
+      { meal: 'snack' as const, totals: { kcal: 0 } },
+    ],
+  };
+
+  it('lists the foods of that meal only, without their notes in brackets, and its kcal', () => {
+    setLocale('zh');
+    expect(copySource(before, 'dinner', 'zh', t)).toEqual({ foods: '鸡胸肉、白米饭、快速添加', kcal: 458 });
+    setLocale('en');
+    expect(copySource(before, 'lunch', 'en', t)).toEqual({ foods: 'Bagel', kcal: 270 });
+  });
+
+  it('has nothing to offer when nothing was logged for the meal', () => {
+    expect(copySource(before, 'snack', 'en', t)).toBeNull();
+    expect(copySource(before, 'breakfast', 'en', t)).toBeNull();
   });
 });
 

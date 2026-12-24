@@ -1,10 +1,14 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { shiftDate } from '@fitplan/core';
 import type { Meal } from '@fitplan/validators';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import type { MealTemplate, RecentFood, RecentFoods } from '../diary/api-types';
+import type { DiaryDay, MealTemplate, RecentFood, RecentFoods } from '../diary/api-types';
+import { localDate } from '../diary/dates';
 import { displayName } from '../diary/display';
+import { copySource } from '../diary/efficiency';
+import { rememberedEntries } from '../diary/entry-store';
 import { amountLabel } from '../diary/plate-view';
 import { useLocale } from '../i18n';
 import { api } from '../lib/api';
@@ -21,13 +25,16 @@ import { ListRow } from './list-row';
 type Props = { date: string; meal: Meal };
 
 /**
- * The search screen before typing: quick add, "我的餐", and frequent / recent foods with a "+"
- * that logs the last amount again (the screen stays open, so several can be added in a row).
+ * The search screen before typing: quick add, the same meal of the day before (while this one is
+ * empty), "我的餐", and frequent / recent foods with a "+" that logs the last amount again (the
+ * screen stays open, so several can be added in a row).
  */
 export function QuickPicks({ date, meal }: Props) {
   const { t, locale } = useLocale();
   const [recent, setRecent] = useState<RecentFoods | null>(null);
   const [templates, setTemplates] = useState<MealTemplate[] | null>(null);
+  /** The day before `date`; null while the meal has something, or there is nothing to copy. */
+  const [before, setBefore] = useState<DiaryDay | null>(null);
   const [added, setAdded] = useState<ReadonlySet<string>>(new Set());
   const [error, setError] = useState<Failure | null>(null);
   const [runExclusive] = useState(createInFlightGuard);
@@ -37,13 +44,19 @@ export function QuickPicks({ date, meal }: Props) {
       let cancelled = false;
       void (async () => {
         try {
-          const [r, m] = await Promise.all([api.api.diary.recent.$get(), api.api['meal-templates'].$get()]);
+          const empty = !rememberedEntries().some((e) => e.date === date && e.meal === meal);
+          const [r, m, d] = await Promise.all([
+            api.api.diary.recent.$get(),
+            api.api['meal-templates'].$get(),
+            empty ? api.api.diary.$get({ query: { date: shiftDate(date, -1) } }) : null,
+          ]);
           if ((await signOutIfUnauthorized(r)) || (await signOutIfUnauthorized(m))) return;
           if (!r.ok || !m.ok) return;
-          const [recentBody, templatesBody] = await Promise.all([r.json(), m.json()]);
+          const [recentBody, templatesBody, beforeBody] = await Promise.all([r.json(), m.json(), d?.ok ? d.json() : null]);
           if (cancelled) return;
           setRecent(recentBody);
           setTemplates(templatesBody.templates);
+          setBefore(beforeBody);
         } catch {
           // Without them the screen is plain search; nothing to report.
         }
@@ -51,7 +64,7 @@ export function QuickPicks({ date, meal }: Props) {
       return () => {
         cancelled = true;
       };
-    }, []),
+    }, [date, meal]),
   );
 
   function relog(food: RecentFood) {
@@ -78,6 +91,23 @@ export function QuickPicks({ date, meal }: Props) {
     });
   }
 
+  function copyBefore() {
+    void runExclusive(async () => {
+      setError(null);
+      const out = await call('copy.error', () =>
+        api.api.diary.copy.$post({ json: { fromDate: shiftDate(date, -1), toDate: date, meal } }),
+      );
+      if (out.kind === 'failed') setError(out.failure);
+      if (out.kind !== 'ok') return;
+      // Nothing copied: the entries were deleted since this page loaded.
+      if ((await out.res.json()).copied === 0) setBefore(null);
+      else router.dismissTo('/today');
+    });
+  }
+
+  const source = before && copySource(before, meal, locale, t);
+  const isToday = date === localDate(new Date());
+
   const sections: [string, RecentFood[]][] = recent
     ? [
         [t('recent.frequent'), recent.frequent],
@@ -89,6 +119,17 @@ export function QuickPicks({ date, meal }: Props) {
     <>
       <SoftButton title={t('quick.open')} onPress={() => router.push({ pathname: '/food/quick', params: { date, meal } })} />
       <ErrorText message={error && failureText(error, t)} />
+
+      {source ? (
+        <Card>
+          <QuickRow
+            title={t(isToday ? 'copy.from' : 'copy.fromPrev', { meal: t(`meal.${meal}`) })}
+            detail={`${t('report.kcal', { n: source.kcal })} · ${source.foods}`}
+            addLabel={t(isToday ? 'copy.meal' : 'copy.mealPrev', { meal: t(`meal.${meal}`) })}
+            onAdd={copyBefore}
+          />
+        </Card>
+      ) : null}
 
       {templates && templates.length > 0 ? (
         <Card>
@@ -111,14 +152,14 @@ export function QuickPicks({ date, meal }: Props) {
           <Card key={title}>
             <CardHeader label={title} />
             {foods.map((food) => (
-              <RecentRow
+              <QuickRow
                 key={food.foodId}
                 title={displayName(food, locale)}
-                subtitle={amountLabel(food.quantity, food.portionId, food.portionLabel, t)}
-                kcal={food.kcal === null ? t('food.unknown') : t('report.kcal', { n: Math.round(food.kcal) })}
+                detail={`${amountLabel(food.quantity, food.portionId, food.portionLabel, t)} · ${
+                  food.kcal === null ? t('food.unknown') : t('report.kcal', { n: Math.round(food.kcal) })
+                }`}
                 added={added.has(food.foodId)}
                 addLabel={t('recent.add', { food: displayName(food, locale) })}
-                addedLabel={t('recent.added')}
                 onOpen={() => router.push({ pathname: '/food/[id]', params: { id: food.foodId, date, meal } })}
                 onAdd={() => relog(food)}
               />
@@ -132,34 +173,47 @@ export function QuickPicks({ date, meal }: Props) {
 
 type RowProps = {
   title: string;
-  subtitle: string;
-  kcal: string;
-  added: boolean;
+  detail: string;
+  added?: boolean;
   addLabel: string;
-  addedLabel: string;
-  onOpen: () => void;
+  /** Without it only the "+" reacts to a tap. */
+  onOpen?: () => void;
   onAdd: () => void;
 };
 
-function RecentRow({ title, subtitle, kcal, added, addLabel, addedLabel, onOpen, onAdd }: RowProps) {
+/** One thing to log again: what it is, and a "+" that adds it. */
+function QuickRow({ title, detail, added = false, addLabel, onOpen, onAdd }: RowProps) {
+  const { t } = useLocale();
+  const label = `${title}, ${detail}`;
+  const texts = (
+    <>
+      <Text style={styles.title} numberOfLines={1}>
+        {title}
+      </Text>
+      <Text style={[type.num, styles.subtitle]} numberOfLines={1}>
+        {detail}
+      </Text>
+    </>
+  );
   return (
     <View style={styles.row}>
+      {onOpen ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={label}
+          onPress={onOpen}
+          style={({ pressed }) => [styles.texts, pressed && styles.pressed]}
+        >
+          {texts}
+        </Pressable>
+      ) : (
+        <View accessible accessibilityLabel={label} style={styles.texts}>
+          {texts}
+        </View>
+      )}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${title}, ${subtitle}, ${kcal}`}
-        onPress={onOpen}
-        style={({ pressed }) => [styles.texts, pressed && styles.pressed]}
-      >
-        <Text style={styles.title} numberOfLines={1}>
-          {title}
-        </Text>
-        <Text style={[type.num, styles.subtitle]} numberOfLines={1}>
-          {subtitle} · {kcal}
-        </Text>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={added ? addedLabel : addLabel}
+        accessibilityLabel={added ? t('recent.added') : addLabel}
         hitSlop={tokens.space.xs}
         onPress={onAdd}
         style={({ pressed }) => [styles.add, added && styles.addDone, pressed && styles.pressed]}

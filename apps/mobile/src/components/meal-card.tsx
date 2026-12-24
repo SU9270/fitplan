@@ -21,21 +21,15 @@ type Props = {
   onOpenEntry: (entry: DiaryEntry) => void;
   /** Save this meal as a template ("我的餐"). */
   onSave: () => void;
-  /** "复制昨天的早餐"; offered while the meal is empty. */
-  copyLabel: string;
-  onCopy: () => void;
-  /** Copying is disabled while another change is being saved. */
-  busy: boolean;
-  /** Why the last copy changed nothing. */
-  note: string | null;
 };
 
 /**
  * One meal of the day as one row: its name, its kcal and "＋", always in the same places, so the
  * four meals line up down the page. A meal with something logged opens on a tap to show its foods
- * and "save as my meal"; an empty one has nothing to open and offers to copy yesterday's instead.
+ * and "save as my meal"; an empty one has nothing to open. Copying yesterday's meal is behind the
+ * "＋" (`quick-picks.tsx`): beside it, it was tapped by accident (2026-12-24).
  */
-export function MealCard({ meal, kcal, entries, open, onToggle, onAdd, onOpenEntry, onSave, copyLabel, onCopy, busy, note }: Props) {
+export function MealCard({ meal, kcal, entries, open, onToggle, onAdd, onOpenEntry, onSave }: Props) {
   const { t } = useLocale();
   const name = t(`meal.${meal}`);
   const empty = entries.length === 0;
@@ -53,21 +47,7 @@ export function MealCard({ meal, kcal, entries, open, onToggle, onAdd, onOpenEnt
     <Card>
       <View style={styles.row}>
         {empty ? (
-          <>
-            {title}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ disabled: busy }}
-              disabled={busy}
-              hitSlop={tokens.space.sm}
-              onPress={onCopy}
-              style={({ pressed }) => [styles.copy, (pressed || busy) && styles.pressed]}
-            >
-              <Text style={styles.copyText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
-                {copyLabel}
-              </Text>
-            </Pressable>
-          </>
+          title
         ) : (
           <Pressable
             accessibilityRole="button"
@@ -95,7 +75,6 @@ export function MealCard({ meal, kcal, entries, open, onToggle, onAdd, onOpenEnt
           />
         </Pressable>
       </View>
-      {note ? <Text style={styles.note}>{note}</Text> : null}
       {open && !empty ? (
         <>
           <MealPlate entries={entries} onOpenEntry={onOpenEntry} />
@@ -138,17 +117,6 @@ const styles = StyleSheet.create({
     fontSize: tokens.fontSize.caption,
     fontVariant: ['tabular-nums'],
   },
-  copy: {
-    flexShrink: 1,
-    minHeight: tokens.touchTarget,
-    justifyContent: 'center',
-  },
-  // White, not yellow: the round "+" beside it is this row's main action.
-  copyText: {
-    color: tokens.color.text,
-    fontSize: tokens.fontSize.caption,
-    fontWeight: tokens.fontWeight.semibold,
-  },
   add: {
     width: tokens.touchTarget,
     height: tokens.touchTarget,
@@ -162,11 +130,5 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.6,
-  },
-  // Neutral, not a red warning (requirements §3.3).
-  note: {
-    paddingHorizontal: tokens.card.headerInset,
-    color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.label,
   },
 });
