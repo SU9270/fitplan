@@ -1,4 +1,4 @@
-import type { FoodOption } from './food-options.ts';
+import type { FoodOption } from '../foods/food-options.ts';
 
 export const USER_PROMPT = 'List the foods in this photo.';
 

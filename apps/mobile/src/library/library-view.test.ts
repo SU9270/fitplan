@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { parseCnFoods, parseZhNames } from '../../../api/src/foods/usda-import';
 import { groupValue, mealAt, shortName, type LibraryTileFood } from './library-view';
 
 const food: LibraryTileFood = {
@@ -58,15 +59,8 @@ describe('groupValue', () => {
 
 describe('library images', () => {
   const root = path.resolve(__dirname, '../../');
-  // The library key is the last column of both tables; rows with quoted commas still end in it.
-  const keys = ['usda-zh.csv', 'cn-foods.csv'].flatMap((file) =>
-    readFileSync(path.resolve(root, '../api/data', file), 'utf8')
-      .trim()
-      .split('\n')
-      .slice(1)
-      .map((line) => line.slice(line.lastIndexOf(',') + 1).trim())
-      .filter((key) => key !== ''),
-  );
+  const table = (file: string) => readFileSync(path.resolve(root, '../api/data', file), 'utf8');
+  const keys = [...parseZhNames(table('usda-zh.csv')), ...parseCnFoods(table('cn-foods.csv'))].flatMap((food) => food.library ?? []);
   const files = readdirSync(path.join(root, 'assets/library'))
     .filter((f) => f.endsWith('.png'))
     .map((f) => f.slice(0, -'.png'.length));

@@ -2,7 +2,7 @@
 // plate. Pure functions; the rules are in section 9 of the photo logging design doc.
 import { csvRecords } from '../../src/foods/csv.ts';
 import type { RecognizedItem } from '../../src/meal-photos/recognition.ts';
-import type { TokenUsage } from '../../src/meal-photos/recognize.ts';
+import type { TokenUsage } from '../../src/ai/ask-json.ts';
 
 /** A food offered to the model, with what scoring needs. */
 export interface EvalFood {

@@ -240,41 +240,68 @@ export const consents = sqliteTable(
 );
 
 /**
- * Append-only log of consent to send meal photos to the AI company named in the text; the latest
- * row per user is the current state. Separate from `consents`, whose CHECK allows only
- * `health_data` and could not be changed without rebuilding that table.
+ * Append-only log of consent to send something to the AI company named in the text; the latest row
+ * per user is the current state. Separate from `consents`, whose CHECK allows only `health_data`
+ * and could not be changed without rebuilding that table.
  */
-export const photoConsents = sqliteTable(
-  'photo_consents',
-  {
-    id: text('id').primaryKey(),
-    userId: text('user_id')
-      .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
-    /** `PHOTO_CONSENT_VERSION` of the text the user saw. */
-    version: text('version').notNull(),
-    granted: integer('granted', { mode: 'boolean' }).notNull(),
-    createdAt: text('created_at').notNull().default(nowIso),
-  },
-  (table) => [
-    index('photo_consents_user_created_idx').on(table.userId, table.createdAt),
-    check('photo_consents_granted_check', sql`${table.granted} IN (0, 1)`),
-  ],
-);
+const aiConsentLog = (name: string) =>
+  sqliteTable(
+    name,
+    {
+      id: text('id').primaryKey(),
+      userId: text('user_id')
+        .notNull()
+        .references(() => user.id, { onDelete: 'cascade' }),
+      /** Version of the text the user saw. */
+      version: text('version').notNull(),
+      granted: integer('granted', { mode: 'boolean' }).notNull(),
+      createdAt: text('created_at').notNull().default(nowIso),
+    },
+    (table) => [
+      index(`${name}_user_created_idx`).on(table.userId, table.createdAt),
+      check(`${name}_granted_check`, sql`${table.granted} IN (0, 1)`),
+    ],
+  );
 
-/** Photos sent to the AI per user and UTC day, for the daily limit. */
-export const mealPhotoUsage = sqliteTable(
-  'meal_photo_usage',
-  {
-    userId: text('user_id')
-      .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
-    /** YYYY-MM-DD, UTC. */
-    day: text('day').notNull(),
-    count: integer('count').notNull(),
-  },
-  (table) => [primaryKey({ columns: [table.userId, table.day] })],
-);
+/** Requests to the AI per user and UTC day, for a daily limit. */
+const aiDailyUsage = (name: string) =>
+  sqliteTable(
+    name,
+    {
+      userId: text('user_id')
+        .notNull()
+        .references(() => user.id, { onDelete: 'cascade' }),
+      /** YYYY-MM-DD, UTC. */
+      day: text('day').notNull(),
+      count: integer('count').notNull(),
+    },
+    (table) => [primaryKey({ columns: [table.userId, table.day] })],
+  );
+
+/** `version`: `PHOTO_CONSENT_VERSION`. */
+export const photoConsents = aiConsentLog('photo_consents');
+export const mealPhotoUsage = aiDailyUsage('meal_photo_usage');
+
+/** `version`: `ASSISTANT_CONSENT_VERSION`. */
+export const assistantConsents = aiConsentLog('assistant_consents');
+export const assistantUsage = aiDailyUsage('assistant_usage');
+
+/**
+ * Allergies and foods to leave out of the assistant's suggestions. Not in `profiles`: filling in
+ * the questionnaire again replaces that row. Deleted when the user withdraws the assistant consent.
+ */
+export const foodRestrictions = sqliteTable('food_restrictions', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  /** `|`-separated `ALLERGENS`; empty = the user said they have none. */
+  allergens: text('allergens').notNull(),
+  /** `|`-separated `AVOID_MEATS`. */
+  avoid: text('avoid').notNull(),
+  /** Anything else, in the user's own words. */
+  avoidText: text('avoid_text').notNull(),
+  updatedAt: text('updated_at').notNull().default(nowIso),
+});
 
 // ---------------------------------------------------------------------------
 // Food library (phase 2). Nutrient columns are per 100 g; NULL means unknown.
@@ -322,6 +349,11 @@ export const foods = sqliteTable(
      */
     libraryKey: text('library_key').unique(),
     libraryRank: integer('library_rank'),
+    /**
+     * Allergens, pork and beef in it (data/*.csv `contains`, see foods/contains.ts), `|`-separated;
+     * NULL (custom foods, USDA foods without a Chinese name) counts as not known.
+     */
+    contains: text('contains'),
     createdAt: text('created_at').notNull().default(nowIso),
     updatedAt: text('updated_at').notNull().default(nowIso),
   },

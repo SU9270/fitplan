@@ -124,4 +124,5 @@ export function toTargetInput(p: ProfileInput): TargetInput {
   };
 }
 
+export * from './assistant';
 export * from './food';

@@ -2,6 +2,7 @@ import type { InferResponseType } from 'hono/client';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, StyleSheet, Text, View } from 'react-native';
+import { ASSISTANT_CONSENT_TEXTS, loadAssistantStatus, saveAssistantConsent } from '../../assistant/requests';
 import { Card, CardHeader, Tile } from '../../components/card';
 import { Kicker, Title, type } from '../../components/display';
 import { ErrorText, PrimaryButton, SoftButton, TextButton, TextField } from '../../components/form';
@@ -10,7 +11,7 @@ import { ListRow } from '../../components/list-row';
 import { MacroTiles } from '../../components/macro-tiles';
 import { Screen } from '../../components/screen';
 import { SegmentedControl } from '../../components/segmented-control';
-import type { MealTemplate, PhotoStatus } from '../../diary/api-types';
+import type { AssistantStatus, MealTemplate, PhotoStatus } from '../../diary/api-types';
 import { localDate } from '../../diary/dates';
 import { kicker, useLocale, type Locale, type MessageKey } from '../../i18n';
 import { api } from '../../lib/api';
@@ -33,7 +34,7 @@ type Fetched<T> = { kind: 'ok'; data: T } | Exclude<Outcome<never>, { kind: 'ok'
 
 const LOCALES = ['zh', 'en'] as const satisfies readonly Locale[];
 const UNITS = ['metric', 'imperial'] as const satisfies readonly UnitSystem[];
-const PHOTO_SWITCH = ['off', 'on'] as const;
+const SWITCH = ['off', 'on'] as const;
 
 async function fetchProfile(): Promise<Fetched<ProfileBody>> {
   const out = await call('profile.loadError', () => api.api.me.profile.$get());
@@ -60,9 +61,14 @@ async function fetchPhotoStatus(): Promise<Fetched<PhotoStatus>> {
   return out.kind === 'ok' ? { kind: 'ok', data: await out.res.json() } : out;
 }
 
+async function fetchAssistantStatus(): Promise<Fetched<AssistantStatus>> {
+  const out = await loadAssistantStatus();
+  return out.kind === 'ok' ? { kind: 'ok', data: await out.res.json() } : out;
+}
+
 /**
  * Me tab: account (name, email), body profile and daily targets with "Edit my answers",
- * logging stats, the user's custom foods, and settings (language, units, photos, sign out).
+ * logging stats, the user's custom foods, and settings (language, units, photos, assistant, sign out).
  */
 export default function Me() {
   const { t, locale, setLocale } = useLocale();
@@ -74,6 +80,7 @@ export default function Me() {
   const [foods, setFoods] = useState<Loaded<OwnFoods>>({ state: 'loading' });
   const [templates, setTemplates] = useState<Loaded<MealTemplate[]>>({ state: 'loading' });
   const [photos, setPhotos] = useState<Loaded<PhotoStatus>>({ state: 'loading' });
+  const [assistant, setAssistant] = useState<Loaded<AssistantStatus>>({ state: 'loading' });
   const [settingsError, setSettingsError] = useState<Failure | null>(null);
   const [openWizard, setOpenWizard] = useState(false);
 
@@ -92,6 +99,7 @@ export default function Me() {
     void settle(setFoods, fetchOwnFoods());
     void settle(setTemplates, fetchTemplates());
     void settle(setPhotos, fetchPhotoStatus());
+    void settle(setAssistant, fetchAssistantStatus());
   }, []);
 
   // Back on Me: close the questionnaire if it was left without saving, and refresh everything
@@ -185,9 +193,37 @@ export default function Me() {
       return;
     }
     Alert.alert(t('photo.consent.title'), PHOTO_CONSENT_TEXTS.map((key) => t(key)).join('\n\n'), [
-      { text: t('photo.consent.decline'), style: 'cancel' },
-      { text: t('photo.consent.agree'), onPress: () => void setPhotoConsent(true) },
+      { text: t('consent.decline'), style: 'cancel' },
+      { text: t('consent.agree'), onPress: () => void setPhotoConsent(true) },
     ]);
+  }
+
+  async function setAssistantConsent(granted: boolean) {
+    setSettingsError(null);
+    const out = await saveAssistantConsent(granted);
+    if (out.kind === 'failed') setSettingsError(out.failure);
+    if (out.kind !== 'ok') return;
+    setAssistant((current) =>
+      current.state === 'ready'
+        ? { state: 'ready', data: { ...current.data, consented: granted, restrictions: granted ? current.data.restrictions : null } }
+        : current,
+    );
+  }
+
+  /** On: the same consent as in the assistant. Off: says that the allergies are deleted too. */
+  function switchAssistant(on: boolean) {
+    if (assistant.state !== 'ready' || assistant.data.consented === on) return;
+    if (on) {
+      Alert.alert(t('assistant.consent.title'), ASSISTANT_CONSENT_TEXTS.map((key) => t(key)).join('\n\n'), [
+        { text: t('consent.decline'), style: 'cancel' },
+        { text: t('consent.agree'), onPress: () => void setAssistantConsent(true) },
+      ]);
+    } else {
+      Alert.alert(t('assistant.off.title'), t('assistant.off.body'), [
+        { text: t('common.cancel'), style: 'cancel' },
+        { text: t('assistant.off.confirm'), style: 'destructive', onPress: () => void setAssistantConsent(false) },
+      ]);
+    }
   }
 
   return (
@@ -323,10 +359,25 @@ export default function Me() {
             <SegmentedControl
               label={t('photo.setting')}
               value={photos.data.consented ? 'on' : 'off'}
-              options={PHOTO_SWITCH.map((value) => ({ value, label: t(`photo.setting.${value}`) }))}
+              options={SWITCH.map((value) => ({ value, label: t(`setting.${value}`) }))}
               onChange={(value) => switchPhotos(value === 'on')}
             />
           </Tile>
+        ) : null}
+        {/* Whoever has agreed can always take it back, also when there is no chat for them now. */}
+        {assistant.state === 'ready' && (assistant.data.consented || (assistant.data.available && !assistant.data.helpOnly)) ? (
+          <Tile>
+            <Text style={styles.label}>{t('assistant.setting')}</Text>
+            <SegmentedControl
+              label={t('assistant.setting')}
+              value={assistant.data.consented ? 'on' : 'off'}
+              options={SWITCH.map((value) => ({ value, label: t(`setting.${value}`) }))}
+              onChange={(value) => switchAssistant(value === 'on')}
+            />
+          </Tile>
+        ) : null}
+        {assistant.state === 'ready' && assistant.data.consented ? (
+          <ListRow title={t('restrictions.title')} onPress={() => router.push('/restrictions')} />
         ) : null}
         <ErrorText message={settingsError && failureText(settingsError, t)} />
         <TextButton tone="quiet" title={t('auth.signOut')} onPress={() => void signOut()} />

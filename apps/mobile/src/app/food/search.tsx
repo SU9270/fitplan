@@ -3,9 +3,9 @@ import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Card } from '../../components/card';
+import { ConsentPage } from '../../components/consent-page';
 import { ErrorText, TextButton } from '../../components/form';
 import { ListRow } from '../../components/list-row';
-import { PhotoConsent } from '../../components/photo-consent';
 import { PhotoEntry } from '../../components/photo-entry';
 import { QuickPicks } from '../../components/quick-picks';
 import { Screen } from '../../components/screen';
@@ -18,6 +18,7 @@ import { useLocale } from '../../i18n';
 import { api } from '../../lib/api';
 import { call, failureText, type Failure } from '../../lib/request';
 import { createInFlightGuard } from '../../onboarding/in-flight';
+import { PHOTO_CONSENT_TEXTS } from '../../photo/consent';
 import { deliverFood } from '../../photo/hand-over';
 import { usePhotoEntry } from '../../photo/use-photo-entry';
 import { tokens } from '../../theme/tokens';
@@ -80,7 +81,17 @@ export default function FoodSearch() {
   }
 
   if (photo.asking) {
-    return <PhotoConsent busy={photo.busy} failure={photo.failure} onAgree={photo.agree} onDecline={photo.decline} />;
+    return (
+      <ConsentPage
+        title="photo.consent.title"
+        texts={PHOTO_CONSENT_TEXTS}
+        off="photo.consent.off"
+        busy={photo.busy}
+        failure={photo.failure}
+        onAgree={photo.agree}
+        onDecline={photo.decline}
+      />
+    );
   }
 
   return (

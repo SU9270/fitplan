@@ -49,6 +49,8 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="food" />
         <Stack.Screen name="entry" />
+        {/* Cards are thrown to the right here. From iOS 26 on that would go back; the screen's edge still does. */}
+        <Stack.Screen name="restrictions" options={{ fullScreenGestureEnabled: false }} />
       </Stack.Protected>
     </Stack>
   );

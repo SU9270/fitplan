@@ -4,11 +4,11 @@ import { tokens } from '../theme/tokens';
 /** Printable ASCII only: such a title is set in Fugaz One; anything else in the system font. */
 const LATIN = /^[\x20-\x7E]*$/;
 
-type TitleSize = 'hero' | 'display' | 'title' | 'subtitle';
+type TitleSize = 'poster' | 'hero' | 'display' | 'title' | 'subtitle';
 
 type TitleProps = {
   children: string;
-  /** hero: a tab's page title; display: a pushed screen's or a step's; title / subtitle: a card's. */
+  /** poster: one word on a card of its own; hero: a tab's page title; display: a pushed screen's or a step's; title / subtitle: a card's. */
   size?: TitleSize;
   /** Defaults to the primary text color; pass the ticket or banner ink when on one. */
   color?: string;
@@ -45,6 +45,7 @@ export function Kicker({ children, color }: KickerProps) {
 
 /** Line heights: tight for large titles (they are one or two short lines), looser as they get smaller. */
 const SIZES: Record<TitleSize, TextStyle> = {
+  poster: { fontSize: tokens.fontSize.poster, lineHeight: tokens.fontSize.poster * 1.15 },
   hero: { fontSize: tokens.fontSize.hero, lineHeight: tokens.fontSize.hero * 1.15 },
   display: { fontSize: tokens.fontSize.display, lineHeight: tokens.fontSize.display * 1.2 },
   title: { fontSize: tokens.fontSize.title, lineHeight: tokens.fontSize.title * 1.25 },

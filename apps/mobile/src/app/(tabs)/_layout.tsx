@@ -21,7 +21,7 @@ function tabIcon(focused: IconName, idle: IconName) {
   );
 }
 
-/** Bottom tab bar: Today (the food diary), the food library, and Me (profile and settings). */
+/** Bottom tab bar: Today (the food diary), the food library, the diet assistant, and Me (profile and settings). */
 export default function TabsLayout() {
   const { t } = useLocale();
   const insets = useSafeAreaInsets();
@@ -41,6 +41,10 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="library"
         options={{ title: t('tabs.library'), tabBarIcon: tabIcon('grid', 'grid-outline') }}
+      />
+      <Tabs.Screen
+        name="assistant"
+        options={{ title: t('tabs.assistant'), tabBarIcon: tabIcon('chatbubble-ellipses', 'chatbubble-ellipses-outline') }}
       />
       <Tabs.Screen name="me" options={{ title: t('tabs.me'), tabBarIcon: tabIcon('person', 'person-outline') }} />
     </Tabs>

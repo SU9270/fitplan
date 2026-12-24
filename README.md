@@ -8,7 +8,7 @@ FitPlan is an open-source fitness-diet app for Chinese international students in
 
 ## 当前状态 Status
 
-第一至第三阶段已完成，下一步是第四阶段「灵感库」。
+第一至第四阶段已完成，下一步是部署和小范围试用。
 
 第一阶段「地基」：
 
@@ -54,9 +54,19 @@ FitPlan is an open-source fitness-diet app for Chinese international students in
 
 - 请求失败时说清原因：网络不通、服务器出错、App 版本过旧、输入不对等
 
+拍照记录（[设计文档](docs/superpowers/specs/2026-12-23-photo-logging-design.md)）：
+
+- 拍照或从相册选，AI 认出有哪些食物，核对份量后一次存进这一餐
+
+第四阶段「饮食助手」（[设计文档](docs/superpowers/specs/2026-12-24-diet-assistant-design.md)），代替原计划的「灵感库」：
+
+- 底部标签「助手」：问吃什么得到餐食卡片，核对后记进这一餐；问 App 怎么用得到步骤和跳转按钮
+- 第一次打开时问过敏和忌口，不合适的食物不会交给 AI 去挑
+- 热量由食物数据库计算，AI 不给营养数字
+- 不同意把内容发给 AI 公司，也能看常见问题
+
 后续阶段（各自单独设计、计划、实施）：
 
-4. 灵感库与内容生产流程
 5. 打卡、体重与趋势
 6. 自适应目标与每周 check-in
 
@@ -67,7 +77,7 @@ fitplan/
 ├─ apps/
 │  ├─ mobile/         Expo App（Expo Router）          @fitplan/mobile
 │  └─ api/            Hono + Cloudflare Workers + D1   @fitplan/api
-│     └─ data/        USDA 食物的中文名对照表（usda-zh.csv）
+│     └─ data/        USDA 食物的中文名、默认份量和过敏标注（usda-zh.csv）
 ├─ packages/
 │  ├─ core/           纯 TypeScript 计算核心，零运行时依赖  @fitplan/core
 │  └─ validators/     前后端共用的 Zod 输入规则           @fitplan/validators

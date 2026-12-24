@@ -19,9 +19,9 @@ import { parseArgs, parseEnv } from 'node:util';
 import Anthropic from '@anthropic-ai/sdk';
 import sharp from 'sharp';
 import { ALIAS_SEPARATOR } from '../src/foods/search-text.ts';
-import { DEEPSEEK } from '../src/meal-photos/deepseek.ts';
-import { foodOptions, type FoodOption } from '../src/meal-photos/food-options.ts';
-import { recognitionRequest, recognizeMeal, type Effort, type Recognition, type RecognizeInput } from '../src/meal-photos/recognize.ts';
+import { DEEPSEEK, type Effort } from '../src/ai/deepseek.ts';
+import { foodOptions, type FoodOption } from '../src/foods/food-options.ts';
+import { recognitionRequest, recognizeMeal, type Recognition, type RecognizeInput } from '../src/meal-photos/recognize.ts';
 import { resolveAnswers, scorePhoto, summarize, verdict, type EvalFood, type ModelSummary, type PhotoAnswer } from './photo-eval/score.ts';
 
 const API_DIR = fileURLToPath(new URL('..', import.meta.url));

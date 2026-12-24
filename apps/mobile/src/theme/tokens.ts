@@ -121,6 +121,8 @@ export const tokens = {
     display: 30,
     /** Page titles. */
     hero: 40,
+    /** One word that fills a card. */
+    poster: 56,
   },
   fontWeight: {
     regular: '400',

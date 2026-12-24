@@ -71,6 +71,13 @@
       "when": 1798130170527,
       "tag": "0009_photo_logging",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1798142313122,
+      "tag": "0010_diet_assistant",
+      "breakpoints": true
     }
   ]
 }
