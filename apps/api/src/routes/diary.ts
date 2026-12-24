@@ -1,4 +1,5 @@
 import {
+  diaryBatchInputSchema,
   diaryCopyInputSchema,
   diaryDayQuerySchema,
   diaryEntryInputSchema,
@@ -9,6 +10,7 @@ import {
 import { Hono } from 'hono';
 import { createDb } from '../db/client';
 import {
+  addDiaryEntries,
   addDiaryEntry,
   addQuickEntry,
   copyDiary,
@@ -70,6 +72,15 @@ export const diaryRoutes = new Hono<AppEnv>()
     if (result.kind === 'not_found') return c.json(notFound, 404);
     if (result.kind === 'invalid') return c.json({ error: 'invalid_input' as const, fields: result.fields }, 400);
     return c.json({ entry: result.entry }, 201);
+  })
+  .post('/entries/batch', async (c) => {
+    const body = await parseBody(c.req.raw, diaryBatchInputSchema);
+    if (!body.ok) return c.json({ error: 'invalid_input' as const, fields: body.fields }, 400);
+    const db = createDb(c.env.DB);
+    if (!(await hasHealthDataConsent(db, c.var.user.id))) return c.json(consentRequired, 403);
+    const result = await addDiaryEntries(db, c.var.user.id, body.data);
+    if (result.kind === 'invalid') return c.json({ error: 'invalid_input' as const, fields: result.fields }, 400);
+    return c.json({ added: result.added }, 201);
   })
   .patch('/entries/:id', async (c) => {
     const body = await parseBody(c.req.raw, diaryEntryPatchSchema);

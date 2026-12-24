@@ -10,7 +10,7 @@ import { ListRow } from '../../components/list-row';
 import { MacroTiles } from '../../components/macro-tiles';
 import { Screen } from '../../components/screen';
 import { SegmentedControl } from '../../components/segmented-control';
-import type { MealTemplate } from '../../diary/api-types';
+import type { MealTemplate, PhotoStatus } from '../../diary/api-types';
 import { localDate } from '../../diary/dates';
 import { kicker, useLocale, type Locale, type MessageKey } from '../../i18n';
 import { api } from '../../lib/api';
@@ -19,6 +19,7 @@ import { useGate } from '../../lib/gate';
 import { call, failureText, problemOfStatus, problemOfThrown, type Failure, type Outcome } from '../../lib/request';
 import { useSignOut } from '../../lib/use-sign-out';
 import { useOnboarding } from '../../onboarding/draft';
+import { loadPhotoStatus, PHOTO_CONSENT_TEXTS, savePhotoConsent } from '../../photo/consent';
 import { checkNickname, formatHeight, formatWeight, initial, type UnitSystem } from '../../profile/format';
 import { tokens } from '../../theme/tokens';
 
@@ -32,6 +33,7 @@ type Fetched<T> = { kind: 'ok'; data: T } | Exclude<Outcome<never>, { kind: 'ok'
 
 const LOCALES = ['zh', 'en'] as const satisfies readonly Locale[];
 const UNITS = ['metric', 'imperial'] as const satisfies readonly UnitSystem[];
+const PHOTO_SWITCH = ['off', 'on'] as const;
 
 async function fetchProfile(): Promise<Fetched<ProfileBody>> {
   const out = await call('profile.loadError', () => api.api.me.profile.$get());
@@ -53,9 +55,14 @@ async function fetchOwnFoods(): Promise<Fetched<OwnFoods>> {
   return out.kind === 'ok' ? { kind: 'ok', data: (await out.res.json()).foods } : out;
 }
 
+async function fetchPhotoStatus(): Promise<Fetched<PhotoStatus>> {
+  const out = await loadPhotoStatus();
+  return out.kind === 'ok' ? { kind: 'ok', data: await out.res.json() } : out;
+}
+
 /**
  * Me tab: account (name, email), body profile and daily targets with "Edit my answers",
- * logging stats, the user's custom foods, and settings (language, units, sign out).
+ * logging stats, the user's custom foods, and settings (language, units, photos, sign out).
  */
 export default function Me() {
   const { t, locale, setLocale } = useLocale();
@@ -66,6 +73,7 @@ export default function Me() {
   const [stats, setStats] = useState<Loaded<Stats>>({ state: 'loading' });
   const [foods, setFoods] = useState<Loaded<OwnFoods>>({ state: 'loading' });
   const [templates, setTemplates] = useState<Loaded<MealTemplate[]>>({ state: 'loading' });
+  const [photos, setPhotos] = useState<Loaded<PhotoStatus>>({ state: 'loading' });
   const [settingsError, setSettingsError] = useState<Failure | null>(null);
   const [openWizard, setOpenWizard] = useState(false);
 
@@ -83,6 +91,7 @@ export default function Me() {
     void settle(setStats, fetchStats());
     void settle(setFoods, fetchOwnFoods());
     void settle(setTemplates, fetchTemplates());
+    void settle(setPhotos, fetchPhotoStatus());
   }, []);
 
   // Back on Me: close the questionnaire if it was left without saving, and refresh everything
@@ -156,6 +165,29 @@ export default function Me() {
           }
         : current,
     );
+  }
+
+  async function setPhotoConsent(granted: boolean) {
+    setSettingsError(null);
+    const out = await savePhotoConsent(granted);
+    if (out.kind === 'failed') setSettingsError(out.failure);
+    if (out.kind !== 'ok') return;
+    setPhotos((current) =>
+      current.state === 'ready' ? { state: 'ready', data: { ...current.data, consented: granted } } : current,
+    );
+  }
+
+  /** Turning photos on needs the same consent as the first photo; turning them off needs nothing. */
+  function switchPhotos(on: boolean) {
+    if (photos.state !== 'ready' || photos.data.consented === on) return;
+    if (!on) {
+      void setPhotoConsent(false);
+      return;
+    }
+    Alert.alert(t('photo.consent.title'), PHOTO_CONSENT_TEXTS.map((key) => t(key)).join('\n\n'), [
+      { text: t('photo.consent.decline'), style: 'cancel' },
+      { text: t('photo.consent.agree'), onPress: () => void setPhotoConsent(true) },
+    ]);
   }
 
   return (
@@ -282,6 +314,17 @@ export default function Me() {
               value={saved.unitSystem}
               options={UNITS.map((u) => ({ value: u, label: t(`profile.units.${u}`) }))}
               onChange={(u) => void saveSettings({ unitSystem: u })}
+            />
+          </Tile>
+        ) : null}
+        {photos.state === 'ready' && photos.data.available ? (
+          <Tile>
+            <Text style={styles.label}>{t('photo.setting')}</Text>
+            <SegmentedControl
+              label={t('photo.setting')}
+              value={photos.data.consented ? 'on' : 'off'}
+              options={PHOTO_SWITCH.map((value) => ({ value, label: t(`photo.setting.${value}`) }))}
+              onChange={(value) => switchPhotos(value === 'on')}
             />
           </Tile>
         ) : null}

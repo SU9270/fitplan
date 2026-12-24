@@ -46,6 +46,25 @@ async function log(cookie: string, foodId: string, portionId: string | null, qua
 
 const customFood = (name: string) => ({ name, servingLabel: '1 bowl', servingGrams: 200, kcal: 300, proteinG: 20, carbsG: 30, fatG: 10 });
 
+describe('the usual amount of a food', () => {
+  const usual = async (cookie: string, foodId: string) =>
+    ((await (await authed(cookie, 'GET', `/api/foods/${foodId}`)).json()) as { food: { usual?: unknown } }).food.usual;
+
+  it('is the last logged one, else the first portion, else 100 g', async () => {
+    const { cookie } = await consentedUser();
+    const egg = await seedUsdaFood({ name: unique('Egg'), portions: [{ label: '1 large', grams: 50 }] });
+    const bare = await seedUsdaFood({ name: unique('Mystery') });
+    const portion = { portionId: egg.portionIds[0], portionLabel: '1 large' };
+    expect(await usual(cookie, bare.id)).toEqual({ portionId: null, portionLabel: null, quantity: 100, grams: 100 });
+    expect(await usual(cookie, egg.id)).toEqual({ ...portion, quantity: 1, grams: 50 });
+
+    await log(cookie, egg.id, egg.portionIds[0] ?? null, 3);
+    expect(await usual(cookie, egg.id)).toEqual({ ...portion, quantity: 3, grams: 150 });
+    // Someone else's diary does not count.
+    expect(await usual((await signedInUser()).cookie, egg.id)).toEqual({ ...portion, quantity: 1, grams: 50 });
+  });
+});
+
 describe('favorite foods', () => {
   it('stars a food once, lists it, and unstars it', async () => {
     const { cookie } = await signedInUser();

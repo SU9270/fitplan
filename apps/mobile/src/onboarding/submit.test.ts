@@ -1,3 +1,4 @@
+import { FetchError } from 'expo/src/winter/fetch/FetchErrors';
 import type { MeClient } from './submit';
 import { submitProfile } from './submit';
 import { toProfileInput } from './to-profile-input';
@@ -69,10 +70,10 @@ describe('submitProfile', () => {
     expect(await submitProfile(client(200, 500).fake, input, opts())).toEqual({ kind: 'error', message: 'onboarding.error.consent' });
   });
 
-  it('maps a thrown TypeError to the network message', async () => {
+  it('maps a connection failure to the network message', async () => {
     const offline = {
-      consents: { $post: async () => { throw new TypeError('Network request failed'); } },
-      profile: { $put: async () => { throw new TypeError('Network request failed'); } },
+      consents: { $post: async () => { throw new FetchError('Could not connect to the server.'); } },
+      profile: { $put: async () => { throw new FetchError('Could not connect to the server.'); } },
     } as unknown as MeClient;
     expect(await submitProfile(offline, input, opts())).toEqual({ kind: 'error', message: 'auth.error.network' });
   });

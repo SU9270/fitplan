@@ -1,10 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Keyboard, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Card } from '../../components/card';
 import { ErrorText, TextButton } from '../../components/form';
 import { ListRow } from '../../components/list-row';
+import { PhotoConsent } from '../../components/photo-consent';
+import { PhotoEntry } from '../../components/photo-entry';
 import { QuickPicks } from '../../components/quick-picks';
 import { Screen } from '../../components/screen';
 import { ScreenHeader } from '../../components/screen-header';
@@ -15,6 +17,9 @@ import { dateParam, mealParam } from '../../diary/route-params';
 import { useLocale } from '../../i18n';
 import { api } from '../../lib/api';
 import { call, failureText, type Failure } from '../../lib/request';
+import { createInFlightGuard } from '../../onboarding/in-flight';
+import { deliverFood } from '../../photo/hand-over';
+import { usePhotoEntry } from '../../photo/use-photo-entry';
 import { tokens } from '../../theme/tokens';
 
 /** Wait this long after the last keystroke before searching. */
@@ -22,15 +27,23 @@ const DEBOUNCE_MS = 300;
 
 type Results = { state: 'idle' } | { state: 'loading' } | { state: 'error'; failure: Failure } | { state: 'ready'; q: string; foods: FoodSummary[] };
 
-/** Search USDA and the user's own foods; a result opens the food to log it into `meal` on `date`. */
+/**
+ * Search USDA and the user's own foods; a result opens the food to log it into `meal` on `date`.
+ * With `pick` it hands the food back to the photo review page instead.
+ */
 export default function FoodSearch() {
   const { t, locale } = useLocale();
-  const params = useLocalSearchParams<{ date?: string; meal?: string }>();
+  const params = useLocalSearchParams<{ date?: string; meal?: string; pick?: string }>();
   const date = dateParam(params.date, localDate(new Date()));
   const meal = mealParam(params.meal);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Results>({ state: 'idle' });
   const latestRequest = useRef(0);
+  const picking = params.pick === '1';
+  const navigation = useNavigation();
+  const [pickFailure, setPickFailure] = useState<Failure | null>(null);
+  const [runExclusive] = useState(createInFlightGuard);
+  const photo = usePhotoEntry(date, meal, !picking);
 
   useEffect(() => {
     const q = query.trim();
@@ -55,9 +68,24 @@ export default function FoodSearch() {
     return () => clearTimeout(timer);
   }, [query]);
 
+  /** The review page needs the portions too, which search results do not have. */
+  function pick(id: string) {
+    void runExclusive(async () => {
+      setPickFailure(null);
+      const out = await call('food.loadError', () => api.api.foods[':id'].$get({ param: { id } }));
+      if (out.kind === 'failed') setPickFailure(out.failure);
+      if (out.kind !== 'ok') return;
+      if (deliverFood((await out.res.json()).food, navigation)) router.back();
+    });
+  }
+
+  if (photo.asking) {
+    return <PhotoConsent busy={photo.busy} failure={photo.failure} onAgree={photo.agree} onDecline={photo.decline} />;
+  }
+
   return (
     <Screen>
-      <ScreenHeader title={t('food.addTo', { meal: t(`meal.${meal}`) })} />
+      <ScreenHeader title={picking ? t('photo.pick') : t('food.addTo', { meal: t(`meal.${meal}`) })} />
       <View style={styles.search}>
         <Ionicons name="search" size={tokens.fontSize.subtitle} color={tokens.color.textSecondary} />
         <TextInput
@@ -78,7 +106,19 @@ export default function FoodSearch() {
         />
       </View>
 
-      {results.state === 'idle' ? <QuickPicks date={date} meal={meal} /> : null}
+      <ErrorText message={pickFailure && failureText(pickFailure, t)} />
+
+      {results.state === 'idle' && photo.status?.available ? (
+        <PhotoEntry
+          remaining={photo.status.remaining}
+          problem={photo.problem}
+          onStart={(source) => {
+            Keyboard.dismiss();
+            photo.start(source);
+          }}
+        />
+      ) : null}
+      {results.state === 'idle' && !picking ? <QuickPicks date={date} meal={meal} /> : null}
       {results.state === 'loading' ? (
         <ActivityIndicator color={tokens.color.primary} accessibilityLabel={t('gate.loading')} />
       ) : null}
@@ -97,7 +137,9 @@ export default function FoodSearch() {
               value={
                 food.per100g.kcal === null ? t('food.per100g.unknown') : t('food.per100g', { n: Math.round(food.per100g.kcal) })
               }
-              onPress={() => router.push({ pathname: '/food/[id]', params: { id: food.id, date, meal } })}
+              onPress={() =>
+                picking ? pick(food.id) : router.push({ pathname: '/food/[id]', params: { id: food.id, date, meal } })
+              }
             />
           ))}
         </Card>
@@ -106,7 +148,7 @@ export default function FoodSearch() {
       <View style={styles.footer}>
         <TextButton
           title={t('food.search.createCustom')}
-          onPress={() => router.push({ pathname: '/food/custom', params: { date, meal } })}
+          onPress={() => router.push({ pathname: '/food/custom', params: { date, meal, pick: params.pick } })}
         />
       </View>
     </Screen>

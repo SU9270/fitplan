@@ -6,6 +6,7 @@ export * from './library';
 export * from './macros';
 export * from './nutrition';
 export * from './plate';
+export * from './portions';
 export * from './targets';
 export * from './types';
 export * from './units';

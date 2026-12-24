@@ -15,6 +15,8 @@ export default defineConfig(async () => {
             BETTER_AUTH_SECRET: 'test-only-secret-not-for-production-0123456789',
             BETTER_AUTH_URL: 'http://localhost:8787',
             ENVIRONMENT: 'development',
+            // Replaces the real key wrangler reads from .dev.vars, so no test can spend money.
+            DEEPSEEK_API_KEY: 'test-only-deepseek-key',
             TEST_MIGRATIONS: migrations,
           },
         },

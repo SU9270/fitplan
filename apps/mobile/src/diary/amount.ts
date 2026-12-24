@@ -1,3 +1,4 @@
+import type { t as translate } from '../i18n';
 import { MAX_ENTRY_GRAMS } from '@fitplan/validators';
 
 /** A food's household measure, as the API returns it. */
@@ -61,4 +62,8 @@ export function amountFromEntry(
   return portion
     ? { unit: { kind: 'portion', portion }, quantity: formatNumber(entry.quantity, 2) }
     : { unit: { kind: 'grams' }, quantity: formatNumber(entry.grams, 2) };
+}
+
+export function amountErrorText(error: 'invalid' | 'tooBig', t: typeof translate): string {
+  return error === 'tooBig' ? t('food.quantity.tooBig', { max: MAX_ENTRY_GRAMS }) : t('food.quantity.invalid');
 }

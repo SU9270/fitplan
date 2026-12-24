@@ -1,4 +1,5 @@
-import { amountFromEntry, checkAmount, defaultQuantity, formatNumber, gramsOf, parseDecimal, type AmountUnit } from './amount';
+import { setLocale, t } from '../i18n';
+import { amountErrorText, amountFromEntry, checkAmount, defaultQuantity, formatNumber, gramsOf, parseDecimal, type AmountUnit } from './amount';
 
 const cupPortion = { id: 'p1', label: '1 cup', grams: 158 };
 const cup: AmountUnit = { kind: 'portion', portion: cupPortion };
@@ -52,5 +53,14 @@ describe('amountFromEntry', () => {
   it('falls back to grams when the portion is gone or there was none', () => {
     expect(amountFromEntry({ portionId: 'gone', quantity: 2, grams: 316 }, [])).toEqual({ unit: grams, quantity: '316' });
     expect(amountFromEntry({ portionId: null, quantity: 150, grams: 150 }, [])).toEqual({ unit: grams, quantity: '150' });
+  });
+});
+
+describe('amountErrorText', () => {
+  it('says what is wrong with the amount', () => {
+    setLocale('zh');
+    expect(amountErrorText('invalid', t)).toBe('请输入大于 0 的数字');
+    expect(amountErrorText('tooBig', t)).toContain('5000');
+    setLocale('en');
   });
 });

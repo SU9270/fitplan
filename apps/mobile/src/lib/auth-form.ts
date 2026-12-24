@@ -1,4 +1,5 @@
 import type { MessageKey, MessageParams } from '../i18n';
+import { isNetworkError } from './network-error';
 
 /** Better Auth's default `emailAndPassword.minPasswordLength` (the API keeps the default). */
 export const PASSWORD_MIN_LENGTH = 8;
@@ -53,8 +54,7 @@ function stringField(value: object, field: 'code' | 'error'): string | undefined
  * an API body with `code` or `error`, or a thrown fetch error — into a readable message.
  */
 export function authErrorMessage(error: unknown): FormMessage {
-  // React Native's fetch rejects with a TypeError ("Network request failed") when offline.
-  if (error instanceof TypeError) return { key: 'auth.error.network' };
+  if (isNetworkError(error)) return { key: 'auth.error.network' };
   if (typeof error !== 'object' || error === null) return { key: 'auth.error.unknown' };
 
   for (const field of ['code', 'error'] as const) {

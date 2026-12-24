@@ -2,6 +2,7 @@ import { scaleNutrients, sumNutrients } from '@fitplan/core';
 import { isDateWithinLogWindow, type MealTemplateApply, type MealTemplateInput } from '@fitplan/validators';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import type { Db } from '../db/client';
+import { insertChunks } from '../db/insert-chunks';
 import { diaryEntries, mealTemplateItems, mealTemplates } from '../db/schema';
 import { insertSnapshots, snapshotOf, type CopyResult } from './diary-service';
 
@@ -72,7 +73,10 @@ export async function createTemplate(
     position,
     ...snapshotOf(entry),
   }));
-  await db.batch([db.insert(mealTemplates).values(template), db.insert(mealTemplateItems).values(items)]);
+  await db.batch([
+    db.insert(mealTemplates).values(template),
+    ...insertChunks(items).map((chunk) => db.insert(mealTemplateItems).values(chunk)),
+  ]);
   return toView(template, items);
 }
 

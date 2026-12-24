@@ -1,3 +1,4 @@
+import { FetchError } from 'expo/src/winter/fetch/FetchErrors';
 import { setLocale, t } from '../i18n';
 import { failureText, problemOfStatus, problemOfThrown } from './request';
 
@@ -19,12 +20,17 @@ describe('problemOfStatus', () => {
     expect(problemOfStatus(500, 'application/json')).toBe('server');
     expect(problemOfStatus(503, null)).toBe('server');
     expect(problemOfStatus(418, null)).toBe('unknown');
+    expect(problemOfStatus(429, 'application/json')).toBe('limit');
+    expect(problemOfStatus(504, 'application/json')).toBe('slow');
+    expect(problemOfStatus(409, 'application/json')).toBe('outdated');
   });
 });
 
 describe('problemOfThrown', () => {
-  it('treats fetch TypeErrors as network problems', () => {
+  it('treats what fetch throws when it cannot connect as a network problem', () => {
     expect(problemOfThrown(new TypeError('Network request failed'))).toBe('network');
+    // What the app's fetch really throws: Expo replaces React Native's, and this is no TypeError.
+    expect(problemOfThrown(new FetchError('Could not connect to the server.'))).toBe('network');
     expect(problemOfThrown(new Error('boom'))).toBe('unknown');
   });
 });

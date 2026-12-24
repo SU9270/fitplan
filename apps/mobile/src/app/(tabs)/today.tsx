@@ -2,15 +2,14 @@ import { shiftDate } from '@fitplan/core';
 import type { Meal } from '@fitplan/validators';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { ActivityRings } from '../../components/activity-rings';
 import { Card, CardHeader, Tile } from '../../components/card';
 import { DateSwitcher } from '../../components/date-switcher';
 import { DayFeedback } from '../../components/day-feedback';
-import { Kicker, Title, type } from '../../components/display';
-import { ErrorText, PrimaryButton, SoftButton, TextButton } from '../../components/form';
-import { MealPlate } from '../../components/meal-plate';
+import { type } from '../../components/display';
+import { ErrorText, PrimaryButton, SoftButton } from '../../components/form';
+import { MealCard } from '../../components/meal-card';
 import { MACROS, MacroTiles } from '../../components/macro-tiles';
 import { Screen } from '../../components/screen';
 import { Perforation } from '../../components/ticket';
@@ -19,7 +18,7 @@ import { localDate } from '../../diary/dates';
 import { progress } from '../../diary/display';
 import { rememberEntries } from '../../diary/entry-store';
 import { feedbackSummary, type SuggestionView } from '../../diary/plate-view';
-import { kicker, useLocale } from '../../i18n';
+import { useLocale } from '../../i18n';
 import { api } from '../../lib/api';
 import { call, failureText, type Failure } from '../../lib/request';
 import { withJson } from '../../lib/with-json';
@@ -31,8 +30,8 @@ type DayState = { state: 'loading' } | { state: 'error'; failure: Failure } | { 
 
 /**
  * Today tab: the food diary for one day (today by default; ‹ › moves between days, never past
- * today), its totals against the latest daily target, each meal as a short card of its foods, and
- * at the end one line of feedback for the whole day (once dinner has something logged), with the
+ * today), its totals against the latest daily target, each meal as one row that opens to show its
+ * foods, and at the end one line of feedback for the whole day (once dinner has something logged), with the
  * details and one-tap adjustments a tap away. Profile and settings live on the Me tab.
  */
 export default function Today() {
@@ -46,6 +45,8 @@ export default function Today() {
   const [runExclusive] = useState(createInFlightGuard);
   /** After a copy: nothing to copy, or it failed — for a meal or the whole day. */
   const [copyNote, setCopyNote] = useState<{ target: Meal | 'day'; failure: Failure | null } | null>(null);
+  /** Meals opened to show their foods. Every day starts with all of them closed (2026-12-23). */
+  const [openMeals, setOpenMeals] = useState<ReadonlySet<Meal>>(new Set());
   /** Copy buttons copy from the day before the shown one: "yesterday" only when the shown day is today. */
   const copyKeys =
     date === today
@@ -120,6 +121,19 @@ export default function Today() {
     });
   }
 
+  function changeDate(next: string) {
+    setDate(next);
+    setOpenMeals(new Set());
+  }
+
+  function toggleMeal(meal: Meal) {
+    setOpenMeals((current) => {
+      const next = new Set(current);
+      if (!next.delete(meal)) next.add(meal);
+      return next;
+    });
+  }
+
   function addTo(meal: Meal) {
     router.push({ pathname: '/food/search', params: { date, meal } });
   }
@@ -130,7 +144,7 @@ export default function Today() {
 
   return (
     <Screen inTabs>
-      <DateSwitcher date={date} today={today} onChange={setDate} />
+      <DateSwitcher date={date} today={today} onChange={changeDate} />
 
       {day.state === 'loading' ? (
         <ActivityIndicator color={tokens.color.primary} accessibilityLabel={t('gate.loading')} />
@@ -152,81 +166,29 @@ export default function Today() {
               ) : null}
             </>
           ) : null}
-          {day.day.meals.map((view) => {
-            const inMeal = day.day.entries.filter((e) => e.meal === view.meal);
-            const mealName = t(`meal.${view.meal}`);
-            // Nothing logged yet: the meal is one row (name, copy, add), so the page stays short.
-            if (inMeal.length === 0) {
-              return (
-                <Card key={view.meal}>
-                  <View style={styles.emptyMeal}>
-                    <View style={styles.mealName}>
-                      <Title size="subtitle" numberOfLines={1}>
-                        {mealName}
-                      </Title>
-                      <Kicker color={tokens.color.textTertiary}>{kicker(`meal.${view.meal}`)}</Kicker>
-                    </View>
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityState={{ disabled: applying }}
-                      disabled={applying}
-                      hitSlop={tokens.space.sm}
-                      onPress={() => copyYesterday(view.meal)}
-                      style={({ pressed }) => [styles.copyMeal, (pressed || applying) && styles.pressed]}
-                    >
-                      <Text style={styles.copyMealText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
-                        {t(copyKeys.meal, { meal: mealName })}
-                      </Text>
-                    </Pressable>
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={t('diary.addTo', { meal: mealName })}
-                      onPress={() => addTo(view.meal)}
-                      style={({ pressed }) => [styles.addRound, pressed && styles.addRoundPressed]}
-                    >
-                      <Ionicons name="add" size={tokens.fontSize.title + tokens.hairline} color={tokens.color.onPrimary} />
-                    </Pressable>
-                  </View>
-                  {copyNote?.target === view.meal ? (
-                    <Text style={styles.copyNote}>
-                      {copyNote.failure ? failureText(copyNote.failure, t) : t(copyKeys.emptyMeal, { meal: mealName })}
-                    </Text>
-                  ) : null}
-                </Card>
-              );
-            }
-            return (
-            <Card key={view.meal}>
-              <CardHeader
-                strong
-                label={mealName}
-                kicker={kicker(`meal.${view.meal}`)}
-                right={<Text style={[type.num, styles.subtotal]}>{t('report.kcal', { n: view.totals.kcal })}</Text>}
-              />
-              <MealPlate
-                entries={inMeal}
-                onOpenEntry={(entry) => router.push({ pathname: '/entry/[id]', params: { id: entry.id } })}
-              />
-              {/* One row: adding is the main action, "save as my meal" stays small beside it. */}
-              <View style={styles.mealActions}>
-                <View style={styles.mealAdd}>
-                  <SoftButton
-                    dashed
-                    title={`+ ${t('diary.add')}`}
-                    accessibilityLabel={t('diary.addTo', { meal: mealName })}
-                    onPress={() => addTo(view.meal)}
-                  />
-                </View>
-                <TextButton
-                  tone="quiet"
-                  title={t('templates.save')}
-                  accessibilityLabel={t('templates.saveLabel', { meal: mealName })}
-                  onPress={() => router.push({ pathname: '/food/save-meal', params: { date, meal: view.meal } })}
-                />
-              </View>
-            </Card>
-            );
-          })}
+          {day.day.meals.map(({ meal, totals }) => (
+            <MealCard
+              key={meal}
+              meal={meal}
+              kcal={totals.kcal}
+              entries={day.day.entries.filter((e) => e.meal === meal)}
+              open={openMeals.has(meal)}
+              onToggle={() => toggleMeal(meal)}
+              onAdd={() => addTo(meal)}
+              onOpenEntry={(entry) => router.push({ pathname: '/entry/[id]', params: { id: entry.id } })}
+              onSave={() => router.push({ pathname: '/food/save-meal', params: { date, meal } })}
+              copyLabel={t(copyKeys.meal, { meal: t(`meal.${meal}`) })}
+              onCopy={() => copyYesterday(meal)}
+              busy={applying}
+              note={
+                copyNote?.target !== meal
+                  ? null
+                  : copyNote.failure
+                    ? failureText(copyNote.failure, t)
+                    : t(copyKeys.emptyMeal, { meal: t(`meal.${meal}`) })
+              }
+            />
+          ))}
           {/* The whole day at once, at the end: meals are not compared one by one. */}
           {feedback ? (
             <Card>
@@ -296,9 +258,6 @@ function Summary({ day }: { day: DiaryDay }) {
 /** Width of the free middle of the rings (see `ActivityRings`: 248 wide, four rings of 14 + 4). */
 const RING_CENTER = 100;
 
-/** Digits of equal width, so numbers do not shift as they change. */
-const TABULAR = ['tabular-nums'] as const;
-
 const styles = StyleSheet.create({
   muted: {
     color: tokens.color.textSecondary,
@@ -306,11 +265,6 @@ const styles = StyleSheet.create({
   },
   note: {
     paddingHorizontal: tokens.card.headerInset,
-  },
-  subtotal: {
-    color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
-    fontVariant: TABULAR,
   },
   summaryHead: {
     flexDirection: 'row',
@@ -343,52 +297,6 @@ const styles = StyleSheet.create({
   tear: {
     marginHorizontal: -tokens.card.padding,
     marginBottom: tokens.space.md - tokens.card.gap,
-  },
-  emptyMeal: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: tokens.space.sm,
-    paddingLeft: tokens.card.headerInset,
-    paddingVertical: tokens.space.xs,
-  },
-  mealActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: tokens.space.sm,
-  },
-  mealAdd: {
-    flex: 1,
-  },
-  mealName: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: tokens.space.sm,
-  },
-  copyMeal: {
-    flexShrink: 1,
-    minHeight: tokens.touchTarget,
-    justifyContent: 'center',
-  },
-  // White, not yellow: the round "+" beside it is this row's main action.
-  copyMealText: {
-    color: tokens.color.text,
-    fontSize: tokens.fontSize.caption,
-    fontWeight: tokens.fontWeight.semibold,
-  },
-  addRound: {
-    width: tokens.touchTarget,
-    height: tokens.touchTarget,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: tokens.touchTarget / 2,
-    backgroundColor: tokens.color.primary,
-  },
-  addRoundPressed: {
-    backgroundColor: tokens.color.primaryPressed,
-  },
-  pressed: {
-    opacity: 0.6,
   },
   // Neutral, not a red warning (requirements §3.3).
   copyNote: {

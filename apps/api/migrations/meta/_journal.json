@@ -64,6 +64,13 @@
       "when": 1795391911613,
       "tag": "0008_food_source_cn",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1798130170527,
+      "tag": "0009_photo_logging",
+      "breakpoints": true
     }
   ]
 }

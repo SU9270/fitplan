@@ -113,6 +113,17 @@ describe('POST /api/diary/copy', () => {
     expect((await entries(cookie)).filter((e) => e.meal === 'breakfast')).toMatchObject([{ quantity: 2, portionLabel: '1 cup' }]);
   });
 
+  // D1 allows 100 bound parameters per statement: 5 diary rows fit in one insert, 6 do not.
+  it.each([5, 6, 20])('copies a day of %i entries, in order', async (n) => {
+    const { cookie } = await consentedUser();
+    const rice = await food('Rice');
+    for (let i = 1; i <= n; i += 1) await log(cookie, { date: yesterday(), foodId: rice.id, quantity: i });
+    const res = await authed(cookie, 'POST', '/api/diary/copy', { fromDate: yesterday(), toDate: today() });
+    expect(res.status).toBe(201);
+    expect(await res.json()).toEqual({ copied: n });
+    expect((await entries(cookie)).map((e) => e.quantity)).toEqual(Array.from({ length: n }, (_, i) => i + 1));
+  });
+
   it('copies nothing from an empty day and never copies other users’ entries', async () => {
     const owner = await consentedUser();
     const other = await consentedUser();
@@ -181,6 +192,20 @@ describe('/api/meal-templates', () => {
     items: { name: string; quick: boolean }[];
     kcal: number;
   }
+
+  it.each([5, 6, 20])('saves and applies a meal of %i items, in order', async (n) => {
+    const { cookie } = await consentedUser();
+    const rice = await food('Rice');
+    for (let i = 1; i <= n; i += 1) await log(cookie, { date: yesterday(), foodId: rice.id, quantity: i });
+    const created = await authed(cookie, 'POST', '/api/meal-templates', { name: 'Big meal', date: yesterday(), meal: 'lunch' });
+    expect(created.status).toBe(201);
+    const template = ((await created.json()) as { template: Template }).template;
+    expect(template.items).toHaveLength(n);
+    const applied = await authed(cookie, 'POST', `/api/meal-templates/${template.id}/apply`, { date: today(), meal: 'dinner' });
+    expect(applied.status).toBe(201);
+    expect(await applied.json()).toEqual({ copied: n });
+    expect((await entries(cookie)).map((e) => e.quantity)).toEqual(Array.from({ length: n }, (_, i) => i + 1));
+  });
 
   it('saves a meal as snapshots, lists it and adds it to another day and meal', async () => {
     const { cookie } = await consentedUser();

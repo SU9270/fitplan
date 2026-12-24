@@ -20,14 +20,16 @@ import {
 import {
   MAX_ENTRY_GRAMS,
   isDateWithinLogWindow,
+  type DiaryBatchInput,
   type DiaryCopyInput,
   type DiaryEntryInput,
   type DiaryEntryPatch,
   type Meal,
   type QuickAddInput,
 } from '@fitplan/validators';
-import { and, asc, count, desc, eq, isNotNull, lte, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, isNotNull, isNull, lte, notInArray, or, sql } from 'drizzle-orm';
 import type { Db } from '../db/client';
+import { insertChunks } from '../db/insert-chunks';
 import { diaryEntries, foodPortions, foods } from '../db/schema';
 import { findVisibleFood, visibleTo } from '../foods/food-service';
 import { getLatestTargets } from '../profile-service';
@@ -230,24 +232,14 @@ export async function getDiaryStats(db: Db, userId: string, today: string): Prom
 
 type Amount = { portionId: string | null; quantity: number };
 type ResolvedAmount = { portionId: string | null; portionLabel: string | null; quantity: number; grams: number };
+type PortionRow = typeof foodPortions.$inferSelect;
+type AmountResult = { kind: 'ok'; amount: ResolvedAmount } | { kind: 'invalid'; fields: Record<string, string> };
 
-/** grams = portion grams × quantity, or quantity itself when there is no portion. */
-async function resolveAmount(
-  db: Db,
-  foodId: string | null,
-  amount: Amount,
-): Promise<{ kind: 'ok'; amount: ResolvedAmount } | EntryProblem> {
+/** The amount as logged. `portion`: the row `amount.portionId` points at, when the food has it. */
+function amountWith(portion: PortionRow | undefined, amount: Amount): AmountResult {
   if (amount.portionId === null) {
     return { kind: 'ok', amount: { portionId: null, portionLabel: null, quantity: amount.quantity, grams: amount.quantity } };
   }
-  const [portion] =
-    foodId === null
-      ? []
-      : await db
-          .select()
-          .from(foodPortions)
-          .where(and(eq(foodPortions.id, amount.portionId), eq(foodPortions.foodId, foodId)))
-          .limit(1);
   if (!portion) return { kind: 'invalid', fields: { portionId: 'not_found' } };
   const grams = portion.grams * amount.quantity;
   if (grams > MAX_ENTRY_GRAMS) return { kind: 'invalid', fields: { quantity: 'too_big' } };
@@ -255,6 +247,23 @@ async function resolveAmount(
     kind: 'ok',
     amount: { portionId: portion.id, portionLabel: portion.label, quantity: amount.quantity, grams },
   };
+}
+
+/** grams = portion grams × quantity, or quantity itself when there is no portion. */
+async function resolveAmount(
+  db: Db,
+  foodId: string | null,
+  amount: Amount,
+): Promise<AmountResult> {
+  const [portion] =
+    foodId === null || amount.portionId === null
+      ? []
+      : await db
+          .select()
+          .from(foodPortions)
+          .where(and(eq(foodPortions.id, amount.portionId), eq(foodPortions.foodId, foodId)))
+          .limit(1);
+  return amountWith(portion, amount);
 }
 
 export async function addDiaryEntry(db: Db, userId: string, input: DiaryEntryInput, now = new Date()): Promise<EntryResult> {
@@ -366,7 +375,7 @@ export function snapshotOf(row: EntrySnapshot): EntrySnapshot {
   };
 }
 
-/** Insert snapshots as new entries of `date` / `meal`, in the given order. Returns the count. */
+/** Insert snapshots as new entries of `date` / `meal`, in the given order, all or none. Returns the count. */
 export async function insertSnapshots(
   db: Db,
   userId: string,
@@ -374,20 +383,63 @@ export async function insertSnapshots(
   items: readonly { meal: Meal; snapshot: EntrySnapshot }[],
   now: Date,
 ): Promise<number> {
-  if (items.length === 0) return 0;
   const nowIso = now.toISOString();
-  await db.insert(diaryEntries).values(
-    items.map(({ meal, snapshot }) => ({
-      id: crypto.randomUUID(),
-      userId,
-      date,
-      meal,
-      ...snapshot,
-      createdAt: nowIso,
-      updatedAt: nowIso,
-    })),
-  );
-  return items.length;
+  const rows = items.map(({ meal, snapshot }) => ({
+    id: crypto.randomUUID(),
+    userId,
+    date,
+    meal,
+    ...snapshot,
+    createdAt: nowIso,
+    updatedAt: nowIso,
+  }));
+  const [first, ...rest] = insertChunks(rows).map((chunk) => db.insert(diaryEntries).values(chunk));
+  if (!first) return 0;
+  await db.batch([first, ...rest]);
+  return rows.length;
+}
+
+export type BatchResult = { kind: 'ok'; added: number } | { kind: 'invalid'; fields: Record<string, string> };
+
+/** Log several foods into one meal, all or none. Problems are named by item: `items.2.foodId`. */
+export async function addDiaryEntries(db: Db, userId: string, input: DiaryBatchInput, now = new Date()): Promise<BatchResult> {
+  if (!isDateWithinLogWindow(input.date, now)) return { kind: 'invalid', fields: { date: 'date_in_future' } };
+  const foodIds = [...new Set(input.items.map((item) => item.foodId))];
+  const portionIds = [...new Set(input.items.flatMap((item) => item.portionId ?? []))];
+  const [foodRows, portionRows] = await db.batch([
+    db.select().from(foods).where(and(inArray(foods.id, foodIds), visibleTo(userId))),
+    db.select().from(foodPortions).where(inArray(foodPortions.id, portionIds)),
+  ]);
+
+  const fields: Record<string, string> = {};
+  const snapshots: EntrySnapshot[] = [];
+  for (const [index, item] of input.items.entries()) {
+    const food = foodRows.find((row) => row.id === item.foodId);
+    if (!food) {
+      fields[`items.${index}.foodId`] = 'not_found';
+      continue;
+    }
+    const resolved = amountWith(portionRows.find((row) => row.id === item.portionId && row.foodId === food.id), item);
+    if (resolved.kind === 'invalid') {
+      for (const [field, code] of Object.entries(resolved.fields)) fields[`items.${index}.${field}`] = code;
+      continue;
+    }
+    snapshots.push({
+      foodId: food.id,
+      foodName: food.name,
+      foodNameZh: food.nameZh,
+      foodCategory: food.category,
+      isQuick: false,
+      ...resolved.amount,
+      kcal: food.kcal,
+      proteinG: food.proteinG,
+      carbsG: food.carbsG,
+      fatG: food.fatG,
+    });
+  }
+  if (Object.keys(fields).length > 0) return { kind: 'invalid', fields };
+  const added = await insertSnapshots(db, userId, input.date, snapshots.map((snapshot) => ({ meal: input.meal, snapshot })), now);
+  return { kind: 'ok', added };
 }
 
 /** "快速添加": nutrients only, stored per 100 g with grams 100 so totals need no special case. */
@@ -471,11 +523,13 @@ const FREQUENT_WINDOW_DAYS = 30;
 const FREQUENT_MIN_COUNT = 2;
 const FREQUENT_MAX = 5;
 const RECENT_MAX = 10;
+/** Added as their own line to nearly every photographed dish, so they would always come first. */
+const COOKING_OILS_ZH = ['菜籽油', '大豆油'];
 
 /**
  * Foods the user logs often (>= 2 times in 30 days, by count) and lately (by last time, not
  * repeating the frequent ones), with the last amount for a one-tap re-log. Only foods the user
- * can still see; quick-add entries have no food and are skipped.
+ * can still see; quick-add entries have no food and are skipped, and so are cooking oils.
  */
 export async function getRecentFoods(
   db: Db,
@@ -486,7 +540,13 @@ export async function getRecentFoods(
     .select({ entry: diaryEntries, food: foods })
     .from(diaryEntries)
     .innerJoin(foods, eq(foods.id, diaryEntries.foodId))
-    .where(and(eq(diaryEntries.userId, userId), visibleTo(userId)))
+    .where(
+      and(
+        eq(diaryEntries.userId, userId),
+        visibleTo(userId),
+        or(isNull(foods.nameZh), notInArray(foods.nameZh, COOKING_OILS_ZH)),
+      ),
+    )
     .orderBy(desc(diaryEntries.createdAt), desc(sql`${diaryEntries}.rowid`))
     .limit(RECENT_SCAN_LIMIT);
 

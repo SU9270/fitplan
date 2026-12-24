@@ -9,4 +9,9 @@ export type DiaryDay = InferResponseType<typeof api.api.diary.$get, 200>;
 export type DiaryEntry = DiaryDay['entries'][number];
 export type RecentFoods = InferResponseType<typeof api.api.diary.recent.$get, 200>;
 export type RecentFood = RecentFoods['recent'][number];
+/** A food recognised in a photo: its name, and the food itself with portions and usual amount (null: not in the library). */
+export type MealPhotoItem = InferResponseType<(typeof api.api)['meal-photos']['recognize']['$post'], 200>['items'][number];
+/** What the review page needs of a food; `FoodDetail` has it too. */
+export type ReviewFood = NonNullable<MealPhotoItem['food']>;
+export type PhotoStatus = InferResponseType<(typeof api.api)['meal-photos']['status']['$get'], 200>;
 export type MealTemplate = InferResponseType<(typeof api.api)['meal-templates']['$get'], 200>['templates'][number];

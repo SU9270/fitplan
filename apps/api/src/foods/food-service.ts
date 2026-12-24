@@ -4,6 +4,7 @@ import { and, asc, desc, eq, exists, isNull, or, sql, type SQL } from 'drizzle-o
 import type { Db } from '../db/client';
 import { favoriteFoods, foodPortions, foods } from '../db/schema';
 import { buildSearchText } from './search-text';
+import { loadAmounts, type FoodPortionView, type UsualAmount } from './usual-amount';
 
 /** Where a food's numbers come from: USDA SR Legacy, the China Food Composition Table, or the user. */
 export type FoodSource = 'usda' | 'cn' | 'custom';
@@ -21,13 +22,6 @@ export interface FoodSummary {
   slot: PlateSlot;
 }
 
-export interface FoodPortionView {
-  id: string;
-  /** Null for a custom food's unnamed serving (the app shows "1 serving"). */
-  label: string | null;
-  grams: number;
-}
-
 export interface FoodDetail extends FoodSummary {
   /** Per 100 g; null = unknown (always null for custom foods). */
   fiberG: number | null;
@@ -38,6 +32,7 @@ export interface FoodDetail extends FoodSummary {
   /** Starred by this user (the food library tab's "我的" group). */
   favorite: boolean;
   portions: FoodPortionView[];
+  usual: UsualAmount;
 }
 
 export type FoodRow = typeof foods.$inferSelect;
@@ -130,15 +125,7 @@ export async function listOwnFoods(db: Db, userId: string): Promise<FoodSummary[
   return rows.map(toSummary);
 }
 
-async function portionsOf(db: Db, foodId: string): Promise<FoodPortionView[]> {
-  return db
-    .select({ id: foodPortions.id, label: foodPortions.label, grams: foodPortions.grams })
-    .from(foodPortions)
-    .where(eq(foodPortions.foodId, foodId))
-    .orderBy(asc(foodPortions.sortOrder), asc(foodPortions.id));
-}
-
-function toDetail(row: FoodRow, portions: FoodPortionView[], favorite: boolean): FoodDetail {
+function toDetail(row: FoodRow, amounts: Pick<FoodDetail, 'portions' | 'usual'>, favorite: boolean): FoodDetail {
   return {
     ...toSummary(row),
     fiberG: row.fiberG,
@@ -146,7 +133,7 @@ function toDetail(row: FoodRow, portions: FoodPortionView[], favorite: boolean):
     sodiumMg: row.sodiumMg,
     libraryKey: row.libraryKey,
     favorite,
-    portions,
+    ...amounts,
   };
 }
 
@@ -159,15 +146,15 @@ export async function findVisibleFood(db: Db, userId: string, id: string): Promi
 export async function getFood(db: Db, userId: string, id: string): Promise<FoodDetail | null> {
   const row = await findVisibleFood(db, userId, id);
   if (!row) return null;
-  const [portions, starred] = await Promise.all([
-    portionsOf(db, row.id),
+  const [amountsOf, starred] = await Promise.all([
+    loadAmounts(db, userId, [row.id]),
     db
       .select({ foodId: favoriteFoods.foodId })
       .from(favoriteFoods)
       .where(and(eq(favoriteFoods.userId, userId), eq(favoriteFoods.foodId, row.id)))
       .limit(1),
   ]);
-  return toDetail(row, portions, starred.length > 0);
+  return toDetail(row, amountsOf(row.id), starred.length > 0);
 }
 
 /** The label's per-serving values stored per 100 g, plus the matching search text. */

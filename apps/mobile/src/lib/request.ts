@@ -1,8 +1,19 @@
 import type { MessageKey, t as translate } from '../i18n';
+import { isNetworkError } from './network-error';
 import { signOutIfUnauthorized } from './unauthorized';
 
 /** Why a request failed, in terms the user can act on. */
-export type Problem = 'network' | 'server' | 'outdated' | 'invalid' | 'consent' | 'notFound' | 'unknown';
+export type Problem =
+  | 'network'
+  | 'server'
+  /** The server gave up waiting for someone else (the AI that reads photos). */
+  | 'slow'
+  | 'outdated'
+  | 'invalid'
+  | 'consent'
+  | 'notFound'
+  | 'limit'
+  | 'unknown';
 
 /** What failed (an action message such as 「没能复制」) and why. */
 export interface Failure {
@@ -13,28 +24,33 @@ export interface Failure {
 const REASON: Record<Problem, MessageKey> = {
   network: 'error.reason.network',
   server: 'error.reason.server',
+  slow: 'error.reason.slow',
   outdated: 'error.reason.outdated',
   invalid: 'error.reason.invalid',
   consent: 'error.reason.consent',
   notFound: 'error.reason.notFound',
+  limit: 'error.reason.limit',
   unknown: 'error.reason.unknown',
 };
 
 /**
  * The problem behind a non-2xx response. Our API answers errors in JSON; a 404 that is not JSON
  * comes from the router (no such endpoint), i.e. the app is newer than the server it talks to.
+ * 409 is the other way round: the app agrees to a consent text the server no longer uses.
  */
 export function problemOfStatus(status: number, contentType: string | null): Problem {
   if (status === 404) return contentType?.includes('application/json') ? 'notFound' : 'outdated';
   if (status === 400 || status === 422) return 'invalid';
   if (status === 403) return 'consent';
+  if (status === 409) return 'outdated';
+  if (status === 429) return 'limit';
+  if (status === 504) return 'slow';
   if (status >= 500) return 'server';
   return 'unknown';
 }
 
-/** React Native's fetch rejects with a TypeError ("Network request failed") when it cannot connect. */
 export function problemOfThrown(thrown: unknown): Problem {
-  return thrown instanceof TypeError ? 'network' : 'unknown';
+  return isNetworkError(thrown) ? 'network' : 'unknown';
 }
 
 /** 「没能复制：App 和服务器的版本不一致……」 */

@@ -62,6 +62,24 @@ export const consentInputSchema = z.object({
 
 export type ConsentInput = z.infer<typeof consentInputSchema>;
 
+/**
+ * Version of the meal photo consent text (`photo.consent.*` in the app), which names the company
+ * that gets the photo. Change it with the text: consent to an older version no longer counts.
+ */
+export const PHOTO_CONSENT_VERSION = 'deepseek-2026-12-24';
+/** Photos one user may have recognised per UTC day. */
+export const MEAL_PHOTOS_PER_DAY = 20;
+/** Longest base64 accepted; the app sends about 0.3-0.7 million characters. */
+export const MAX_PHOTO_BASE64 = 2_000_000;
+
+export const photoConsentInputSchema = z.object({ version: z.string().min(1).max(64), granted: z.boolean() });
+export type PhotoConsentInput = z.infer<typeof photoConsentInputSchema>;
+
+export const recognizePhotoInputSchema = z.object({
+  /** Without a data: prefix. Every JPEG starts with these bytes; the model reads the rest. */
+  jpegBase64: z.string().startsWith('/9j/').max(MAX_PHOTO_BASE64),
+});
+
 const mealShare = z.number().int().min(0).max(MEAL_SHARES_TOTAL).multipleOf(MEAL_SHARE_STEP);
 
 /** How the daily targets are split over the meals (whole percent, steps of 5, total 100). */
