@@ -6,11 +6,14 @@ ndb_number,name_zh,aliases,suggest_portion,library,usual_portion,contains
 20036,糙米（生）,糙米|brown rice uncooked,,,1 cup,none
 20037,糙米饭,糙米|brown rice,1 cup,brown_rice,1 cup,none
 20035,藜麦（生）,藜麦|quinoa uncooked,,,1 cup,none
-20137,藜麦（熟）,藜麦|quinoa,1 cup,quinoa,1 cup,none
+20137,藜麦（熟）,藜麦|quinoa,1 cup,,1 cup,none
+20032,小米饭,小米|millet,,millet,1 cup,none
 08120,燕麦片（干）,燕麦|麦片|oatmeal|oats,,oats,0.33 cup,none
 08121,燕麦粥,燕麦|麦片粥|oatmeal|porridge,1 cup,,1 cup,none
+20033,燕麦麸（干）,燕麦麸|燕麦麸皮|oat bran,,,1 cup,none
 20120,意面（干）,意大利面|pasta|spaghetti,,,2 oz,wheat|unsure
 20121,意面（煮熟）,意大利面|pasta|spaghetti,1 cup spaghetti not packed,spaghetti,1 cup spaghetti not packed,wheat|unsure
+20125,全麦意面（煮熟）,全麦意面|意大利面|whole wheat pasta,,,1 cup spaghetti not packed,wheat|unsure
 20110,鸡蛋面（煮熟）,面条|蛋面|egg noodles,,,1 cup,egg|wheat|unsure
 20134,米粉（煮熟）,米粉|河粉|rice noodles,,,1 cup,unsure
 20133,米粉（干）,米粉|河粉|rice noodles,,,2 oz,unsure
@@ -19,16 +22,21 @@ ndb_number,name_zh,aliases,suggest_portion,library,usual_portion,contains
 06583,方便面（干）,泡面|方便面|拉面|ramen|instant noodles,,,1 package without flavor packet,soy|wheat|pork|beef|unsure
 18069,白面包,吐司|面包|白吐司|white bread|toast,,,1 slice,soy|wheat|unsure
 18075,全麦面包,全麦吐司|面包|whole wheat bread,1 slice,whole_wheat_bread,1 slice,soy|wheat|unsure
+18060,黑麦面包,裸麦面包|rye bread,,rye_bread,"1 slice, regular",soy|wheat|unsure
+28316,发芽谷物面包,发芽小麦面包|sprouted bread,,,1 slice 1 serving,soy|wheat|unsure
 18029,法棍,法式面包|酸种面包|baguette|sourdough,,,1 oz,wheat|unsure
 18001,贝果,百吉饼|bagel,1 bagel,bagel,1 bagel,wheat|sesame|unsure
 18258,英式松饼,英式玛芬|english muffin,,,1 muffin,milk|soy|wheat|unsure
 18239,牛角面包,可颂|croissant,,,"1 croissant, medium",milk|egg|wheat|unsure
 18364,面粉薄饼,卷饼|墨西哥饼|flour tortilla,1 tortilla,,1 tortilla,soy|wheat|unsure
+28295,全麦薄饼,全麦卷饼|卷饼|whole wheat tortilla,,,1 tortilla 1 serving,soy|wheat|unsure
 18363,玉米薄饼,玉米饼|corn tortilla,,corn_tortilla,1 tortilla,unsure
 18041,皮塔饼,口袋饼|pita,,,"1 pita, large (6-1/2"" dia)",wheat|unsure
 18293,美式煎饼,松饼|薄煎饼|pancake,,,"1 pancake (4"" dia)",milk|egg|wheat|unsure
 18255,甜甜圈,多拿滋|donut|doughnut,,,"1 doughnut medium (approx 3-3/4"" dia)",milk|egg|soy|wheat|unsure
 18228,苏打饼干,咸饼干|saltine crackers,,,5 crackers,soy|wheat|unsure
+19816,米饼（糙米，无盐）,米饼|糙米饼|膨化米饼|rice cakes,,,2 cakes,unsure
+19806,爆米花（不加油，无盐）,爆米花|空气爆米花|popcorn,,popcorn,1 cup,unsure
 18368,馄饨皮,饺子皮|春卷皮|wonton wrapper,,,"1 wrapper, wonton (3-1/2"" square)",egg|wheat|unsure
 20081,面粉,中筋面粉|all-purpose flour,,,1 cup,wheat
 32013,冷冻锅贴 / 馄饨（猪肉蔬菜）,饺子|锅贴|煎饺|馄饨|potsticker|dumpling,,,5 pieces 1 serving,soy|wheat|sesame|pork|unsure
@@ -37,11 +45,14 @@ ndb_number,name_zh,aliases,suggest_portion,library,usual_portion,contains
 05065,鸡胸肉（炖煮）,鸡胸|水煮鸡胸|chicken breast,,,"0.5 breast, bone and skin removed",none
 05096,鸡腿肉（生，去皮）,鸡腿|鸡腿肉|chicken thigh raw,,,1 thigh without skin,none
 05098,鸡腿肉（烤，去皮）,鸡肉|鸡腿|鸡腿肉|chicken thigh,,chicken_thigh,1 thigh without skin,none
+05024,鸡胗（煮熟）,鸡胗|鸡肫|chicken gizzard,,,1 cup chopped or dice,none
 05103,鸡翅（烤，带皮）,鸡翅|chicken wings,,,1 piece,none
 05342,烤鸡胸肉（超市烤鸡）,烤鸡|rotisserie chicken,3 oz,,3 oz,unsure
+07933,鸡胸肉片（即食，脱脂）,即食鸡胸|鸡胸肉片|鸡胸|deli chicken|sliced chicken breast,,,1 serving 2 slices,unsure
 05305,火鸡肉末（生）,火鸡肉馅|ground turkey raw,,,4 oz,none
 05306,火鸡肉末（熟）,火鸡肉馅|ground turkey,,,3 oz,none
-05220,火鸡胸肉（烤）,火鸡胸|turkey breast,,,3 oz,none
+05220,火鸡胸肉（烤）,火鸡胸|turkey breast,,turkey_breast,3 oz,none
+07081,火鸡胸肉片（即食）,火鸡片|火鸡胸|deli turkey|sliced turkey,,,1 slice,unsure
 05142,鸭肉（烤，去皮）,鸭肉|烤鸭|duck,,,"1 cup, chopped or diced",none
 23567,牛肉末 85%瘦（生）,牛肉|牛肉馅|绞肉|ground beef raw,,,4 oz,beef
 23570,牛肉末 85%瘦（炒熟）,牛肉馅|绞肉|ground beef,,,3 oz,beef
@@ -52,6 +63,7 @@ ndb_number,name_zh,aliases,suggest_portion,library,usual_portion,contains
 13068,侧腹牛排（瘦肉，生）,牛排|牛腹肉|flank steak,,,4 oz,beef
 13070,侧腹牛排（瘦肉，烤）,牛排|牛腹肉|flank steak,,,3 oz,beef
 13368,牛胸肉（瘦肉，炖）,牛腩|brisket,,,3 oz,beef
+13228,牛腱子（瘦肉，炖）,牛肉|牛腱|牛腱子|卤牛肉|beef shank,,beef_shank,3 oz,beef
 10219,猪肉末（生）,猪肉|猪肉馅|绞肉|ground pork raw,,,4 oz,pork
 10220,猪肉末（熟）,猪肉馅|绞肉|ground pork,,,3 oz,pork
 10005,五花肉（生）,猪五花|五花肉|pork belly,,,4 oz,pork
@@ -72,6 +84,8 @@ ndb_number,name_zh,aliases,suggest_portion,library,usual_portion,contains
 15262,罗非鱼（熟）,罗非鱼|tilapia,1 fillet,,1 fillet,fish
 15015,鳕鱼（生）,鳕鱼|cod raw,,,3 oz,fish
 15016,鳕鱼（熟）,鳕鱼|cod,3 oz,cod,3 oz,fish
+15092,鲈鱼（熟）,鲈鱼|海鲈鱼|sea bass,,sea_bass,3 oz,fish
+15029,龙利鱼（熟）,龙利鱼|比目鱼|鲽鱼|sole|flounder,,,1 fillet,fish
 15067,狭鳕鱼（熟）,鳕鱼|pollock,,,1 fillet,fish|unsure
 15235,鲶鱼（养殖，熟）,鲶鱼|catfish,,,1 fillet,fish
 15047,鲭鱼（熟）,青花鱼|鲭鱼|mackerel,,mackerel,1 fillet,fish
@@ -80,33 +94,43 @@ ndb_number,name_zh,aliases,suggest_portion,library,usual_portion,contains
 15175,鱿鱼（生）,鱿鱼|squid,,,3 oz,shellfish
 90240,扇贝（蒸）,扇贝|带子|scallops,,scallops,3 oz,shellfish
 15159,蛤蜊（煮熟）,蛤蜊|花甲|clams,,,3 oz,shellfish
+15138,蟹棒,蟹柳|蟹肉棒|仿蟹肉|imitation crab,,,3 oz,egg|fish|shellfish|soy|wheat|unsure
 01123,鸡蛋（生）,鸡蛋|蛋|egg,,,1 large,egg
 01129,水煮蛋,鸡蛋|白煮蛋|hard boiled egg,1 large,egg,1 large,egg
 01128,煎蛋,鸡蛋|荷包蛋|fried egg,,,1 large,egg|unsure
 01132,炒蛋,鸡蛋|scrambled eggs,,,1 large,milk|egg|unsure
 01124,蛋清（生）,蛋白|egg white,,,1 large,egg
+01140,鹌鹑蛋（去壳）,鹌鹑蛋|鸟蛋|quail egg,,quail_eggs,1 egg,egg
 16126,北豆腐（老豆腐）,豆腐|老豆腐|firm tofu,0.25 block,tofu,0.25 block,soy
 16127,嫩豆腐,豆腐|南豆腐|soft tofu,,soft_tofu,0.25 block,soy
 16159,特硬豆腐,豆腐|extra firm tofu,,,0.2 block,soy
 16160,豆干,豆干|豆腐干|香干|hard tofu,,dried_tofu,0.25 block,soy|unsure
 16129,油豆腐,豆腐泡|fried tofu,,,1 oz,soy|unsure
+16114,天贝,丹贝|印尼豆豉饼|tempeh,,,1 cup,soy|unsure
+16113,纳豆,日本纳豆|natto,,,1 cup,fish|soy|wheat|unsure
 16120,豆浆（原味）,豆奶|soy milk,,,1 cup,soy|unsure
 16222,无糖豆浆,豆奶|unsweetened soy milk,,soy_milk,1 cup,soy|unsure
 11211,毛豆（冷冻）,毛豆|edamame,,edamame,1 cup,soy
 16015,黑豆（煮熟）,黑豆|black beans,1 cup,black_beans,1 cup,none
-16057,鹰嘴豆（煮熟）,鹰嘴豆|chickpeas|garbanzo,,chickpeas,1 cup,none
+16057,鹰嘴豆（煮熟）,鹰嘴豆|chickpeas|garbanzo,,,1 cup,none
 16070,小扁豆（煮熟）,扁豆|兵豆|lentils,,,1 cup,none
 16033,红腰豆（煮熟）,芸豆|kidney beans,,,1 cup,none
 16080,绿豆（干）,绿豆|mung beans,,,1 cup,none
+16081,绿豆（煮熟）,绿豆|mung beans,,mung_beans,1 cup,none
+16002,红豆（煮熟）,红豆|红小豆|adzuki beans|red beans,,adzuki_beans,1 cup,none
 01077,全脂牛奶,牛奶|whole milk,,,1 cup,milk
 01079,低脂牛奶 2%,牛奶|2% milk,,,1 cup,milk
 01082,低脂牛奶 1%,牛奶|1% milk,,,1 cup,milk
 01085,脱脂牛奶,牛奶|skim milk,,,1 cup,milk
+14091,无糖杏仁奶,杏仁奶|巴旦木奶|植物奶|almond milk,,,1 cup,tree_nut|unsure
 01103,巧克力牛奶（低脂）,巧克力奶|chocolate milk,,,1 cup,milk|unsure
 01256,希腊酸奶（原味，脱脂）,希腊酸奶|酸奶|greek yogurt,1 container,greek_yogurt,1 container,milk
 01287,希腊酸奶（原味，低脂）,希腊酸奶|酸奶|greek yogurt,,,1 container (7 oz),milk
 01293,希腊酸奶（原味，全脂）,希腊酸奶|酸奶|greek yogurt,,,,milk
 01116,原味酸奶（全脂）,酸奶|yogurt,,,1 container (6 oz),milk
+01117,原味酸奶（低脂）,酸奶|低脂酸奶|无糖酸奶|low fat yogurt,,,1 container (6 oz),milk
+01118,原味酸奶（脱脂）,酸奶|脱脂酸奶|无糖酸奶|nonfat yogurt,,,1 container (6 oz),milk
+01289,开菲尔（原味，低脂）,开菲尔|酸奶|发酵乳|kefir,,,1 cup,milk
 01009,切达奶酪,芝士|奶酪|cheddar,,,1 slice (1 oz),milk
 01028,马苏里拉奶酪（部分脱脂）,芝士|奶酪|mozzarella,,,1 oz,milk
 01016,茅屋奶酪（低脂）,白软干酪|cottage cheese,4 oz,,4 oz,milk
@@ -124,10 +148,18 @@ ndb_number,name_zh,aliases,suggest_portion,library,usual_portion,contains
 11116,小白菜（生）,青菜|上海青|白菜|bok choy,,bok_choy,"1 cup, shredded",none
 11117,小白菜（煮熟）,青菜|上海青|白菜|bok choy,"1 cup, shredded",,"1 cup, shredded",none
 11119,大白菜（生）,白菜|黄芽白|napa cabbage,,napa_cabbage,"1 cup, shredded",none
+11158,茼蒿（煮熟）,茼蒿|蒿子秆|皇帝菜|garland chrysanthemum,,,"1 cup (1"" pieces)",none
+11004,苋菜（煮熟）,苋菜|红苋菜|amaranth greens,,,1 cup,none
 11109,卷心菜（生）,包菜|洋白菜|圆白菜|cabbage,,cabbage,"1 cup, chopped",none
+11112,紫甘蓝（生）,紫甘蓝|紫包菜|red cabbage|purple cabbage,,red_cabbage,"1 cup, shredded",none
+11099,抱子甘蓝（煮熟）,抱子甘蓝|孢子甘蓝|小包菜|brussels sprouts,,brussels_sprouts,0.5 cup,none
 11124,胡萝卜（生）,红萝卜|carrot,1 medium,carrot,1 medium,none
-11529,番茄（生）,西红柿|tomato,"1 medium whole (2-3/5"" dia)",tomato,"1 medium whole (2-3/5"" dia)",none
+11430,白萝卜（生）,白萝卜|萝卜|daikon|white radish,,daikon,1 cup slices,none
+11529,番茄（生）,西红柿|小番茄|圣女果|tomato|cherry tomato,"1 medium whole (2-3/5"" dia)",tomato,"1 medium whole (2-3/5"" dia)",none
 11205,黄瓜（生）,青瓜|cucumber,0.5 cup slices,cucumber,0.5 cup slices,none
+11594,冬瓜（煮熟）,冬瓜|winter melon|wax gourd,,winter_melon,"1 cup, cubes",none
+11025,苦瓜（煮熟）,苦瓜|凉瓜|bitter melon,,bitter_melon,"1 cup (1/2"" pieces)",none
+11220,丝瓜（生）,丝瓜|loofah|luffa,,,"1 cup (1"" pieces)",none
 11674,土豆（烤，带皮）,马铃薯|土豆|potato,1 potato medium,potato,1 potato medium,none
 11365,土豆（水煮）,马铃薯|土豆|potato,,,"1 potato (2-1/2"" dia, sphere)",none
 11507,红薯（生）,地瓜|番薯|sweet potato,,,"1 sweetpotato, 5"" long",none
@@ -135,16 +167,19 @@ ndb_number,name_zh,aliases,suggest_portion,library,usual_portion,contains
 11167,甜玉米（生）,玉米|corn,,,"1 ear, medium (6-3/4"" to 7-1/2"" long) yields",none
 11168,甜玉米（煮熟）,玉米|corn,,corn,"1 ear medium (6-3/4"" to 7-1/2"" long)",none
 11260,白蘑菇（生）,口蘑|蘑菇|mushroom,,white_mushroom,"1 cup, pieces or slices",none
-11238,香菇（生）,香菇|shiitake,,shiitake,1 piece whole,none
-11269,香菇（熟）,香菇|shiitake,,,4 mushrooms,none
+11238,香菇（生）,香菇|蘑菇|菌菇|shiitake mushroom,,shiitake,1 piece whole,none
+11269,香菇（熟）,香菇|蘑菇|菌菇|shiitake mushroom,,,4 mushrooms,none
+11950,金针菇（生）,金针菇|蘑菇|菌菇|enoki mushroom,,enoki,1 cup whole,none
+11987,平菇（生）,平菇|秀珍菇|蘑菇|菌菇|oyster mushroom,,,1 cup sliced,none
 11282,洋葱（生）,洋葱|onion,,onion,1 small,none
 11333,青椒（生）,甜椒|青椒|bell pepper,,bell_pepper,1 small,none
 11821,红椒（生）,甜椒|红椒|bell pepper,,,1 small,none
 11052,四季豆（生）,豆角|green beans,,green_beans,"1 cup 1/2"" pieces",none
 11251,罗马生菜（生）,生菜|romaine,1 cup shredded,lettuce,1 cup shredded,none
 11252,球生菜（生）,生菜|iceberg lettuce,,,1 cup shredded,none
+11959,芝麻菜（生）,芝麻菜|火箭菜|arugula|rocket,,,0.5 cup,none
 11135,菜花（生）,花菜|花椰菜|cauliflower,,cauliflower,"1 cup chopped (1/2"" pieces)",none
-11143,西芹（生）,芹菜|celery,,,"1 stalk, medium (7-1/2"" - 8"" long)",none
+11143,西芹（生）,芹菜|celery,,celery,"1 stalk, medium (7-1/2"" - 8"" long)",none
 11209,茄子（生）,茄子|eggplant,,eggplant,"1 cup, cubes",none
 11477,西葫芦（生）,西葫芦|zucchini,,zucchini,1 small,none
 11011,芦笋（生）,芦笋|asparagus,,asparagus,1 cup,none
@@ -152,10 +187,12 @@ ndb_number,name_zh,aliases,suggest_portion,library,usual_portion,contains
 11215,大蒜（生）,蒜|garlic,,,1 clove,none
 11216,生姜,姜|ginger,,,1 tsp,none
 11304,青豆（生）,豌豆|peas,,,1 cup,none
+11300,荷兰豆（生）,荷兰豆|甜豆|雪豆|snow peas|snap peas,,,"1 cup, whole",none
 11422,南瓜（生）,南瓜|pumpkin,,,"1 cup (1"" cubes)",none
 11423,南瓜（煮熟）,南瓜|pumpkin,,pumpkin,"1 cup, mashed",none
+11486,奶油南瓜（烤）,奶油南瓜|冬南瓜|南瓜|butternut squash,,,"1 cup, cubes",none
 11278,秋葵（生）,秋葵|okra,,,1 cup,none
-11043,绿豆芽,豆芽|bean sprouts,,,1 cup,none
+11043,绿豆芽,豆芽|bean sprouts,,bean_sprouts,1 cup,none
 11254,莲藕（生）,藕|lotus root,,,"10 slices (2-1/2"" dia)",none
 11255,莲藕（煮熟）,莲藕|藕|lotus root,,lotus_root,"10 slices (2-1/2"" dia)",none
 11518,芋头（生）,芋头|taro,,,"1 cup, sliced",none
@@ -168,27 +205,47 @@ ndb_number,name_zh,aliases,suggest_portion,library,usual_portion,contains
 09003,苹果（带皮）,苹果|apple,,apple,"1 medium (3"" dia)",none
 09040,香蕉,香蕉|banana,,banana,"1 medium (7"" to 7-7/8"" long)",none
 09200,橙子,橙|甜橙|orange,,orange,"1 fruit (2-5/8"" dia)",none
+09112,西柚,葡萄柚|红心西柚|grapefruit,,grapefruit,"0.5 fruit (3-3/4"" dia)",none
+09218,橘子,桔子|蜜橘|砂糖橘|mandarin|tangerine|clementine,,mandarin,"1 medium (2-1/2"" dia)",none
+09295,柚子,蜜柚|文旦|pomelo,,,"1 cup, sections",none
+09150,柠檬,柠檬|lemon,,,"1 fruit (2-1/8"" dia)",none
 09132,葡萄（无籽）,葡萄|grapes,,grapes,1 cup,none
 09316,草莓,草莓|strawberries,,strawberry,"1 cup, whole",none
 09050,蓝莓,蓝莓|blueberries,,blueberries,1 cup,none
+09302,树莓,覆盆子|莓果|raspberries,,raspberries,1 cup,none
+09042,黑莓,黑莓|莓果|blackberries,,,1 cup,none
 09037,牛油果,鳄梨|avocado,,avocado,1 NLEA Serving,none
 09326,西瓜,西瓜|watermelon,,watermelon,"1 cup, diced",none
 09148,猕猴桃,奇异果|kiwi,,kiwi,"1 fruit (2"" dia)",none
 09176,芒果,芒果|mango,,mango,1 cup pieces,none
+09226,木瓜,番木瓜|papaya,,papaya,"1 cup 1"" pieces",none
+09139,番石榴,芭乐|guava,,,"1 fruit, without refuse",none
+09231,百香果,西番莲|passion fruit,,,1 fruit without refuse,none
 09252,梨,梨|pear,,pear,1 medium,none
 09236,桃子,黄桃|peach,,peach,"1 medium (2-2/3"" dia)",none
+09279,李子,黑布林|plum,,,"1 fruit (2-1/8"" dia)",none
 09266,菠萝,凤梨|pineapple,,pineapple,"1 cup, chunks",none
 09070,樱桃,车厘子|cherries,,cherries,"1 cup, with pits, yields",none
 09181,哈密瓜,甜瓜|cantaloupe,,cantaloupe,"1 cup, cubes",none
 09206,鲜榨橙汁,橙汁|orange juice,,,1 cup,none
 16098,花生酱（含盐）,花生酱|peanut butter,,peanut_butter,2 tbsp,peanut|soy|unsure
-12061,杏仁,巴旦木|almonds,,almonds,1 oz (23 whole kernels),tree_nut
-12155,核桃,核桃|walnuts,,walnuts,1 oz (14 halves),tree_nut
-12087,腰果（生）,腰果|cashews,,cashews,1 oz,tree_nut
+12195,杏仁酱（无盐）,杏仁酱|巴旦木酱|almond butter,,,1 tbsp,tree_nut|unsure
+16158,鹰嘴豆泥,胡姆斯|hummus,,,1 tbsp,sesame|unsure
+12061,杏仁,巴旦木|坚果|almonds,,almonds,1 oz (23 whole kernels),tree_nut
+12155,核桃,核桃|坚果|walnuts,,walnuts,1 oz (14 halves),tree_nut
+12087,腰果（生）,腰果|坚果|cashews,,cashews,1 oz,tree_nut
+12152,开心果（无盐）,开心果|坚果|pistachios,,pistachios,1 oz (49 kernels),tree_nut
+12142,碧根果,美国山核桃|长寿果|坚果|pecans,,,1 oz (19 halves),tree_nut
+12132,夏威夷果（无盐）,夏威夷果|澳洲坚果|坚果|macadamia,,,1 oz (10-12 kernels),tree_nut
 12024,熟芝麻,芝麻|sesame seeds,,,1 oz,sesame
 12220,亚麻籽,亚麻籽|胡麻籽|flaxseed|flax seed|linseed,,flaxseed,"1 tbsp, whole",none
-12006,奇亚籽,奇亚籽|chia|chia seeds,,chia_seeds,1 oz,none
+12006,奇亚籽,奇亚籽|chia|chia seeds,,,1 oz,none
+12016,南瓜子仁（无盐）,南瓜子|南瓜籽|pumpkin seeds|pepitas,,pumpkin_seeds,1 oz,none
+12037,葵花籽仁（无盐）,瓜子|瓜子仁|葵花籽|葵花子|sunflower seeds,,,1 oz,none
+12012,火麻仁（去壳）,火麻仁|hemp hearts|hemp seeds,,,3 tbsp,none
 04053,橄榄油,橄榄油|olive oil,,olive_oil,1 tablespoon,none
+04581,牛油果油,鳄梨油|avocado oil,,,1 tbsp,none
+04047,椰子油,椰子油|coconut oil,,,1 tbsp,unsure
 04582,菜籽油,芥花油|canola oil,,,1 tbsp,none
 04044,大豆油,色拉油|食用油|soybean oil|vegetable oil,,,1 tbsp,soy
 19296,蜂蜜,蜂蜜|honey,,,1 tbsp,none
@@ -197,6 +254,10 @@ ndb_number,name_zh,aliases,suggest_portion,library,usual_portion,contains
 06176,蚝油,蚝油|oyster sauce,,,1 tbsp,shellfish|soy|wheat|unsure
 06175,海鲜酱,海鲜酱|hoisin sauce,,,1 tbsp,soy|wheat|sesame|unsure
 11935,番茄酱,番茄酱|ketchup,,,1 tbsp,unsure
+02046,黄芥末酱,黄芥末|芥末酱|mustard,,,1 tsp or 1 packet,unsure
+06164,莎莎酱,番茄莎莎|salsa,,,2 tbsp,unsure
+06631,是拉差辣酱,是拉差|辣椒酱|sriracha,,,1 tsp,unsure
+06931,番茄意面酱,意面酱|番茄酱汁|marinara|pasta sauce,,,1 serving 1/2 cup,unsure
 04639,田园沙拉酱,沙拉酱|ranch,,,1 tablespoon,milk|egg|soy|unsure
 02048,苹果醋,醋|apple cider vinegar,,,1 tbsp,none
 36602,炒饭（中餐馆，无肉）,炒饭|蛋炒饭|fried rice,,,1 cup,egg|soy|wheat|unsure
@@ -228,4 +289,7 @@ ndb_number,name_zh,aliases,suggest_portion,library,usual_portion,contains
 18159,巧克力曲奇,曲奇|饼干|chocolate chip cookies,,,1 cookie,milk|egg|soy|wheat|unsure
 14209,黑咖啡,咖啡|美式|coffee,,,1 cup (8 fl oz),none
 14355,红茶,茶|black tea,,,1 cup (8 fl oz),none
+14278,绿茶,茶|无糖茶|green tea,,,1 cup,none
+14090,椰子水（无糖）,椰子水|椰青|coconut water,,,1 cup,unsure
 14148,可乐,可口可乐|汽水|coke|cola,,,1 can or bottle (12 fl oz),unsure
+14416,无糖可乐,零度可乐|健怡可乐|汽水|diet coke|coke zero,,,1 can can 12 fl oz,unsure

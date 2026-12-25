@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import cnFoods from '../data/cn-foods.csv?raw';
 import usdaZh from '../data/usda-zh.csv?raw';
-import { splitFoods } from '../src/assistant/food-rules';
+import { namesAvoided, splitFoods } from '../src/assistant/food-rules';
+import { ALLERGENS } from '../src/foods/contains';
 import { foodOptions } from '../src/foods/food-options';
-import { parseZhNames } from '../src/foods/usda-import';
+import { parseCnFoods, parseZhNames } from '../src/foods/usda-import';
 
 // What users write under "other foods to avoid", against the real food list. The category only
 // decides which raw foods are offered; as vegetables they all are.
@@ -20,7 +22,8 @@ describe('other foods to avoid, in the user’s own words', () => {
   it.each([
     ['strawberry', ['草莓']],
     ['Cherry, blueberry', ['樱桃', '蓝莓']],
-    ['mushrooms', ['白蘑菇（生）']],
+    ['mushrooms', ['白蘑菇（生）', '香菇（熟）', '金针菇（生）', '平菇（生）']],
+    ['蘑菇', ['白蘑菇（生）', '香菇（熟）', '金针菇（生）', '平菇（生）']],
     ['no peaches, tomatoes or mangoes', ['桃子', '番茄（生）', '芒果']],
     ['bananas and apples', ['香蕉', '苹果（带皮）']],
     ['海鲜过敏', ['虾（煮熟）', '蛤蜊（煮熟）', '扇贝（蒸）', '三文鱼（养殖，熟）', '虾仁炒蔬菜（中餐馆）', '蚝油']],
@@ -55,5 +58,27 @@ describe('other foods to avoid, in the user’s own words', () => {
     expect(names('我吃素').left).toEqual(expect.arrayContaining(['水煮蛋', '全脂牛奶', '北豆腐（老豆腐）', '牛油果', '牛角面包', '贝果', '黄油（含盐）', '白米饭']));
     expect(names('').out).toEqual([]);
     expect(names('没有').out).toEqual([]);
+  });
+});
+
+describe('a card title that names a food the user cannot have', () => {
+  // The foods themselves are taken out by label; the title is the model's own text.
+  it.each([
+    ['soy', ['千张炒青菜', '天贝沙拉', '纳豆拌饭', 'tempeh bowl']],
+    ['fish', ['蟹棒沙拉', '清蒸鲈鱼', 'imitation crab salad', 'baked sole']],
+    ['egg', ['蟹棒沙拉', '鹌鹑蛋沙拉']],
+    ['milk', ['开菲尔配蓝莓', 'kefir with berries']],
+    ['sesame', ['鹰嘴豆泥配黄瓜']],
+    ['tree_nut', ['开心果酸奶杯', '碧根果燕麦']],
+  ] as const)('%s', (allergen, titles) => {
+    const restrictions = { allergens: [allergen], avoid: [], avoidText: '' };
+    expect(titles.filter((title) => !namesAvoided(title, restrictions))).toEqual([]);
+  });
+
+  it('knows the name of every unmixed food with an allergen', () => {
+    const missed = [...parseZhNames(usdaZh), ...parseCnFoods(cnFoods)].flatMap(({ nameZh, contains }) =>
+      ALLERGENS.filter((allergen) => contains.includes(allergen) && !contains.includes('unsure') && !namesAvoided(nameZh, { allergens: [allergen], avoid: [], avoidText: '' }))
+        .map((allergen) => `${nameZh}: ${allergen}`));
+    expect(missed).toEqual([]);
   });
 });

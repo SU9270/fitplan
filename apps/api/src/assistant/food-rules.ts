@@ -66,6 +66,9 @@ export function splitFoods<T extends AssistantFood & FoodOption>(foods: readonly
   return { allowed: foods.filter((food) => !removed.has(food)), removed: foods.filter((food) => removed.has(food)) };
 }
 
+/** Imitation crab: fish, with egg white, wheat starch and soy in the usual recipe. */
+const SURIMI = ['蟹棒', '蟹柳', '蟹肉棒', 'surimi', 'imitation crab'] as const;
+
 /**
  * Words that name a restricted food. A title with one of them is replaced by the names of the
  * foods, so a word too many here costs little ("贝果" holds "贝") and a missing one more.
@@ -73,13 +76,13 @@ export function splitFoods<T extends AssistantFood & FoodOption>(foods: readonly
 const NAMES: Record<Allergen | AvoidMeat, readonly string[]> = {
   peanut: ['花生', 'peanut'],
   tree_nut: ['坚果', '杏仁', '核桃', '腰果', '开心果', '榛', '碧根', '夏威夷果', '松子', '巴旦', '栗', ' nut', 'nuts', 'almond', 'walnut', 'cashew', 'pistachio', 'hazelnut', 'pecan', 'macadamia', 'chestnut'],
-  milk: ['奶', '乳酪', '芝士', '起司', '冰淇淋', '雪糕', '黄油', '拿铁', 'milk', 'chees', 'butter', 'yogurt', 'yoghurt', 'cream', 'latte', 'whey'],
-  egg: ['蛋', 'egg', 'omelet', 'mayo'],
-  fish: ['鱼', '三文', '鲑', '鳕', '鲭', '鲶', '鳗', 'fish', 'salmon', 'tuna', 'cod', 'tilapia', 'mackerel', 'sardine', 'trout', '海鲜', 'seafood'],
+  milk: ['奶', '乳酪', '芝士', '起司', '冰淇淋', '雪糕', '黄油', '拿铁', 'milk', 'chees', 'butter', 'yogurt', 'yoghurt', 'cream', 'latte', 'whey', '开菲尔', 'kefir'],
+  egg: ['蛋', 'egg', 'omelet', 'mayo', ...SURIMI],
+  fish: ['鱼', '三文', '鲑', '鳕', '鲭', '鲶', '鳗', 'fish', 'salmon', 'tuna', 'cod', 'tilapia', 'mackerel', 'sardine', 'trout', 'sole', 'flounder', 'bass', '海鲜', 'seafood', ...SURIMI],
   shellfish: ['虾', '蟹', '贝', '蛤', '鱿', '蚝', '蚌', '牡蛎', '章鱼', '海鲜', 'shrimp', 'prawn', 'crab', 'lobster', 'clam', 'scallop', 'squid', 'oyster', 'mussel', 'seafood'],
-  soy: ['豆腐', '豆浆', '豆干', '毛豆', '大豆', '黄豆', '腐竹', '酱油', '生抽', '老抽', '味噌', '纳豆', 'soy', 'tofu', 'edamame', 'miso', 'teriyaki', 'natto'],
-  wheat: ['面', '麦', '馒头', '包子', '饺', '馄饨', '饼', '吐司', '三明治', '汉堡', '贝果', '披萨', '意粉', 'wheat', 'bread', 'noodle', 'pasta', 'spaghetti', 'toast', 'sandwich', 'burger', 'bagel', 'dumpling', 'wonton', 'bun', 'pizza', 'tortilla', 'wrap'],
-  sesame: ['芝麻', '麻酱', '香油', 'sesame', 'tahini', 'hummus'],
+  soy: ['豆腐', '豆浆', '豆干', '毛豆', '大豆', '黄豆', '腐竹', '酱油', '生抽', '老抽', '味噌', '纳豆', 'soy', 'tofu', 'edamame', 'miso', 'teriyaki', 'natto', '千张', '百叶', '豆皮', '天贝', 'tempeh', ...SURIMI],
+  wheat: ['面', '麦', '馒头', '包子', '饺', '馄饨', '饼', '吐司', '三明治', '汉堡', '贝果', '披萨', '意粉', 'wheat', 'bread', 'noodle', 'pasta', 'spaghetti', 'toast', 'sandwich', 'burger', 'bagel', 'dumpling', 'wonton', 'bun', 'pizza', 'tortilla', 'wrap', '酱油', '生抽', '老抽', 'soy sauce', 'teriyaki', ...SURIMI],
+  sesame: ['芝麻', '麻酱', '香油', 'sesame', 'tahini', 'hummus', '鹰嘴豆泥'],
   pork: ['猪', '排骨', '五花', '培根', '火腿', '叉烧', '腊肠', '香肠', 'pork', 'bacon', 'ham', 'sausage'],
   beef: ['牛肉', '牛排', '牛腩', '肥牛', '牛腱', '牛杂', 'beef', 'steak', 'brisket'],
 };
