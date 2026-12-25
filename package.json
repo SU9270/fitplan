@@ -8,7 +8,6 @@
   },
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "build": "turbo run build",
     "test": "node --test scripts/*.test.mjs && turbo run test",
     "typecheck": "turbo run typecheck"
   },

@@ -2,7 +2,7 @@ import { scaleNutrients } from '@fitplan/core';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import type { Db } from '../db/client';
 import { favoriteFoods, foods } from '../db/schema';
-import { findVisibleFood, toSummary, visibleTo, type FoodSummary } from './food-service';
+import { findVisibleFood, summaryColumns, toSummary, visibleTo, type FoodSummary } from './food-service';
 import { loadAmounts, type UsualAmount } from './usual-amount';
 
 // See docs/superpowers/specs/2026-11-22-my-food-library-design.md.
@@ -35,14 +35,14 @@ export async function listFavorites(db: Db, userId: string): Promise<FavoriteFoo
   const starred = db.select({ id: favoriteFoods.foodId }).from(favoriteFoods).where(eq(favoriteFoods.userId, userId));
   const [rows, amountsOf] = await Promise.all([
     db
-      .select({ food: foods })
+      .select({ ...summaryColumns, libraryKey: foods.libraryKey })
       .from(favoriteFoods)
       .innerJoin(foods, eq(foods.id, favoriteFoods.foodId))
       .where(and(eq(favoriteFoods.userId, userId), visibleTo(userId)))
       .orderBy(desc(favoriteFoods.createdAt), desc(sql`${favoriteFoods}.rowid`)),
     loadAmounts(db, userId, starred),
   ]);
-  return rows.map(({ food }) => {
+  return rows.map((food) => {
     const summary = toSummary(food);
     const { usual } = amountsOf(food.id);
     return { ...summary, libraryKey: food.libraryKey, ...usual, kcal: scaleNutrients(summary.per100g, usual.grams).kcal };

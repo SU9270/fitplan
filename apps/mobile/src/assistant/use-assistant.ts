@@ -7,8 +7,8 @@ import { localDate } from '../diary/dates';
 import { useLocale } from '../i18n';
 import { api, WAITS_FOR_AI } from '../lib/api';
 import { mealAt } from '../library/library-view';
-import { call, problemOfThrown, type Failure } from '../lib/request';
-import { createInFlightGuard } from '../onboarding/in-flight';
+import { callJson, type Failure } from '../lib/request';
+import { createInFlightGuard } from '../lib/in-flight';
 import { answered, asked, messagesFor, settled, type Exchange, type Outcome } from './chat';
 import { loadAssistantStatus, restrictionChanges, saveAssistantConsent } from './requests';
 
@@ -27,6 +27,8 @@ export function useAssistant() {
   /** The allergies and avoided foods the conversation was held under. */
   const heldUnder = useRef<string | null>(null);
   const seenChanges = useRef(restrictionChanges());
+  /** Only the latest status may be shown: coming back and an answer both ask for it. */
+  const latestLoad = useRef(0);
 
   const clear = useCallback(() => {
     running.current = null;
@@ -45,15 +47,12 @@ export function useAssistant() {
   );
 
   const load = useCallback(async () => {
+    const mine = ++latestLoad.current;
     setLoadFailure(null);
     const out = await loadAssistantStatus();
+    if (mine !== latestLoad.current) return;
     if (out.kind === 'failed') setLoadFailure(out.failure);
-    if (out.kind !== 'ok') return;
-    try {
-      update(await out.res.json());
-    } catch (thrown) {
-      setLoadFailure({ action: 'profile.loadError', problem: problemOfThrown(thrown) });
-    }
+    if (out.kind === 'ok') update(out.body);
   }, [update]);
 
   // Also on coming back: the settings on the Me page change it, and a new day brings new questions.
@@ -96,20 +95,11 @@ export function useAssistant() {
 
     const now = new Date();
     const json = { date: localDate(now), meal: mealAt(now), locale, messages: messagesFor(exchanges, question) };
-    const out = await call('assistant.error', () => api.api.assistant.messages.$post({ json }, WAITS_FOR_AI));
+    const out = await callJson('assistant.error', () => api.api.assistant.messages.$post({ json }, WAITS_FOR_AI));
     if (out.kind === 'signedOut') return;
     let outcome: Outcome;
-    if (out.kind === 'failed') {
-      outcome = { state: 'failed', failure: out.failure };
-    } else {
-      try {
-        const { answer } = await out.res.json();
-        outcome = answer ? answered(answer) : { state: 'empty' };
-      } catch (thrown) {
-        // The connection broke halfway through the answer.
-        outcome = { state: 'failed', failure: { action: 'assistant.error', problem: problemOfThrown(thrown) } };
-      }
-    }
+    if (out.kind === 'failed') outcome = { state: 'failed', failure: out.failure };
+    else outcome = out.body.answer ? answered(out.body.answer) : { state: 'empty' };
     // Cancelled, or the conversation was cleared.
     if (running.current !== id) return;
     running.current = null;

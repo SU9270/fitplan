@@ -6,9 +6,10 @@ import { SegmentedControl } from '../../components/segmented-control';
 import { StepLayout } from '../../components/step-layout';
 import { useLocale } from '../../i18n';
 import { useOnboarding } from '../../onboarding/draft';
-import { setHeightField, setWeightField, switchUnitSystem, type UnitSystem } from '../../onboarding/draft-model';
+import { setHeightField, setWeightField, switchUnitSystem } from '../../onboarding/draft-model';
 import { computePreview } from '../../onboarding/preview';
 import { basicsErrors, hasErrors } from '../../onboarding/validation';
+import type { UnitSystem } from '../../profile/format';
 import type { Sex } from '@fitplan/core';
 import { tokens } from '../../theme/tokens';
 

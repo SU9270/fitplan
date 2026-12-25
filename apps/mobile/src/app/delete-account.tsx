@@ -9,7 +9,7 @@ import { authClient } from '../lib/auth-client';
 import { authErrorMessage, type FormMessage } from '../lib/auth-form';
 import { signOutIfUnauthorized } from '../lib/unauthorized';
 import { useSignOut } from '../lib/use-sign-out';
-import { createInFlightGuard } from '../onboarding/in-flight';
+import { createInFlightGuard } from '../lib/in-flight';
 import { tokens } from '../theme/tokens';
 
 /**

@@ -58,4 +58,14 @@ describe('limitedFetch', () => {
     caller.abort();
     expect(signalSent()?.aborted).toBe(true);
   });
+
+  it('leaves nothing behind on a caller that lives on', async () => {
+    const caller = new AbortController();
+    const add = jest.spyOn(caller.signal, 'addEventListener');
+    const remove = jest.spyOn(caller.signal, 'removeEventListener');
+    fetchMock.mockResolvedValue({ status: 200 } as Response);
+    await limitedFetch(10_000)('http://api.test/', { signal: caller.signal });
+    await jest.advanceTimersByTimeAsync(10_000);
+    expect(remove).toHaveBeenCalledWith('abort', add.mock.calls[0]?.[1]);
+  });
 });

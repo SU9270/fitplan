@@ -1,8 +1,7 @@
-import { Stack } from 'expo-router';
 import { useEffect } from 'react';
+import { PlainStack } from '../../components/plain-stack';
 import { api } from '../../lib/api';
 import { useOnboarding } from '../../onboarding/draft';
-import { tokens } from '../../theme/tokens';
 
 /**
  * Starts the questionnaire from the saved profile when there is one without an accepted goal
@@ -30,5 +29,5 @@ export default function OnboardingLayout() {
     };
   }, [ownerId, hydrated, hydrate]);
 
-  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: tokens.color.background } }} />;
+  return <PlainStack />;
 }

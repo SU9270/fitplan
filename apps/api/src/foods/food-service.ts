@@ -44,14 +44,27 @@ const MAX_SEARCH_TERMS = 5;
 const WORD_BREAKS = [' ', ',', '-', '(', '/'];
 
 /** Escape `\`, `%` and `_` for `LIKE … ESCAPE '\'`, so they match literally. */
-export function escapeLike(text: string): string {
+function escapeLike(text: string): string {
   return text.replace(/[\\%_]/g, (ch) => `\\${ch}`);
 }
 
 /** The user's own custom foods plus all shared foods (USDA and China Food Composition Table). */
 export const visibleTo = (userId: string) => or(isNull(foods.ownerUserId), eq(foods.ownerUserId, userId));
 
-export function toSummary(row: FoodRow): FoodSummary {
+/** What `toSummary` needs. Lists select only this: the search text and aliases are long. */
+export const summaryColumns = {
+  id: foods.id,
+  source: foods.source,
+  name: foods.name,
+  nameZh: foods.nameZh,
+  category: foods.category,
+  kcal: foods.kcal,
+  proteinG: foods.proteinG,
+  carbsG: foods.carbsG,
+  fatG: foods.fatG,
+};
+
+export function toSummary(row: Pick<FoodRow, keyof typeof summaryColumns>): FoodSummary {
   const per100g = { kcal: row.kcal, proteinG: row.proteinG, carbsG: row.carbsG, fatG: row.fatG };
   return {
     id: row.id,
@@ -99,7 +112,7 @@ export async function searchFoods(db: Db, userId: string, query: FoodSearchQuery
   const inLibrary = sql`${foods.libraryKey} IS NULL`;
 
   const rows = await db
-    .select()
+    .select(summaryColumns)
     .from(foods)
     .where(and(visibleTo(userId), ...matches))
     .orderBy(
@@ -118,7 +131,7 @@ export async function searchFoods(db: Db, userId: string, query: FoodSearchQuery
 /** The user's own custom foods, most recently changed first. */
 export async function listOwnFoods(db: Db, userId: string): Promise<FoodSummary[]> {
   const rows = await db
-    .select()
+    .select(summaryColumns)
     .from(foods)
     .where(and(eq(foods.source, 'custom'), eq(foods.ownerUserId, userId)))
     .orderBy(desc(foods.updatedAt), asc(foods.name));
@@ -144,17 +157,16 @@ export async function findVisibleFood(db: Db, userId: string, id: string): Promi
 }
 
 export async function getFood(db: Db, userId: string, id: string): Promise<FoodDetail | null> {
-  const row = await findVisibleFood(db, userId, id);
-  if (!row) return null;
-  const [amountsOf, starred] = await Promise.all([
-    loadAmounts(db, userId, [row.id]),
+  const [row, amountsOf, starred] = await Promise.all([
+    findVisibleFood(db, userId, id),
+    loadAmounts(db, userId, [id]),
     db
       .select({ foodId: favoriteFoods.foodId })
       .from(favoriteFoods)
-      .where(and(eq(favoriteFoods.userId, userId), eq(favoriteFoods.foodId, row.id)))
+      .where(and(eq(favoriteFoods.userId, userId), eq(favoriteFoods.foodId, id)))
       .limit(1),
   ]);
-  return toDetail(row, amountsOf(row.id), starred.length > 0);
+  return row && toDetail(row, amountsOf(id), starred.length > 0);
 }
 
 /** The label's per-serving values stored per 100 g, plus the matching search text. */

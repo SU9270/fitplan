@@ -20,7 +20,8 @@ export function limitedFetch(limitMs: number) {
     const controller = new AbortController();
     const caller = init?.signal;
     if (caller?.aborted) controller.abort(caller.reason);
-    caller?.addEventListener('abort', () => controller.abort(caller.reason));
+    const stop = () => controller.abort(caller?.reason);
+    caller?.addEventListener('abort', stop, { once: true });
 
     let timer: ReturnType<typeof setTimeout> | undefined;
     const expired = new Promise<never>((_resolve, reject) => {
@@ -28,6 +29,8 @@ export function limitedFetch(limitMs: number) {
         const noAnswer = new NoAnswerError(limitMs);
         controller.abort(noAnswer);
         reject(noAnswer);
+        // Stopped by now: a caller that lives on must not hold on to every request it ever made.
+        caller?.removeEventListener('abort', stop);
       }, limitMs);
     });
     try {

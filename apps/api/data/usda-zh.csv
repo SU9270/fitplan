@@ -59,7 +59,8 @@ ndb_number,name_zh,aliases,suggest_portion,library,usual_portion,contains
 23562,牛肉末 90%瘦（生）,牛肉|牛肉馅|绞肉|lean ground beef raw,,,4 oz,beef
 23565,牛肉末 90%瘦（炒熟）,牛肉馅|绞肉|lean ground beef,3 oz,,3 oz,beef
 23476,牛肉末 93%瘦（炒熟）,牛肉馅|绞肉|extra lean ground beef,,,3 oz,beef
-13454,西冷牛排（瘦肉，烤）,牛肉|牛排|西冷|sirloin steak,,steak,3 oz,beef
+13364,牛肉（瘦肉，熟）,牛肉|瘦牛肉|牛肉片|炒牛肉|cooked lean beef,,beef,3 oz,beef
+13454,西冷牛排（瘦肉，烤）,牛肉|牛排|西冷|sirloin steak,,,3 oz,beef
 13068,侧腹牛排（瘦肉，生）,牛排|牛腹肉|flank steak,,,4 oz,beef
 13070,侧腹牛排（瘦肉，烤）,牛排|牛腹肉|flank steak,,,3 oz,beef
 13368,牛胸肉（瘦肉，炖）,牛腩|brisket,,,3 oz,beef

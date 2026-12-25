@@ -2,7 +2,7 @@ import { createContext, use, useCallback, useEffect, useMemo, useState, type Rea
 import { setLocale } from '../i18n';
 import { api } from './api';
 import { authClient } from './auth-client';
-import { call, problemOfThrown, type Problem } from './request';
+import { callJson, type Problem } from './request';
 import { isEditing } from './route-access';
 
 /**
@@ -51,24 +51,17 @@ export function GateProvider({ children }: { children: ReactNode }) {
     if (!userId) return;
     let cancelled = false;
     void (async () => {
-      const out = await call('gate.error.title', () => api.api.me.profile.$get());
+      const out = await callJson('gate.error.title', () => api.api.me.profile.$get());
       // The cached session is no longer valid on the server; `call` has dropped it.
       if (out.kind === 'signedOut') return;
-      let next: ProfileState;
+      if (cancelled) return;
       if (out.kind === 'failed') {
-        next = { userId, result: 'error', problem: out.failure.problem };
-      } else {
-        try {
-          const body = await out.res.json();
-          next = { userId, result: body.latestGoal === null ? 'needsGoal' : 'ready', problem: null };
-          // The language saved on the profile (Me → Settings) wins over the one on this phone.
-          if (body.profile && !cancelled) setLocale(body.profile.locale);
-        } catch (thrown) {
-          // The connection broke halfway through the answer.
-          next = { userId, result: 'error', problem: problemOfThrown(thrown) };
-        }
+        setProfile({ userId, result: 'error', problem: out.failure.problem });
+        return;
       }
-      if (!cancelled) setProfile(next);
+      // The language saved on the profile (Me → Settings) wins over the one on this phone.
+      if (out.body.profile) setLocale(out.body.profile.locale);
+      setProfile({ userId, result: out.body.latestGoal === null ? 'needsGoal' : 'ready', problem: null });
     })();
     return () => {
       cancelled = true;

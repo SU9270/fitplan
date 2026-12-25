@@ -2,6 +2,7 @@ import type { LibraryGroup } from '@fitplan/core';
 import type { Meal } from '@fitplan/validators';
 import type { Locale, MessageKey } from '../i18n';
 import { formatNumber } from '../diary/amount';
+import { withoutNote } from '../diary/display';
 
 /** The fields of a library food the grid uses (see GET /api/foods/library). */
 export interface LibraryTileFood {
@@ -29,7 +30,7 @@ export function mealAt(now: Date): Meal {
  * in English the image key spelled out (USDA names are long: "Chicken, broilers or fryers, …").
  */
 export function shortName(food: Pick<LibraryTileFood, 'key' | 'nameZh'>, locale: Locale): string {
-  if (locale === 'zh' && food.nameZh) return food.nameZh.replace(/（[^）]*）$/, '').trim() || food.nameZh;
+  if (locale === 'zh' && food.nameZh) return withoutNote(food.nameZh);
   const words = food.key.replaceAll('_', ' ');
   return words.charAt(0).toUpperCase() + words.slice(1);
 }

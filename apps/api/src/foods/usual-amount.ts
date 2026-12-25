@@ -1,5 +1,5 @@
 import { defaultPortion } from '@fitplan/core';
-import { and, asc, desc, eq, inArray, sql, type SQLWrapper } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql, type SQLWrapper } from 'drizzle-orm';
 import type { Db } from '../db/client';
 import { diaryEntries, foodPortions } from '../db/schema';
 
@@ -31,17 +31,20 @@ export async function loadAmounts(
   userId: string,
   foodIds: string[] | SQLWrapper,
 ): Promise<(foodId: string) => { portions: FoodPortionView[]; usual: UsualAmount }> {
+  // Every entry of a food, numbered from its newest: a favourite may have been logged hundreds of times.
+  const numbered = db
+    .select({
+      foodId: diaryEntries.foodId,
+      portionId: diaryEntries.portionId,
+      quantity: diaryEntries.quantity,
+      grams: diaryEntries.grams,
+      nth: sql<number>`row_number() OVER (PARTITION BY ${diaryEntries.foodId} ORDER BY ${diaryEntries.createdAt} DESC, ${diaryEntries}.rowid DESC)`.as('nth'),
+    })
+    .from(diaryEntries)
+    .where(and(eq(diaryEntries.userId, userId), inArray(diaryEntries.foodId, foodIds)))
+    .as('numbered');
   const [entries, portions] = await db.batch([
-    db
-      .select({
-        foodId: diaryEntries.foodId,
-        portionId: diaryEntries.portionId,
-        quantity: diaryEntries.quantity,
-        grams: diaryEntries.grams,
-      })
-      .from(diaryEntries)
-      .where(and(eq(diaryEntries.userId, userId), inArray(diaryEntries.foodId, foodIds)))
-      .orderBy(desc(diaryEntries.createdAt), desc(sql`${diaryEntries}.rowid`)),
+    db.select().from(numbered).where(eq(numbered.nth, 1)),
     db
       .select({ id: foodPortions.id, foodId: foodPortions.foodId, label: foodPortions.label, grams: foodPortions.grams })
       .from(foodPortions)
@@ -49,10 +52,13 @@ export async function loadAmounts(
       .orderBy(asc(foodPortions.sortOrder), asc(foodPortions.id)),
   ]);
 
-  const newest = new Map<string | null, (typeof entries)[number]>();
-  for (const entry of entries) if (!newest.has(entry.foodId)) newest.set(entry.foodId, entry);
+  const newest = new Map(entries.map((entry) => [entry.foodId, entry]));
   const portionsOf = new Map<string, FoodPortionView[]>();
-  for (const { foodId, ...portion } of portions) portionsOf.set(foodId, [...(portionsOf.get(foodId) ?? []), portion]);
+  for (const { foodId, ...portion } of portions) {
+    const own = portionsOf.get(foodId);
+    if (own) own.push(portion);
+    else portionsOf.set(foodId, [portion]);
+  }
 
   const inGrams = (grams: number): UsualAmount => ({ portionId: null, portionLabel: null, quantity: grams, grams });
   // The add resolves the portion as it is now (a re-import or an edit may have changed its weight),

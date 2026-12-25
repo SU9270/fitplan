@@ -3,7 +3,7 @@ import type { Db } from './db/client';
 import { inviteCodes } from './db/schema';
 
 /** Invite codes are generated upper-case; accept any casing and stray whitespace from users. */
-export function normalizeInviteCode(code: string): string {
+function normalizeInviteCode(code: string): string {
   return code.trim().toUpperCase();
 }
 

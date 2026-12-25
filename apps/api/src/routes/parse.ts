@@ -8,7 +8,7 @@ export interface Parser<T> {
 export type Parsed<T> = { ok: true; data: T } | { ok: false; fields: Record<string, string> };
 
 /** `{ 'healthFlags.medicalDiet': 'invalid_type' }`; the first issue per field wins. */
-export function fieldErrors(issues: readonly Issue[]): Record<string, string> {
+function fieldErrors(issues: readonly Issue[]): Record<string, string> {
   const fields: Record<string, string> = {};
   for (const issue of issues) {
     const key = issue.path.map(String).join('.') || '_root';

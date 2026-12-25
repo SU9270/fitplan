@@ -3,7 +3,7 @@ import { useLocale, type MessageKey } from '../i18n';
 import { api } from '../lib/api';
 import { authClient } from '../lib/auth-client';
 import { useOnboarding, type Submission } from './draft';
-import { createInFlightGuard } from './in-flight';
+import { createInFlightGuard } from '../lib/in-flight';
 import { submitProfile } from './submit';
 import { tryToProfileInput } from './to-profile-input';
 

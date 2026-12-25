@@ -1,5 +1,5 @@
 import { File } from 'expo-file-system';
-import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import { ImageManipulator, SaveFormat, type ImageRef } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { fitPhoto } from './size';
 
@@ -41,21 +41,37 @@ export async function capturePhoto(source: PhotoSource): Promise<Capture> {
   if (!asset) return { kind: 'cancelled' };
 
   try {
-    const context = ImageManipulator.manipulate(asset.uri);
-    // The picker may report 0 × 0; rendering gives the real size.
-    const { width, height } = asset.width > 0 && asset.height > 0 ? asset : await context.renderAsync();
-    const size = fitPhoto(width, height);
-    if (size) context.resize(size);
-    const image = await context.renderAsync();
-    const jpeg = await image.saveAsync({ format: SaveFormat.JPEG, compress: JPEG_QUALITY, base64: true });
-    deleteFile(jpeg.uri);
-    return jpeg.base64 ? { kind: 'ok', photo: { base64: jpeg.base64 } } : { kind: 'unreadable' };
+    const base64 = await smallJpeg(asset);
+    return base64 ? { kind: 'ok', photo: { base64 } } : { kind: 'unreadable' };
   } catch (thrown) {
     console.warn('[fitplan] photo: could not be read', thrown);
     return { kind: 'unreadable' };
   } finally {
     // The picker's own copy in the app's cache, not the photo in the user's library.
     deleteFile(asset.uri);
+  }
+}
+
+async function smallJpeg(asset: ImagePicker.ImagePickerAsset): Promise<string | undefined> {
+  const context = ImageManipulator.manipulate(asset.uri);
+  const images: ImageRef[] = [];
+  const render = async () => {
+    const image = await context.renderAsync();
+    images.push(image);
+    return image;
+  };
+  try {
+    // The picker may report 0 × 0; rendering gives the real size.
+    const { width, height } = asset.width > 0 && asset.height > 0 ? asset : await render();
+    const size = fitPhoto(width, height);
+    if (size) context.resize(size);
+    const jpeg = await (await render()).saveAsync({ format: SaveFormat.JPEG, compress: JPEG_QUALITY, base64: true });
+    deleteFile(jpeg.uri);
+    return jpeg.base64;
+  } finally {
+    // An unpacked 12-megapixel photo takes about 50 MB: give it back now, not at the next garbage collection.
+    for (const image of images) image.release();
+    context.release();
   }
 }
 

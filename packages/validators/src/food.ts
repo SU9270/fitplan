@@ -1,5 +1,5 @@
 import { MEALS, type Meal } from '@fitplan/core';
-import { z } from 'zod';
+import * as z from 'zod';
 
 // The meal list lives in core (meal targets and plates need it); re-exported for existing imports.
 export { MEALS };
@@ -9,7 +9,7 @@ export const mealSchema = z.enum(MEALS);
 /** Upper bound for one diary entry, after a portion × quantity is resolved to grams. */
 export const MAX_ENTRY_GRAMS = 5000;
 /** Earliest date a diary entry may be logged for. */
-export const MIN_DIARY_DATE = '2000-01-01';
+const MIN_DIARY_DATE = '2000-01-01';
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 

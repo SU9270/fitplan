@@ -8,7 +8,7 @@ import { RestrictionsForm } from '../components/restrictions-form';
 import { Screen } from '../components/screen';
 import { ScreenHeader } from '../components/screen-header';
 import { useLocale } from '../i18n';
-import { failureText, problemOfThrown, type Failure } from '../lib/request';
+import { failureText, type Failure } from '../lib/request';
 import { tokens } from '../theme/tokens';
 
 type Loaded = { state: 'loading' } | { state: 'failed'; failure: Failure } | { state: 'ready'; restrictions: FoodRestrictions | null };
@@ -22,12 +22,7 @@ export default function Restrictions() {
     setSaved({ state: 'loading' });
     const out = await loadAssistantStatus();
     if (out.kind === 'failed') setSaved({ state: 'failed', failure: out.failure });
-    if (out.kind !== 'ok') return;
-    try {
-      setSaved({ state: 'ready', restrictions: (await out.res.json()).restrictions });
-    } catch (thrown) {
-      setSaved({ state: 'failed', failure: { action: 'profile.loadError', problem: problemOfThrown(thrown) } });
-    }
+    if (out.kind === 'ok') setSaved({ state: 'ready', restrictions: out.body.restrictions });
   }, []);
 
   useEffect(() => {

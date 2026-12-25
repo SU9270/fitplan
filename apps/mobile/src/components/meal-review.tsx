@@ -1,13 +1,13 @@
 import { MAX_BATCH_ITEMS, type Meal } from '@fitplan/validators';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import type { MealPhotoItem } from '../diary/api-types';
 import { useLocale } from '../i18n';
 import { api } from '../lib/api';
 import { call, failureText, type Failure } from '../lib/request';
-import { createInFlightGuard } from '../onboarding/in-flight';
-import { requestFood } from '../photo/hand-over';
+import { createInFlightGuard } from '../lib/in-flight';
+import { forgetFoodRequest, requestFood } from '../photo/hand-over';
 import {
   addOrReplace,
   changeAmount,
@@ -38,6 +38,8 @@ export function MealReview({ items: found, date, meal, hint }: Props) {
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [runExclusive] = useState(createInFlightGuard);
+
+  useEffect(() => forgetFoodRequest, []);
 
   /** The list is fixed while it is being saved: a change now would be on screen, but not logged. */
   function edit(change: (rows: ReviewRow[]) => ReviewRow[]) {

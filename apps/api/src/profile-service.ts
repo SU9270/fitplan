@@ -32,7 +32,7 @@ const utcYear = (now: Date) => now.getUTCFullYear();
  * Deterministic JSON of the target-relevant input. Key order is fixed here (not inherited
  * from the caller's object), so equal inputs always serialize to the same string.
  */
-export function serializeTargetInput(i: TargetInput): string {
+function serializeTargetInput(i: TargetInput): string {
   return JSON.stringify({
     age: i.age,
     sex: i.sex,
@@ -53,7 +53,7 @@ type ProfileRow = typeof profiles.$inferSelect;
 type GoalRow = typeof goalVersions.$inferSelect;
 type MealShareColumn = 'mealShareBreakfast' | 'mealShareLunch' | 'mealShareDinner' | 'mealShareSnack';
 
-/** The questionnaire answers; meal shares are settings (see `getMealShares`), not part of the view. */
+/** The questionnaire answers; meal shares are settings (see `updateSettings`), not part of the view. */
 function toProfileView(row: Omit<ProfileRow, MealShareColumn>, now: Date): ProfileView {
   return {
     age: utcYear(now) - row.birthYear,
@@ -85,19 +85,17 @@ function toGoalVersionView(row: GoalRow): GoalVersionView {
   };
 }
 
-async function latestGoalRow(db: Db, userId: string): Promise<GoalRow | undefined> {
-  const [row] = await db
+const latestGoal = (db: Db, userId: string) =>
+  db
     .select()
     .from(goalVersions)
     .where(eq(goalVersions.userId, userId))
     .orderBy(desc(goalVersions.effectiveAt), desc(sql`rowid`))
     .limit(1);
-  return row;
-}
 
 /** The daily targets of the user's latest goal version, or null before the first accepted goal. */
 export async function getLatestTargets(db: Db, userId: string): Promise<MacroTargets | null> {
-  const row = await latestGoalRow(db, userId);
+  const [row] = await latestGoal(db, userId);
   return row ? toGoalVersionView(row).targets : null;
 }
 
@@ -140,21 +138,6 @@ function mealSharesOf(row: Pick<ProfileRow, MealShareColumn>): MealShares {
   };
 }
 
-/** The user's meal shares; the defaults (25/30/30/15) before a profile exists. */
-export async function getMealShares(db: Db, userId: string): Promise<MealShares> {
-  const [row] = await db
-    .select({
-      mealShareBreakfast: profiles.mealShareBreakfast,
-      mealShareLunch: profiles.mealShareLunch,
-      mealShareDinner: profiles.mealShareDinner,
-      mealShareSnack: profiles.mealShareSnack,
-    })
-    .from(profiles)
-    .where(eq(profiles.userId, userId))
-    .limit(1);
-  return row ? mealSharesOf(row) : { ...DEFAULT_MEAL_SHARES };
-}
-
 /** Records a consent decision (append-only). Returns the new row id. */
 export async function recordConsent(db: Db, userId: string, input: ConsentInput): Promise<string> {
   const id = crypto.randomUUID();
@@ -185,8 +168,10 @@ export async function getProfile(
   userId: string,
   now = new Date(),
 ): Promise<{ profile: ProfileView | null; latestGoal: GoalVersionView | null; mealShares: MealShares }> {
-  const [row] = await db.select().from(profiles).where(eq(profiles.userId, userId)).limit(1);
-  const goal = await latestGoalRow(db, userId);
+  const [[row], [goal]] = await db.batch([
+    db.select().from(profiles).where(eq(profiles.userId, userId)).limit(1),
+    latestGoal(db, userId),
+  ]);
   return {
     profile: row ? toProfileView(row, now) : null,
     latestGoal: goal ? toGoalVersionView(goal) : null,
@@ -289,7 +274,7 @@ export async function saveProfile(
   if (inserted.meta.changes === 1) return respond(200, id);
 
   // Unchanged input: answer with the version that is already there.
-  const latest = await latestGoalRow(db, userId);
+  const [latest] = await latestGoal(db, userId);
   if (!latest) throw new Error('goal version insert was skipped but no version exists');
   return respond(200, latest.id);
 }

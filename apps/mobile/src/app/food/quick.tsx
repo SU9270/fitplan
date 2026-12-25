@@ -10,7 +10,7 @@ import { dateParam, mealParam } from '../../diary/route-params';
 import { useLocale, type MessageKey } from '../../i18n';
 import { api } from '../../lib/api';
 import { call, failureText, type Failure } from '../../lib/request';
-import { createInFlightGuard } from '../../onboarding/in-flight';
+import { createInFlightGuard } from '../../lib/in-flight';
 
 const FIELDS: readonly { field: QuickFormField; label: MessageKey; placeholder?: MessageKey; numeric: boolean }[] = [
   { field: 'name', label: 'quick.name', placeholder: 'quick.name.placeholder', numeric: false },

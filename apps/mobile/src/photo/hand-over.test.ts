@@ -1,5 +1,5 @@
 import type { ReviewFood } from '../diary/api-types';
-import { currentMeal, deliverFood, forgetMeal, requestFood, setCurrentMeal } from './hand-over';
+import { currentMeal, deliverFood, forgetFoodRequest, forgetMeal, requestFood, setCurrentMeal } from './hand-over';
 
 const food = (id: string) => ({ id }) as ReviewFood;
 const page = (focused: boolean) => ({ isFocused: () => focused });
@@ -20,6 +20,14 @@ it('drops a food that arrives after the user left the page, also when another ro
   expect(got).toEqual([]);
   expect(deliverFood(food('egg'), page(true))).toBe(true);
   expect(got).toEqual(['row B: egg']);
+});
+
+it('calls nothing once the page that asked is gone', () => {
+  const got: string[] = [];
+  requestFood((f) => got.push(f.id));
+  forgetFoodRequest();
+  deliverFood(food('rice'), page(true));
+  expect(got).toEqual([]);
 });
 
 it('keeps the foods of a card opened while the page of the last one is still closing', () => {

@@ -1,7 +1,7 @@
 import type { ActivityLevel, Goal, HealthFlags, Pace, Sex } from '@fitplan/core';
 import { cmToFtIn, ftInToCm, kgToLb, lbToKg } from '@fitplan/core';
+import type { UnitSystem } from '../profile/format';
 
-export type UnitSystem = 'metric' | 'imperial';
 export type TrainingExperience = 'beginner' | 'intermediate' | 'advanced';
 
 /** A height as typed. Only the fields of `source` are authoritative; the other unit's fields are a display-only conversion. */

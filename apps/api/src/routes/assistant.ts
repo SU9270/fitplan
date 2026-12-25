@@ -65,10 +65,16 @@ export const assistantRoutes = new Hono<AppEnv>()
       const userId = c.var.user.id;
       const apiKey = c.env.DEEPSEEK_API_KEY;
       if (!apiKey) return c.json({ code: 'unavailable' as const }, 503);
-      if (!(await hasHealthDataConsent(db, userId))) return c.json({ code: 'consent_required' as const }, 403);
-      if (await isHelpOnly(db, userId)) return c.json({ code: 'help_only' as const }, 403);
-      if (!(await hasAssistantConsent(db, userId))) return c.json({ code: 'assistant_consent_required' as const }, 403);
-      const restrictions = await getRestrictions(db, userId);
+      // Read together to save time; when several are missing, the first one here is the answer.
+      const [healthConsent, helpOnly, assistantConsent, restrictions] = await Promise.all([
+        hasHealthDataConsent(db, userId),
+        isHelpOnly(db, userId),
+        hasAssistantConsent(db, userId),
+        getRestrictions(db, userId),
+      ]);
+      if (!healthConsent) return c.json({ code: 'consent_required' as const }, 403);
+      if (helpOnly) return c.json({ code: 'help_only' as const }, 403);
+      if (!assistantConsent) return c.json({ code: 'assistant_consent_required' as const }, 403);
       if (restrictions === null) return c.json({ code: 'restrictions_required' as const }, 403);
       const body = await parseBody(c.req.raw, assistantMessagesInputSchema);
       if (!body.ok) return c.json({ error: 'invalid_input' as const, fields: body.fields }, 400);

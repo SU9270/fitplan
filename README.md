@@ -8,7 +8,7 @@ FitPlan is an open-source fitness-diet app for Chinese international students in
 
 ## 当前状态 Status
 
-第一至第四阶段已完成，下一步是部署和小范围试用。
+第一至第四阶段已完成，服务器已部署，下一步是打包 App 和小范围试用。
 
 第一阶段「地基」：
 
@@ -230,8 +230,7 @@ cd apps/mobile && npx expo export --platform ios
 
 ## 已知限制 Known limitations
 
-- **密码哈希的 CPU 时间**：Better Auth 默认的密码哈希较吃 CPU，Cloudflare Workers 免费计划的 CPU 时间限制较紧；首次部署后需实测注册 / 登录是否超时。
-- **部署前必须替换 D1 的 `database_id`**：`apps/api/wrangler.jsonc` 里是占位值，部署前运行 `wrangler d1 create fitplan` 并把返回的 id 填进去；本地开发不需要。
+- **App 还没连正式服务器**：服务器 2026-12-25 已部署，步骤和要用付费版的原因见 [docs/deploy.md](docs/deploy.md)；可以装到手机上的安装包还没做。
 - **`ENVIRONMENT` 不得在生产环境设为 `development`**：该值会信任 `exp://` 来源与重定向。生产环境保持 `wrangler.jsonc` 里的 `"production"`，且不要把 `.dev.vars` 带到线上。
 - **登录 / 注册有频率限制**：同一 IP 每分钟最多登录 5 次、注册 3 次、尝试删除账号 5 次（计数存 D1，见 `apps/api/src/auth.ts` 的 `RATE_LIMIT_RULES`），本地开发同样生效；多人共用一个出口 IP（如校园网）时可能互相影响，需要时调高。
 - **份量文字是英文**（如 `1 cup, chopped`），旁边总会显示克数；中文翻译以后再做。

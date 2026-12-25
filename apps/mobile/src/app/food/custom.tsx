@@ -5,14 +5,13 @@ import { Card, Tile } from '../../components/card';
 import { ErrorText, PrimaryButton, TextField } from '../../components/form';
 import { Screen } from '../../components/screen';
 import { ScreenHeader } from '../../components/screen-header';
-import type { FoodDetail } from '../../diary/api-types';
 import { EMPTY_CUSTOM_FORM, formFromFood, toCustomFoodInput, type CustomFormField, type CustomFormValues } from '../../diary/custom-form';
 import { stringParam } from '../../diary/route-params';
 import { useLocale, type MessageKey } from '../../i18n';
 import { api } from '../../lib/api';
-import { call, failureText, type Failure } from '../../lib/request';
+import { callJson, failureText, type Failure } from '../../lib/request';
 import { withJson } from '../../lib/with-json';
-import { createInFlightGuard } from '../../onboarding/in-flight';
+import { createInFlightGuard } from '../../lib/in-flight';
 import { deliverFood } from '../../photo/hand-over';
 import { tokens } from '../../theme/tokens';
 
@@ -48,14 +47,13 @@ export default function CustomFood() {
     if (id === null) return;
     let cancelled = false;
     void (async () => {
-      const out = await call('food.loadError', () => api.api.foods[':id'].$get({ param: { id } }));
+      const out = await callJson('food.loadError', () => api.api.foods[':id'].$get({ param: { id } }));
       if (cancelled || out.kind === 'signedOut') return;
       if (out.kind === 'failed') {
         setError(out.failure);
         return;
       }
-      const body = await out.res.json();
-      if (!cancelled) setValues(formFromFood(body.food));
+      setValues(formFromFood(out.body.food));
     })();
     return () => {
       cancelled = true;
@@ -73,7 +71,7 @@ export default function CustomFood() {
     void runExclusive(async () => {
       setBusy(true);
       setError(null);
-      const out = await call('food.saveError', () =>
+      const out = await callJson('food.saveError', () =>
         id === null ? api.api.foods.$post({ json: result.input }) : api.api.foods[':id'].$put(withJson({ id }, result.input)),
       );
       setBusy(false);
@@ -86,13 +84,13 @@ export default function CustomFood() {
         router.back();
         return;
       }
-      const body = (await out.res.json()) as { food: FoodDetail };
+      const { food } = out.body;
       if (params.pick === '1') {
         // This form and the search page under it.
-        if (deliverFood(body.food, navigation)) router.dismiss(2);
+        if (deliverFood(food, navigation)) router.dismiss(2);
         return;
       }
-      router.replace({ pathname: '/food/[id]', params: { id: body.food.id, date: params.date, meal: params.meal } });
+      router.replace({ pathname: '/food/[id]', params: { id: food.id, date: params.date, meal: params.meal } });
     });
   }
 

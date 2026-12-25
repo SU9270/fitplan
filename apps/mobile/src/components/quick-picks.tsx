@@ -12,10 +12,10 @@ import { rememberedEntries } from '../diary/entry-store';
 import { amountLabel } from '../diary/plate-view';
 import { useLocale } from '../i18n';
 import { api } from '../lib/api';
-import { call, failureText, type Failure } from '../lib/request';
+import { call, callJson, failureText, type Failure } from '../lib/request';
 import { signOutIfUnauthorized } from '../lib/unauthorized';
 import { withJson } from '../lib/with-json';
-import { createInFlightGuard } from '../onboarding/in-flight';
+import { createInFlightGuard } from '../lib/in-flight';
 import { tokens } from '../theme/tokens';
 import { Card, CardHeader } from './card';
 import { type } from './display';
@@ -94,13 +94,13 @@ export function QuickPicks({ date, meal }: Props) {
   function copyBefore() {
     void runExclusive(async () => {
       setError(null);
-      const out = await call('copy.error', () =>
+      const out = await callJson('copy.error', () =>
         api.api.diary.copy.$post({ json: { fromDate: shiftDate(date, -1), toDate: date, meal } }),
       );
       if (out.kind === 'failed') setError(out.failure);
       if (out.kind !== 'ok') return;
       // Nothing copied: the entries were deleted since this page loaded.
-      if ((await out.res.json()).copied === 0) setBefore(null);
+      if (out.body.copied === 0) setBefore(null);
       else router.dismissTo('/today');
     });
   }

@@ -46,8 +46,9 @@ export const mealPhotoRoutes = new Hono<AppEnv>()
       const userId = c.var.user.id;
       const apiKey = c.env.DEEPSEEK_API_KEY;
       if (!apiKey) return c.json({ code: 'unavailable' as const }, 503);
-      if (!(await hasHealthDataConsent(db, userId))) return c.json({ code: 'consent_required' as const }, 403);
-      if (!(await hasPhotoConsent(db, userId))) return c.json({ code: 'photo_consent_required' as const }, 403);
+      const [healthConsent, photoConsent] = await Promise.all([hasHealthDataConsent(db, userId), hasPhotoConsent(db, userId)]);
+      if (!healthConsent) return c.json({ code: 'consent_required' as const }, 403);
+      if (!photoConsent) return c.json({ code: 'photo_consent_required' as const }, 403);
       const body = await parseBody(c.req.raw, recognizePhotoInputSchema);
       if (!body.ok) return c.json({ error: 'invalid_input' as const, fields: body.fields }, 400);
       if (!(await takePhotoUse(db, userId))) return c.json({ code: 'daily_limit' as const }, 429);

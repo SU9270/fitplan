@@ -11,7 +11,7 @@ import { dateParam, mealParam } from '../../diary/route-params';
 import { useLocale } from '../../i18n';
 import { api } from '../../lib/api';
 import { call, failureText, type Failure } from '../../lib/request';
-import { createInFlightGuard } from '../../onboarding/in-flight';
+import { createInFlightGuard } from '../../lib/in-flight';
 
 /** Save one meal of a day as "我的餐", named after its first foods by default. */
 export default function SaveMeal() {

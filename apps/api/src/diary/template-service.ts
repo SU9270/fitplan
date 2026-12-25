@@ -33,22 +33,20 @@ function toView(template: typeof mealTemplates.$inferSelect, items: readonly Ite
 
 /** The user's saved meals, newest first. */
 export async function listTemplates(db: Db, userId: string): Promise<MealTemplateView[]> {
-  const templates = await db
-    .select()
-    .from(mealTemplates)
-    .where(eq(mealTemplates.userId, userId))
-    .orderBy(desc(mealTemplates.createdAt), desc(sql`rowid`));
-  if (templates.length === 0) return [];
-  const items = await db
-    .select()
-    .from(mealTemplateItems)
-    .where(
-      inArray(
-        mealTemplateItems.templateId,
-        templates.map((t) => t.id),
-      ),
-    )
-    .orderBy(asc(mealTemplateItems.position));
+  const own = eq(mealTemplates.userId, userId);
+  const [templates, items] = await db.batch([
+    db
+      .select()
+      .from(mealTemplates)
+      .where(own)
+      .orderBy(desc(mealTemplates.createdAt), desc(sql`rowid`)),
+    // A subquery, not a list of ids: D1 allows 100 bound values per statement.
+    db
+      .select()
+      .from(mealTemplateItems)
+      .where(inArray(mealTemplateItems.templateId, db.select({ id: mealTemplates.id }).from(mealTemplates).where(own)))
+      .orderBy(asc(mealTemplateItems.position)),
+  ]);
   return templates.map((t) => toView(t, items.filter((i) => i.templateId === t.id)));
 }
 
@@ -90,14 +88,12 @@ export async function applyTemplate(
   input: MealTemplateApply,
   now = new Date(),
 ): Promise<CopyResult | { kind: 'not_found' }> {
-  const [template] = await db.select().from(mealTemplates).where(ownTemplate(userId, id)).limit(1);
+  const [[template], items] = await db.batch([
+    db.select({ id: mealTemplates.id }).from(mealTemplates).where(ownTemplate(userId, id)).limit(1),
+    db.select().from(mealTemplateItems).where(eq(mealTemplateItems.templateId, id)).orderBy(asc(mealTemplateItems.position)),
+  ]);
   if (!template) return { kind: 'not_found' };
   if (!isDateWithinLogWindow(input.date, now)) return { kind: 'invalid', fields: { date: 'date_in_future' } };
-  const items = await db
-    .select()
-    .from(mealTemplateItems)
-    .where(eq(mealTemplateItems.templateId, template.id))
-    .orderBy(asc(mealTemplateItems.position));
   const copied = await insertSnapshots(
     db,
     userId,

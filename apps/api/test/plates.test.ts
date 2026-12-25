@@ -68,7 +68,6 @@ async function day(cookie: string, meal?: string): Promise<Day> {
   return (await res.json()) as Day;
 }
 
-const meal = (d: Day, name: string) => d.meals.find((m) => m.meal === name) as MealView;
 const feedback = (d: Day) => d.feedback as Feedback;
 
 async function log(cookie: string, body: Record<string, unknown>) {

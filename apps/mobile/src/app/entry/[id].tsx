@@ -18,7 +18,7 @@ import { useLocale } from '../../i18n';
 import { api } from '../../lib/api';
 import { call, failureText, type Failure } from '../../lib/request';
 import { withJson } from '../../lib/with-json';
-import { createInFlightGuard } from '../../onboarding/in-flight';
+import { createInFlightGuard } from '../../lib/in-flight';
 import { tokens } from '../../theme/tokens';
 
 /**

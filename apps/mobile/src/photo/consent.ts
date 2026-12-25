@@ -1,7 +1,7 @@
 import { PHOTO_CONSENT_VERSION } from '@fitplan/validators';
 import type { MessageKey } from '../i18n';
 import { api } from '../lib/api';
-import { call } from '../lib/request';
+import { call, callJson } from '../lib/request';
 
 /**
  * What the user agrees to, on the consent page and in the settings. It names the company that gets
@@ -21,5 +21,5 @@ export function savePhotoConsent(granted: boolean) {
 }
 
 export function loadPhotoStatus() {
-  return call('profile.loadError', () => api.api['meal-photos'].status.$get());
+  return callJson('profile.loadError', () => api.api['meal-photos'].status.$get());
 }

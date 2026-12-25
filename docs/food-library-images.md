@@ -1,6 +1,6 @@
 # 食物库配图
 
-食物库每个食物一张图，放在 `apps/mobile/assets/library/<文件名>.png`。前 52 张是 2026-11-15、中间 22 张是 2026-11-22、最后 27 张是 2026-12-24 用 GPT 生图（Codex CLI 里的 Image 2）生成的「釉面陶瓷小摆件」风格。生成过程的原图、每张的提示词和后处理脚本在仓库上一级的 `food-images-gpt/` 文件夹里，不进仓库。
+食物库每个食物一张图，放在 `apps/mobile/assets/library/<文件名>.png`。前 51 张是 2026-11-15、中间 22 张是 2026-11-22、接着 27 张是 2026-12-24、牛肉是 2026-12-25 用 GPT 生图（Codex CLI 里的 Image 2）生成的「釉面陶瓷小摆件」风格。生成过程的原图、每张的提示词和后处理脚本在仓库上一级的 `food-images-gpt/` 文件夹里，不进仓库。
 
 ## 图片要求
 
@@ -46,7 +46,7 @@ glaze, like a ceramic toy food.
 | 6 | `whole_wheat_bread.png` | 全麦面包 | pair of whole wheat bread slices, one leaning on the other |
 | 7 | `chicken_breast.png` | 鸡胸肉（烤） | roasted chicken breast fillet |
 | 8 | `chicken_thigh.png` | 鸡腿肉（烤，去皮） | roasted chicken drumstick |
-| 9 | `steak.png` | 西冷牛排（瘦肉，烤） | grilled beef steak with a seared brown crust |
+| 9 | `beef.png` | 牛肉（瘦肉，熟） | small heap of thin stir-fried lean beef slices, evenly browned |
 | 10 | `pork_loin.png` | 猪里脊（烤） | thick slice of roast pork loin |
 | 11 | `salmon.png` | 三文鱼（养殖，熟） | salmon fillet, orange-pink with white fat lines |
 | 12 | `shrimp.png` | 虾（煮熟） | cooked pink shrimp, curled |
@@ -167,5 +167,6 @@ USDA SR Legacy 里没有的中国常见食物（馒头、千张、山药、杏�
 - **茅屋奶酪**：能搜到。2026-12-24 配过图，负责人看过后让从食物库去掉
 - **千张**：能搜到。2026-12-24 配过图，负责人看过后让从食物库去掉。名字容易混：很多地方叫它豆皮、豆腐皮，而中国的食物成分表里「豆腐皮」是另一种食物（豆浆表面揭起来晒干的皮，每 100 克 1720 千焦，约 411 千卡，千张是 261 千卡）。App 里搜「豆皮」「豆腐皮」得到的是千张，晒干的那种没有收录
 - **藜麦、鹰嘴豆、奇亚籽**：能搜到。原来在食物库里，2026-12-24 负责人让去掉
+- **西冷牛排**：能搜到。2026-12-25 负责人让换成平常吃的牛肉。「牛肉（瘦肉，熟）」用 USDA 各部位瘦牛肉的平均值（NDB 13364），不代表某一个部位
 - **米饼**：能搜到。它的 USDA 分类是零食（`Snacks`），不符合任何一组的条件，配了图也不会显示
 - **油麦菜、娃娃菜**等：和已有的生菜、大白菜长得太像，只能搜索

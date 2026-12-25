@@ -45,6 +45,43 @@ describe('failureText', () => {
   });
 });
 
+describe('callJson', () => {
+  const { callJson } = jest.requireActual('./request') as typeof import('./request');
+  const response = (status: number, json: () => Promise<{ n: number }>) => ({
+    ok: status < 300,
+    status,
+    url: 'http://localhost:8787/api/x',
+    headers: { get: () => 'application/json' },
+    json,
+  });
+
+  beforeEach(() => jest.spyOn(console, 'warn').mockImplementation(() => {}));
+  afterEach(() => jest.restoreAllMocks());
+
+  it('reads the answer', async () => {
+    expect(await callJson('copy.error', async () => response(200, async () => ({ n: 1 })))).toEqual({ kind: 'ok', body: { n: 1 } });
+  });
+
+  it('turns an answer that breaks off into a failure', async () => {
+    const broken = (thrown: Error) => callJson('copy.error', async () => response(200, () => Promise.reject(thrown)));
+    expect(await broken(new FetchError('The network connection was lost.'))).toEqual({
+      kind: 'failed',
+      failure: { action: 'copy.error', problem: 'network' },
+    });
+    expect(await broken(new SyntaxError('JSON Parse error'))).toEqual({
+      kind: 'failed',
+      failure: { action: 'copy.error', problem: 'unknown' },
+    });
+  });
+
+  it('leaves the answer of a failed request alone', async () => {
+    const json = jest.fn();
+    expect(await callJson('copy.error', async () => response(500, json))).toMatchObject({ kind: 'failed', failure: { problem: 'server' } });
+    expect(await callJson('copy.error', async () => response(401, json))).toEqual({ kind: 'signedOut' });
+    expect(json).not.toHaveBeenCalled();
+  });
+});
+
 describe('call', () => {
   const { call } = jest.requireActual('./request') as typeof import('./request');
   const response = (status: number, contentType = 'application/json') => ({

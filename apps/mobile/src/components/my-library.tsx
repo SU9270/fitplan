@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { Meal } from '@fitplan/validators';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { memo, useCallback, useRef, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { FavoriteFood, MealTemplate } from '../diary/api-types';
 import { localDate } from '../diary/dates';
@@ -69,25 +69,31 @@ export function MyLibrary({ favorites, templates, onNotice }: Props) {
   );
 
   /** Run one add; the date and the meal are read at the tap, not when the tab loaded. */
-  async function add(key: string, name: string, request: (date: string, meal: Meal) => Promise<CallResponse>) {
-    if (!lock.take(key)) return;
-    const now = new Date();
-    const meal = mealAt(now);
-    const out = await call('recent.error', () => request(localDate(now), meal));
-    if (out.kind !== 'ok') {
-      // Not added: the "＋" works again.
-      lock.release(key);
-      if (out.kind === 'failed') showNotice({ kind: 'failed', failure: out.failure });
-      return;
-    }
-    lock.added(key);
-    showNotice({ kind: 'added', text: t('library.mine.added', { meal: t(`meal.${meal}`), food: name }) });
-  }
+  const add = useCallback(
+    async (key: string, name: string, request: (date: string, meal: Meal) => Promise<CallResponse>) => {
+      if (!lock.take(key)) return;
+      const now = new Date();
+      const meal = mealAt(now);
+      const out = await call('recent.error', () => request(localDate(now), meal));
+      if (out.kind !== 'ok') {
+        // Not added: the "＋" works again.
+        lock.release(key);
+        if (out.kind === 'failed') showNotice({ kind: 'failed', failure: out.failure });
+        return;
+      }
+      lock.added(key);
+      showNotice({ kind: 'added', text: t('library.mine.added', { meal: t(`meal.${meal}`), food: name }) });
+    },
+    [lock, showNotice, t],
+  );
 
-  const addFood = (food: FavoriteFood, name: string) =>
-    void add(`food:${food.id}`, name, (date, meal) =>
-      api.api.diary.entries.$post({ json: { date, meal, foodId: food.id, portionId: food.portionId, quantity: food.quantity } }),
-    );
+  const addFood = useCallback(
+    (food: FavoriteFood, name: string) =>
+      void add(`food:${food.id}`, name, (date, meal) =>
+        api.api.diary.entries.$post({ json: { date, meal, foodId: food.id, portionId: food.portionId, quantity: food.quantity } }),
+      ),
+    [add],
+  );
 
   const addTemplate = (template: MealTemplate) =>
     void add(`meal:${template.id}`, template.name, (date, meal) =>
@@ -101,24 +107,24 @@ export function MyLibrary({ favorites, templates, onNotice }: Props) {
         <Text style={styles.muted}>{t('library.mine.empty')}</Text>
       ) : (
         <LibraryGrid
-            items={favorites}
-            renderTile={(food, width) => {
-              const name = favoriteName(food, locale);
-              return (
-                <FavoriteTile
-                  key={food.id}
-                  food={food}
-                  name={name}
-                  value={favoriteValue(food, t)}
-                  width={width}
-                  added={added.has(`food:${food.id}`)}
-                  addLabel={t('library.mine.add', { food: name, meal })}
-                  addedLabel={t('recent.added')}
-                  onAdd={() => addFood(food, name)}
-                />
-              );
-            }}
-          />
+          items={favorites}
+          renderTile={(food, width) => {
+            const name = favoriteName(food, locale);
+            return (
+              <FavoriteTile
+                key={food.id}
+                food={food}
+                name={name}
+                value={favoriteValue(food, t)}
+                width={width}
+                added={added.has(`food:${food.id}`)}
+                addLabel={t('library.mine.add', { food: name, meal })}
+                addedLabel={t('recent.added')}
+                onAdd={addFood}
+              />
+            );
+          }}
+        />
       )}
 
       {templates.length > 0 ? (
@@ -208,10 +214,11 @@ type TileProps = {
   added: boolean;
   addLabel: string;
   addedLabel: string;
-  onAdd: () => void;
+  onAdd: (food: FavoriteFood, name: string) => void;
 };
 
-function FavoriteTile({ food, name, value, width, added, addLabel, addedLabel, onAdd }: TileProps) {
+/** Memoised: a "＋" changes its own tile, not the whole grid. */
+const FavoriteTile = memo(function FavoriteTile({ food, name, value, width, added, addLabel, addedLabel, onAdd }: TileProps) {
   const image = food.libraryKey === null ? undefined : LIBRARY_IMAGES[food.libraryKey];
   return (
     <View style={{ width }}>
@@ -242,10 +249,10 @@ function FavoriteTile({ food, name, value, width, added, addLabel, addedLabel, o
         </Text>
       </Pressable>
       {/* A sibling of the tile, not a child: a button inside a button is not reachable by VoiceOver. */}
-      <AddButton corner added={added} addLabel={addLabel} addedLabel={addedLabel} onAdd={onAdd} />
+      <AddButton corner added={added} addLabel={addLabel} addedLabel={addedLabel} onAdd={() => onAdd(food, name)} />
     </View>
   );
-}
+});
 
 /** The "＋" in a tile's corner; `hitSlop` brings its touch area to the usual size. */
 const ADD_SIZE = 30;
