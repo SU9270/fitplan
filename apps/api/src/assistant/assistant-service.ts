@@ -103,12 +103,12 @@ export async function askForUser(
 ): Promise<AssistantReply | null> {
   const model = env.ASSISTANT_MODEL;
   const [situation, listed] = await Promise.all([loadSituation(db, userId, input, restrictions), loadListedFoods(db)]);
-  const { locale, messages } = input;
+  const { date, locale, messages } = input;
   return askDeepSeek(
     '[assistant]',
     apiKey,
     model,
-    (client) => askAssistant(client, { model, effort: DEEPSEEK.effort, foods: listed.map(assistantFood), situation, locale, messages }),
+    (client) => askAssistant(client, { model, effort: DEEPSEEK.effort, foods: listed.map(assistantFood), situation, date, locale, messages }),
     (reply) => (reply.kind === 'ok' ? 'answered' : reply.reason),
   );
 }

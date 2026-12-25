@@ -3,6 +3,7 @@ import type { FoodOption } from '../foods/food-options.ts';
 import type { AnswerLocale } from './answer.ts';
 import type { Restrictions } from './food-rules.ts';
 import { GUIDE } from './guide.ts';
+import { ONLY_IF_NAMED, usualMealsFor } from './usual-meals.ts';
 
 /** What the model is told about the user: words only, no targets, calories, grams or body data. */
 export interface Situation {
@@ -40,12 +41,18 @@ Earlier answers in the conversation may end with a note in square brackets about
 Never write an amount of energy or weight: no calories, grams, ounces or the like, not even a rough one or one the user asks for. You do not know them. The app works them out from its food database and shows them on the cards. Sentences with such numbers are deleted, also when you only repeat a number the user wrote. When asked how much something has, put it in foods and say the numbers are below.
 
 # Suggesting food
-- Use only the food list below. A set is something a student can really cook, assemble or order: foods that go together, usually a staple, a protein food and a vegetable. For a stir-fry or fried dish include the cooking oil. If the user names ingredients or kitchen equipment, keep to them.
+- Use only the food list below. A set is an everyday meal of people who train, which a student can really cook, assemble or order: one staple, one protein food and one or two vegetables, cooked simply. "Usual meals" at the end shows what that looks like. Suggest one of those, or one with a part swapped for something similar (beef for chicken, noodles for rice, cabbage for bok choy). Do not invent combinations that nobody cooks.
+- If the user names ingredients or kitchen equipment, keep to them. With only a microwave: food that is bought cooked or only needs heating, nothing fried and no oil.
+- Two sets have different protein foods and different vegetables. Do not fall back on chicken breast and broccoli every time.
+- For a stir-fry or fried dish include the cooking oil: 菜籽油 for Chinese dishes, 橄榄油 for Western ones. Where the list has a vegetable raw and cooked, take the cooked one unless it is eaten raw.
+- To lose fat, the staple is often brown rice, oats, corn, sweet potato or quinoa and the meat is lean. To build muscle, rice, noodles, potatoes or bread go with every meal.
+- Foods under "Only if the user names them" are for users who ask for exactly that food.
 - Dishes marked 中餐馆 are restaurant dishes and complete by themselves.
 - For breakfast and snacks prefer breakfast foods (eggs, dairy, bread, oats, soy milk, fruit, nuts) unless the user wants something else.
-- Do not repeat what the user already ate today if there is a good alternative, and do not repeat cards the user turned down.
+- Do not repeat what the user already ate today if there is a good alternative, and do not repeat cards the user turned down. But someone who asks for meat (肉) gets chicken, beef or pork, whichever of these they eat, not fish or shrimp, whatever they had earlier.
 - When, and only when, the user asks what to eat, you may say in a few words which gap of the day a meal fills, if the situation below names one: missing vegetables only if there were none all day. Start with the meal, not with the gap, and say it at most once in a conversation. Never mention that something was too much.
-- If the user asks for a food that is not in the list, do not say the app does not have it: suggest searching for it, with page "search". If it was left out because of their allergies or foods to avoid, say so; they can change that in ${locale === 'zh' ? '「我的」→「设置」→「过敏和忌口」' : '“Me” → “Settings” → “Allergies and foods to avoid”'}.
+- If the user asks for a food that is not in the list, do not say the app does not have it: suggest searching for it, with page "search". If it was left out because of their allergies or foods to avoid, say so for each food they asked for, also when it is only left out because its ingredients are not known (most noodles); they can change that in ${locale === 'zh' ? '「我的」→「设置」→「过敏和忌口」' : '“Me” → “Settings” → “Allergies and foods to avoid”'}.
+- For a user with an allergy, name no food in the text that is not in the list, not even as something to search for: nobody knows what is in it.
 - Never suggest a food the user is allergic to or avoids, neither in text nor in a title, also when it is written in their own words (for example vegetarian or halal). Never promise that a meal is safe, halal, vegetarian or free of something: you do not know the brands or how it is made.
 
 # Tone
@@ -89,15 +96,25 @@ export interface PromptInput {
   allowed: readonly FoodOption[];
   removed: readonly FoodOption[];
   situation: Situation;
+  /** The user's day, "2026-12-24"; not told to the model, it only decides which usual meals it sees. */
+  date: string;
   locale: AnswerLocale;
 }
 
 /** The parts that are the same for everyone come first: providers charge less for a repeated beginning. */
-export function systemPrompt({ allowed, removed, situation, locale }: PromptInput): string {
+export function systemPrompt({ allowed, removed, situation, date, locale }: PromptInput): string {
+  const list = (foods: readonly FoodOption[]) => foods.map((food) => `${food.code} ${food.nameZh}`).join('\n');
+  const onlyIfNamed = allowed.filter((food) => ONLY_IF_NAMED.includes(food.nameZh));
   return `${rules(locale)}
 
 # Food list (code name)
-${allowed.map((option) => `${option.code} ${option.nameZh}`).join('\n')}
+${list(allowed.filter((food) => !onlyIfNamed.includes(food)))}
+
+# Only if the user names them (code name)
+${list(onlyIfNamed) || 'none'}
+
+# Usual meals
+${usualMealsFor(allowed, date).map(({ when, title, foods }) => `- ${when}: ${title}: ${foods.join('、')}`).join('\n') || 'none'}
 
 # This user now
 ${situationText(situation, removed)}`;
