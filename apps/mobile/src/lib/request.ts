@@ -96,3 +96,27 @@ export async function call<R extends Response>(action: MessageKey, send: () => P
   }
   return { kind: 'ok', res: res as Success<R> };
 }
+
+type Body<R> = R extends { json(): Promise<infer T> } ? T : never;
+
+/** Like `Outcome`, with the answer already read. */
+export type Reply<T> = { kind: 'ok'; body: T } | Exclude<Outcome<never>, { kind: 'ok' }>;
+
+/**
+ * `call` for a request whose answer is needed. The connection can also break halfway through the
+ * answer: that is a failure like any other, not a page that loads forever.
+ */
+export async function callJson<R extends Response & { json(): Promise<unknown> }>(
+  action: MessageKey,
+  send: () => Promise<R>,
+): Promise<Reply<Body<Success<R>>>> {
+  const out = await call(action, send);
+  if (out.kind !== 'ok') return out;
+  try {
+    return { kind: 'ok', body: (await out.res.json()) as Body<Success<R>> };
+  } catch (thrown) {
+    // Not `thrown` itself: a parse error may quote the answer.
+    console.warn(`[fitplan] ${action}: the answer could not be read`);
+    return { kind: 'failed', failure: { action, problem: problemOfThrown(thrown) } };
+  }
+}

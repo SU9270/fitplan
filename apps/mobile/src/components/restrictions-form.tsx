@@ -6,7 +6,7 @@ import { answer, cardsFrom, current, eatsTheRest, previous } from '../assistant/
 import { saveRestrictions } from '../assistant/requests';
 import { useLocale } from '../i18n';
 import { failureText, type Failure } from '../lib/request';
-import { createInFlightGuard } from '../onboarding/in-flight';
+import { createInFlightGuard } from '../lib/in-flight';
 import { tokens } from '../theme/tokens';
 import { AllergyDeck } from './allergy-deck';
 import { Title, type } from './display';

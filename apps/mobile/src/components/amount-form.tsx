@@ -5,12 +5,13 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { amountErrorText, checkAmount, defaultQuantity, formatNumber, type AmountUnit, type Portion } from '../diary/amount';
 import { amountSummary } from '../diary/plate-view';
-import { getLocale, useLocale, type MessageKey } from '../i18n';
+import { getLocale, useLocale } from '../i18n';
 import { portionZh } from '../i18n/portion-zh';
 import { tokens } from '../theme/tokens';
 import { Card, CardHeader, Tile } from './card';
 import { type } from './display';
 import { ErrorText, TextField } from './form';
+import { MACROS } from './macro-tiles';
 import { SegmentedControl } from './segmented-control';
 
 interface Amount {
@@ -27,12 +28,6 @@ export function initialAmount(portions: readonly Portion[], meal: Meal): AmountS
   const unit: AmountUnit = first ? { kind: 'portion', portion: first } : { kind: 'grams' };
   return { unit, quantity: defaultQuantity(unit), meal };
 }
-
-const MACROS = [
-  { key: 'proteinG', label: 'macro.protein', color: tokens.color.protein },
-  { key: 'carbsG', label: 'macro.carbs', color: tokens.color.carbs },
-  { key: 'fatG', label: 'macro.fat', color: tokens.color.fat },
-] as const satisfies readonly { key: keyof Nutrients; label: MessageKey; color: string }[];
 
 type Props = {
   per100g: Nutrients;
@@ -81,13 +76,13 @@ export function AmountForm({ per100g, portions, value, onChange }: Props) {
           />
         </View>
         <View style={styles.macros}>
-          {MACROS.map(({ key, label, color }) => (
-            <View key={key} style={styles.macro}>
+          {MACROS.map(({ field, label, color }) => (
+            <View key={field} style={styles.macro}>
               <View style={styles.macroLabelRow}>
                 <View style={[styles.swatch, { backgroundColor: color }]} />
                 <Text style={styles.macroLabel}>{t(label)}</Text>
               </View>
-              <Text style={[type.num, styles.macroValue]}>{gramsText(eaten?.[key] ?? null, t)}</Text>
+              <Text style={[type.num, styles.macroValue]}>{gramsText(eaten?.[field] ?? null, t)}</Text>
             </View>
           ))}
         </View>
@@ -160,7 +155,7 @@ function gramsText(value: number | null, t: T): string {
 
 function nutrientsLabel(n: Nutrients, t: T): string {
   const kcal = n.kcal === null ? t('food.unknown') : t('report.kcal', { n: Math.round(n.kcal) });
-  return [kcal, ...MACROS.map(({ key, label }) => `${t(label)} ${gramsText(n[key], t)}`)].join(', ');
+  return [kcal, ...MACROS.map(({ field, label }) => `${t(label)} ${gramsText(n[field], t)}`)].join(', ');
 }
 
 function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {

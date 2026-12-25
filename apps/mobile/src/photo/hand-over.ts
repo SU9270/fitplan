@@ -29,6 +29,10 @@ let receive: ((food: ReviewFood) => void) | null = null;
 export function requestFood(onPick: (food: ReviewFood) => void): void {
   receive = onPick;
 }
+/** The page that asked is gone, so do not keep it in memory. */
+export function forgetFoodRequest(): void {
+  receive = null;
+}
 /**
  * Hand `food` to the review page. False when the user has left `page` while the food was loading:
  * nothing is handed over then, and the caller must not navigate, or it would close another page.

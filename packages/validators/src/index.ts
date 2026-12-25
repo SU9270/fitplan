@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 import { MEAL_SHARE_STEP, MEAL_SHARES_TOTAL } from '@fitplan/core';
 import type {
   ActivityLevel,

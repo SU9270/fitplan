@@ -44,7 +44,6 @@ export const zh = {
   'gate.error.retry': '重试',
 
   'onboarding.goal.title': '设定你的目标',
-  'today.title': '今日',
 
   'lang.zh': '中文',
   'lang.en': 'English',
@@ -466,9 +465,7 @@ export const zh = {
   'diary.noTarget': '还没有每日目标',
   'diary.macroAmount': '{eaten} / {target} 克',
   'diary.unknown': '部分食物缺少营养数据，合计可能偏低',
-  'diary.add': '添加',
   'diary.addTo': '添加到{meal}',
-  'diary.empty': '还没有记录',
   'diary.portionAmount': '{n} × {label}',
 
   'food.back': '返回',

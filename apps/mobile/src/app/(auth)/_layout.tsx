@@ -1,6 +1,5 @@
-import { Stack } from 'expo-router';
-import { tokens } from '../../theme/tokens';
+import { PlainStack } from '../../components/plain-stack';
 
 export default function AuthLayout() {
-  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: tokens.color.background } }} />;
+  return <PlainStack />;
 }

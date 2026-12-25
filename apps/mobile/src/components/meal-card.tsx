@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { Meal } from '@fitplan/validators';
+import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { DiaryEntry } from '../diary/api-types';
 import { kicker, useLocale } from '../i18n';
@@ -16,11 +17,11 @@ type Props = {
   /** This meal's entries (logging order). */
   entries: readonly DiaryEntry[];
   open: boolean;
-  onToggle: () => void;
-  onAdd: () => void;
+  onToggle: (meal: Meal) => void;
+  onAdd: (meal: Meal) => void;
   onOpenEntry: (entry: DiaryEntry) => void;
   /** Save this meal as a template ("我的餐"). */
-  onSave: () => void;
+  onSave: (meal: Meal) => void;
 };
 
 /**
@@ -29,7 +30,7 @@ type Props = {
  * and "save as my meal"; an empty one has nothing to open. Copying yesterday's meal is behind the
  * "＋" (`quick-picks.tsx`): beside it, it was tapped by accident (2026-12-24).
  */
-export function MealCard({ meal, kcal, entries, open, onToggle, onAdd, onOpenEntry, onSave }: Props) {
+export const MealCard = memo(function MealCard({ meal, kcal, entries, open, onToggle, onAdd, onOpenEntry, onSave }: Props) {
   const { t } = useLocale();
   const name = t(`meal.${meal}`);
   const empty = entries.length === 0;
@@ -53,7 +54,7 @@ export function MealCard({ meal, kcal, entries, open, onToggle, onAdd, onOpenEnt
             accessibilityRole="button"
             accessibilityLabel={`${name}, ${kcalText}`}
             accessibilityState={{ expanded: open }}
-            onPress={onToggle}
+            onPress={() => onToggle(meal)}
             style={({ pressed }) => [styles.toggle, pressed && styles.pressed]}
           >
             {title}
@@ -65,7 +66,7 @@ export function MealCard({ meal, kcal, entries, open, onToggle, onAdd, onOpenEnt
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('diary.addTo', { meal: name })}
-          onPress={onAdd}
+          onPress={() => onAdd(meal)}
           style={({ pressed }) => [styles.add, !empty && styles.addSoft, pressed && styles.pressed]}
         >
           <Ionicons
@@ -82,13 +83,13 @@ export function MealCard({ meal, kcal, entries, open, onToggle, onAdd, onOpenEnt
             tone="quiet"
             title={t('templates.save')}
             accessibilityLabel={t('templates.saveLabel', { meal: name })}
-            onPress={onSave}
+            onPress={() => onSave(meal)}
           />
         </>
       ) : null}
     </Card>
   );
-}
+});
 
 const styles = StyleSheet.create({
   row: {

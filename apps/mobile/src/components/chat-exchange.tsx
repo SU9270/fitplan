@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { memo } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { usualKcal, type Answer, type Exchange } from '../assistant/chat';
 import { openPage, PAGE_LINKS } from '../assistant/pages';
@@ -61,7 +62,8 @@ function askFailureText(failure: Failure, t: ReturnType<typeof useLocale>['t']):
   return failureText(failure, t);
 }
 
-function AnswerView({ answer: { text, sets, foods, page } }: { answer: Answer }) {
+/** Memoised: a new question must not draw every answer before it again. */
+const AnswerView = memo(function AnswerView({ answer: { text, sets, foods, page } }: { answer: Answer }) {
   const { t } = useLocale();
   return (
     <>
@@ -82,7 +84,7 @@ function AnswerView({ answer: { text, sets, foods, page } }: { answer: Answer })
       {page ? <SoftButton title={t(PAGE_LINKS[page].label)} onPress={() => openPage(page)} /> : null}
     </>
   );
-}
+});
 
 /** A meal to log: its foods in the usual amounts. The button leads to a page to check them first. */
 function MealIdea({ title, foods, meal }: Answer['sets'][number]) {

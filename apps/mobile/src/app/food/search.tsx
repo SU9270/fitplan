@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Card } from '../../components/card';
 import { ConsentPage } from '../../components/consent-page';
@@ -16,8 +16,8 @@ import { displayName } from '../../diary/display';
 import { dateParam, mealParam } from '../../diary/route-params';
 import { useLocale } from '../../i18n';
 import { api } from '../../lib/api';
-import { call, failureText, type Failure } from '../../lib/request';
-import { createInFlightGuard } from '../../onboarding/in-flight';
+import { callJson, failureText, type Failure } from '../../lib/request';
+import { createInFlightGuard } from '../../lib/in-flight';
 import { PHOTO_CONSENT_TEXTS } from '../../photo/consent';
 import { deliverFood } from '../../photo/hand-over';
 import { usePhotoEntry } from '../../photo/use-photo-entry';
@@ -33,7 +33,7 @@ type Results = { state: 'idle' } | { state: 'loading' } | { state: 'error'; fail
  * With `pick` it hands the food back to the photo review page instead.
  */
 export default function FoodSearch() {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
   const params = useLocalSearchParams<{ date?: string; meal?: string; pick?: string }>();
   const date = dateParam(params.date, localDate(new Date()));
   const meal = mealParam(params.meal);
@@ -56,29 +56,34 @@ export default function FoodSearch() {
     setResults((current) => (current.state === 'ready' ? current : { state: 'loading' }));
     const timer = setTimeout(() => {
       void (async () => {
-        const out = await call('food.search.error', () => api.api.foods.$get({ query: { q } }));
+        const out = await callJson('food.search.error', () => api.api.foods.$get({ query: { q } }));
         if (out.kind === 'signedOut' || request !== latestRequest.current) return;
         if (out.kind === 'failed') {
           setResults({ state: 'error', failure: out.failure });
           return;
         }
-        const body = await out.res.json();
-        if (request === latestRequest.current) setResults({ state: 'ready', q, foods: body.foods });
+        setResults({ state: 'ready', q, foods: out.body.foods });
       })();
     }, DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [query]);
 
-  /** The review page needs the portions too, which search results do not have. */
-  function pick(id: string) {
-    void runExclusive(async () => {
-      setPickFailure(null);
-      const out = await call('food.loadError', () => api.api.foods[':id'].$get({ param: { id } }));
-      if (out.kind === 'failed') setPickFailure(out.failure);
-      if (out.kind !== 'ok') return;
-      if (deliverFood((await out.res.json()).food, navigation)) router.back();
-    });
-  }
+  const choose = useCallback(
+    (id: string) => {
+      if (!picking) {
+        router.push({ pathname: '/food/[id]', params: { id, date, meal } });
+        return;
+      }
+      // The review page needs the portions too, which search results do not have.
+      void runExclusive(async () => {
+        setPickFailure(null);
+        const out = await callJson('food.loadError', () => api.api.foods[':id'].$get({ param: { id } }));
+        if (out.kind === 'failed') setPickFailure(out.failure);
+        if (out.kind === 'ok' && deliverFood(out.body.food, navigation)) router.back();
+      });
+    },
+    [picking, date, meal, navigation, runExclusive],
+  );
 
   if (photo.asking) {
     return (
@@ -137,24 +142,7 @@ export default function FoodSearch() {
       {results.state === 'ready' && results.foods.length === 0 ? (
         <Text style={styles.muted}>{t('food.search.noResults', { q: results.q })}</Text>
       ) : null}
-      {results.state === 'ready' && results.foods.length > 0 ? (
-        <Card>
-          {results.foods.map((food) => (
-            <ListRow
-              key={food.id}
-              title={displayName(food, locale)}
-              subtitle={locale === 'zh' && food.nameZh ? food.name : undefined}
-              badge={food.source === 'custom' ? t('food.custom') : undefined}
-              value={
-                food.per100g.kcal === null ? t('food.per100g.unknown') : t('food.per100g', { n: Math.round(food.per100g.kcal) })
-              }
-              onPress={() =>
-                picking ? pick(food.id) : router.push({ pathname: '/food/[id]', params: { id: food.id, date, meal } })
-              }
-            />
-          ))}
-        </Card>
-      ) : null}
+      {results.state === 'ready' && results.foods.length > 0 ? <ResultList foods={results.foods} onChoose={choose} /> : null}
 
       <View style={styles.footer}>
         <TextButton
@@ -165,6 +153,25 @@ export default function FoodSearch() {
     </Screen>
   );
 }
+
+/** Memoised: the page is drawn again with every letter typed, these rows only when there are new results. */
+const ResultList = memo(function ResultList({ foods, onChoose }: { foods: FoodSummary[]; onChoose: (id: string) => void }) {
+  const { t, locale } = useLocale();
+  return (
+    <Card>
+      {foods.map((food) => (
+        <ListRow
+          key={food.id}
+          title={displayName(food, locale)}
+          subtitle={locale === 'zh' && food.nameZh ? food.name : undefined}
+          badge={food.source === 'custom' ? t('food.custom') : undefined}
+          value={food.per100g.kcal === null ? t('food.per100g.unknown') : t('food.per100g', { n: Math.round(food.per100g.kcal) })}
+          onPress={() => onChoose(food.id)}
+        />
+      ))}
+    </Card>
+  );
+});
 
 const styles = StyleSheet.create({
   search: {

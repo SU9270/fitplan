@@ -1,10 +1,10 @@
 import type { Meal } from '@fitplan/core';
-import { z } from 'zod';
+import * as z from 'zod';
 import type { FoodOption } from '../foods/food-options.ts';
 import { namesAvoided, type Restrictions } from './food-rules.ts';
 
 /** Pages an answer can lead to; the app has a route for each. */
-export const PAGES = ['today', 'search', 'library', 'me'] as const;
+const PAGES = ['today', 'search', 'library', 'me'] as const;
 export type AssistantPage = (typeof PAGES)[number];
 /** Also in @fitplan/core, which Node scripts cannot import. */
 const MEAL_NAMES = ['breakfast', 'lunch', 'dinner', 'snack'] as const satisfies readonly Meal[];
@@ -73,7 +73,7 @@ const AMOUNTS = [
   new RegExp(String.raw`${NUTRIENTS}[^\d，。；！？,;!?\n]{0,16}\d{2}`, 'i'),
   new RegExp(String.raw`\d{2}\s*的?\s*${NUTRIENTS}`, 'i'),
 ];
-export const hasAmount = (text: string) => AMOUNTS.some((amount) => amount.test(text));
+const hasAmount = (text: string) => AMOUNTS.some((amount) => amount.test(text));
 
 /** Advice to see a professional must survive, also when the model put a number into the same sentence. */
 const PROFESSIONAL = /医生|营养师|doctor|dietitian/i;

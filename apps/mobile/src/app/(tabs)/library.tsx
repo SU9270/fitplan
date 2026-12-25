@@ -16,7 +16,7 @@ import { initialTab, LIBRARY_TABS, type LibraryTab } from '../../library/favorit
 import { LIBRARY_IMAGES } from '../../library/images';
 import { groupValue, mealAt, shortName } from '../../library/library-view';
 import { api } from '../../lib/api';
-import { call, failureText, type Failure } from '../../lib/request';
+import { callJson, failureText, type Failure } from '../../lib/request';
 import { tokens } from '../../theme/tokens';
 
 type LibraryFood = InferResponseType<typeof api.api.foods.library.$get, 200>['foods'][number];
@@ -40,9 +40,9 @@ export default function Library() {
   const load = useCallback(async () => {
     const request = ++latestRequest.current;
     const [library, favorites, templates] = await Promise.all([
-      call('library.loadError', () => api.api.foods.library.$get()),
-      call('library.loadError', () => api.api.foods.favorites.$get()),
-      call('library.loadError', () => api.api['meal-templates'].$get()),
+      callJson('library.loadError', () => api.api.foods.library.$get()),
+      callJson('library.loadError', () => api.api.foods.favorites.$get()),
+      callJson('library.loadError', () => api.api['meal-templates'].$get()),
     ]);
     if (request !== latestRequest.current) return;
     if (library.kind === 'signedOut' || favorites.kind === 'signedOut' || templates.kind === 'signedOut') return;
@@ -53,14 +53,9 @@ export default function Library() {
       }
       return;
     }
-    const [libraryBody, favoritesBody, templatesBody] = await Promise.all([
-      library.res.json(),
-      favorites.res.json(),
-      templates.res.json(),
-    ]);
-    if (request !== latestRequest.current) return;
-    setLoaded({ state: 'ready', foods: libraryBody.foods, favorites: favoritesBody.foods, templates: templatesBody.templates });
-    setTab((current) => current ?? initialTab(favoritesBody.foods.length, templatesBody.templates.length));
+    const mine = { favorites: favorites.body.foods, templates: templates.body.templates };
+    setLoaded({ state: 'ready', foods: library.body.foods, ...mine });
+    setTab((current) => current ?? initialTab(mine.favorites.length, mine.templates.length));
   }, []);
 
   useFocusEffect(

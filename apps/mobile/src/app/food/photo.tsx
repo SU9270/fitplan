@@ -10,7 +10,7 @@ import { localDate } from '../../diary/dates';
 import { dateParam, mealParam } from '../../diary/route-params';
 import { useLocale } from '../../i18n';
 import { api, WAITS_FOR_AI } from '../../lib/api';
-import { call, failureText, problemOfThrown, type Failure } from '../../lib/request';
+import { callJson, failureText, type Failure } from '../../lib/request';
 import { currentPhoto, setCurrentPhoto } from '../../photo/hand-over';
 import { tokens } from '../../theme/tokens';
 
@@ -23,6 +23,8 @@ export default function PhotoReview() {
   const date = dateParam(params.date, localDate(new Date()));
   const meal = mealParam(params.meal);
   const [photo] = useState(currentPhoto);
+  // Built once: a new source on every render would have the phone read the whole photo again.
+  const [picture] = useState(() => photo && { uri: `data:image/jpeg;base64,${photo.base64}` });
   const [asked, setAsked] = useState<Asked>({ state: 'asking' });
   /** Counts up on every question and on leaving, so a late answer changes nothing. */
   const question = useRef(0);
@@ -31,7 +33,7 @@ export default function PhotoReview() {
     if (!photo) return;
     const mine = ++question.current;
     setAsked({ state: 'asking' });
-    const out = await call('photo.error', () =>
+    const out = await callJson('photo.error', () =>
       api.api['meal-photos'].recognize.$post({ json: { jpegBase64: photo.base64 } }, WAITS_FOR_AI),
     );
     if (out.kind === 'signedOut' || mine !== question.current) return;
@@ -39,15 +41,8 @@ export default function PhotoReview() {
       setAsked({ state: 'failed', failure: out.failure });
       return;
     }
-    try {
-      const { items } = await out.res.json();
-      if (mine !== question.current) return;
-      setAsked(items.length > 0 ? { state: 'review', items } : { state: 'empty' });
-    } catch (thrown) {
-      // The connection broke halfway through the answer.
-      if (mine !== question.current) return;
-      setAsked({ state: 'failed', failure: { action: 'photo.error', problem: problemOfThrown(thrown) } });
-    }
+    const { items } = out.body;
+    setAsked(items.length > 0 ? { state: 'review', items } : { state: 'empty' });
   }, [photo]);
 
   useEffect(() => {
@@ -58,14 +53,14 @@ export default function PhotoReview() {
     };
   }, [ask]);
 
-  if (!photo) return <Redirect href="/today" />;
+  if (!picture) return <Redirect href="/today" />;
 
   return (
     <Screen>
       <ScreenHeader title={t('photo.title')} />
       <Image
         accessibilityLabel={t('photo.alt')}
-        source={{ uri: `data:image/jpeg;base64,${photo.base64}` }}
+        source={picture}
         resizeMode="cover"
         style={styles.photo}
       />

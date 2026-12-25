@@ -10,7 +10,7 @@ import { PreviewStrip } from './preview-strip';
 import { Screen } from './screen';
 import { StepProgress } from './step-progress';
 
-export const ONBOARDING_STEPS = 4;
+const ONBOARDING_STEPS = 4;
 
 type Props = {
   step: number;

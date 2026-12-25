@@ -17,8 +17,8 @@ import { dateParam, mealParam, stringParam } from '../../diary/route-params';
 import { useLocale, type MessageKey } from '../../i18n';
 import { LIBRARY_IMAGES } from '../../library/images';
 import { api } from '../../lib/api';
-import { call, failureText, type Failure } from '../../lib/request';
-import { createInFlightGuard } from '../../onboarding/in-flight';
+import { call, callJson, failureText, type Failure } from '../../lib/request';
+import { createInFlightGuard } from '../../lib/in-flight';
 import { tokens } from '../../theme/tokens';
 
 type FoodState = { state: 'loading' } | { state: 'error'; failure: Failure | null } | { state: 'ready'; food: FoodDetail };
@@ -45,17 +45,17 @@ export default function FoodScreen() {
       return;
     }
     setFood((current) => (current.state === 'ready' ? current : { state: 'loading' }));
-    const out = await call('food.loadError', () => api.api.foods[':id'].$get({ param: { id } }));
+    const out = await callJson('food.loadError', () => api.api.foods[':id'].$get({ param: { id } }));
     if (out.kind === 'signedOut') return;
     if (out.kind === 'failed') {
       setFood({ state: 'error', failure: out.failure });
       return;
     }
-    const body = await out.res.json();
-    setFood({ state: 'ready', food: body.food });
+    const { food: detail } = out.body;
+    setFood({ state: 'ready', food: detail });
     // Keep what the user already picked when coming back from editing the food.
-    setAmount((current) => current ?? initialAmount(body.food.portions, mealParam(params.meal)));
-    setFavorite((current) => current ?? body.food.favorite);
+    setAmount((current) => current ?? initialAmount(detail.portions, mealParam(params.meal)));
+    setFavorite((current) => current ?? detail.favorite);
   }, [id, params.meal]);
 
   // Also on returning from the custom food form, so an edit shows up here.

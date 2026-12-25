@@ -1,5 +1,5 @@
 /** D1 rejects a statement with more bound parameters than this ("too many SQL variables"). */
-export const D1_MAX_BOUND_PARAMETERS = 100;
+const D1_MAX_BOUND_PARAMETERS = 100;
 
 /**
  * Splits rows into consecutive groups that each fit in one multi-row insert: every value of

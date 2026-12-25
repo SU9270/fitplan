@@ -1,6 +1,6 @@
 import type { Meal } from '@fitplan/validators';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { memo, useCallback, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { ActivityRings } from '../../components/activity-rings';
 import { Card, CardHeader, Tile } from '../../components/card';
@@ -12,20 +12,22 @@ import { MealCard } from '../../components/meal-card';
 import { MACROS, MacroTiles } from '../../components/macro-tiles';
 import { Screen } from '../../components/screen';
 import { Perforation } from '../../components/ticket';
-import type { DiaryDay } from '../../diary/api-types';
+import type { DiaryDay, DiaryEntry } from '../../diary/api-types';
 import { localDate } from '../../diary/dates';
 import { progress } from '../../diary/display';
 import { rememberEntries } from '../../diary/entry-store';
 import { feedbackSummary, type SuggestionView } from '../../diary/plate-view';
 import { useLocale } from '../../i18n';
 import { api } from '../../lib/api';
-import { call, failureText, type Failure } from '../../lib/request';
+import { call, callJson, failureText, type Failure } from '../../lib/request';
 import { withJson } from '../../lib/with-json';
 import { mealAt } from '../../library/library-view';
-import { createInFlightGuard } from '../../onboarding/in-flight';
+import { createInFlightGuard } from '../../lib/in-flight';
 import { tokens } from '../../theme/tokens';
 
 type DayState = { state: 'loading' } | { state: 'error'; failure: Failure } | { state: 'ready'; day: DiaryDay };
+
+const openEntry = (entry: DiaryEntry) => router.push({ pathname: '/entry/[id]', params: { id: entry.id } });
 
 /**
  * Today tab: the food diary for one day (today by default; ‹ › moves between days, never past
@@ -34,7 +36,7 @@ type DayState = { state: 'loading' } | { state: 'error'; failure: Failure } | { 
  * details and one-tap adjustments a tap away. Profile and settings live on the Me tab.
  */
 export default function Today() {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
   const [today, setToday] = useState(() => localDate(new Date()));
   const [date, setDate] = useState(today);
   const [day, setDay] = useState<DayState>({ state: 'loading' });
@@ -53,16 +55,14 @@ export default function Today() {
     // Suggestions go to the meal of the current time; for another day the server picks dinner.
     const now = new Date();
     const query = forDate === localDate(now) ? { date: forDate, meal: mealAt(now) } : { date: forDate };
-    const out = await call('today.loadError', () => api.api.diary.$get({ query }));
+    const out = await callJson('today.loadError', () => api.api.diary.$get({ query }));
     if (out.kind === 'signedOut' || request !== latestRequest.current) return;
     if (out.kind === 'failed') {
       setDay({ state: 'error', failure: out.failure });
       return;
     }
-    const body = await out.res.json();
-    if (request !== latestRequest.current) return;
-    rememberEntries(body.entries);
-    setDay({ state: 'ready', day: body });
+    rememberEntries(out.body.entries);
+    setDay({ state: 'ready', day: out.body });
   }, []);
 
   // Reload on focus (an entry may have been added or changed) and pick up a new calendar day.
@@ -98,17 +98,24 @@ export default function Today() {
     setOpenMeals(new Set());
   }
 
-  function toggleMeal(meal: Meal) {
+  // What a card gets stays the same until it really changes, so opening one meal draws only that card
+  // again (`MealCard` and `Summary` are memoised), not the rings and the other three meals.
+  const meals = useMemo(
+    () =>
+      day.state === 'ready'
+        ? day.day.meals.map(({ meal, totals }) => ({ meal, kcal: totals.kcal, entries: day.day.entries.filter((e) => e.meal === meal) }))
+        : [],
+    [day],
+  );
+  const toggleMeal = useCallback((meal: Meal) => {
     setOpenMeals((current) => {
       const next = new Set(current);
       if (!next.delete(meal)) next.add(meal);
       return next;
     });
-  }
-
-  function addTo(meal: Meal) {
-    router.push({ pathname: '/food/search', params: { date, meal } });
-  }
+  }, []);
+  const addTo = useCallback((meal: Meal) => router.push({ pathname: '/food/search', params: { date, meal } }), [date]);
+  const saveMeal = useCallback((meal: Meal) => router.push({ pathname: '/food/save-meal', params: { date, meal } }), [date]);
 
   // Only a day with something still short gets the feedback card (2026-11-22).
   const dayFeedback = day.state === 'ready' ? day.day.feedback : null;
@@ -130,17 +137,17 @@ export default function Today() {
       ) : (
         <>
           <Summary day={day.day} />
-          {day.day.meals.map(({ meal, totals }) => (
+          {meals.map(({ meal, kcal, entries }) => (
             <MealCard
               key={meal}
               meal={meal}
-              kcal={totals.kcal}
-              entries={day.day.entries.filter((e) => e.meal === meal)}
+              kcal={kcal}
+              entries={entries}
               open={openMeals.has(meal)}
-              onToggle={() => toggleMeal(meal)}
-              onAdd={() => addTo(meal)}
-              onOpenEntry={(entry) => router.push({ pathname: '/entry/[id]', params: { id: entry.id } })}
-              onSave={() => router.push({ pathname: '/food/save-meal', params: { date, meal } })}
+              onToggle={toggleMeal}
+              onAdd={addTo}
+              onOpenEntry={openEntry}
+              onSave={saveMeal}
             />
           ))}
           {/* The whole day at once, at the end: meals are not compared one by one. */}
@@ -164,7 +171,7 @@ export default function Today() {
  * Eaten vs target, read top to bottom: the kcal in the middle of the rings, then, under a tear
  * line, a tile per macro.
  */
-function Summary({ day }: { day: DiaryDay }) {
+const Summary = memo(function Summary({ day }: { day: DiaryDay }) {
   const { t } = useLocale();
   const { totals, target } = day;
   const unit = target ? t('diary.ofTarget', { n: target.kcal }) : t('diary.kcalUnit');
@@ -207,7 +214,7 @@ function Summary({ day }: { day: DiaryDay }) {
       {day.unknown.length > 0 ? <Text style={[styles.muted, styles.note]}>{t('diary.unknown')}</Text> : null}
     </Card>
   );
-}
+});
 
 /** Width of the free middle of the rings (see `ActivityRings`: 248 wide, four rings of 14 + 4). */
 const RING_CENTER = 100;

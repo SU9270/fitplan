@@ -160,5 +160,3 @@ export const tokens = {
   /** Height of a screen's main button and of standalone inputs. */
   controlHeight: 52,
 } as const;
-
-export type Tokens = typeof tokens;

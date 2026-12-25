@@ -1,7 +1,7 @@
 import { ASSISTANT_CONSENT_VERSION, type FoodRestrictions } from '@fitplan/validators';
 import type { MessageKey } from '../i18n';
 import { api } from '../lib/api';
-import { call } from '../lib/request';
+import { call, callJson } from '../lib/request';
 
 /**
  * What the user agrees to, on the consent page and in the settings. It names the company that gets
@@ -15,7 +15,7 @@ export const ASSISTANT_CONSENT_TEXTS = [
   'assistant.consent.private',
 ] as const satisfies readonly MessageKey[];
 
-export const loadAssistantStatus = () => call('profile.loadError', () => api.api.assistant.status.$get());
+export const loadAssistantStatus = () => callJson('profile.loadError', () => api.api.assistant.status.$get());
 
 let changes = 0;
 /** Goes up when the allergies or the consent change: cards from before may hold a food that is out now. */

@@ -11,7 +11,7 @@ const NESTED_INSET = tokens.card.tilePaddingX;
 const InsetContext = createContext(INSET);
 
 /** The horizontal inset of the ticket this is rendered in, for content laid out outside a `TicketSection`. */
-export function useTicketInset(): number {
+function useTicketInset(): number {
   return useContext(InsetContext);
 }
 

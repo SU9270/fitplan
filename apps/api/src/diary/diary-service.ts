@@ -31,7 +31,7 @@ import { and, asc, count, desc, eq, inArray, isNotNull, isNull, lte, notInArray,
 import type { Db } from '../db/client';
 import { insertChunks } from '../db/insert-chunks';
 import { diaryEntries, foodPortions, foods } from '../db/schema';
-import { findVisibleFood, visibleTo } from '../foods/food-service';
+import { findVisibleFood, summaryColumns, visibleTo } from '../foods/food-service';
 import { getLatestTargets } from '../profile-service';
 
 export interface DiaryEntryView {
@@ -138,7 +138,7 @@ type Candidate = SuggestionCandidate & { name: string; nameZh: string | null; po
 /** Foods curated as suggestions (`suggest_portion` in data/usda-zh.csv and data/cn-foods.csv), with that portion. */
 async function suggestionCandidates(db: Db): Promise<Candidate[]> {
   const rows = await db
-    .select({ food: foods, portion: foodPortions })
+    .select({ food: summaryColumns, portion: { id: foodPortions.id, grams: foodPortions.grams, label: foodPortions.label } })
     .from(foods)
     .innerJoin(foodPortions, eq(foodPortions.id, foods.suggestPortionId))
     .where(isNotNull(foods.suggestPortionId));
@@ -166,11 +166,11 @@ function describe(suggestion: Suggestion, candidates: readonly Candidate[], rows
   return row ? { ...suggestion, name: row.foodName, nameZh: row.foodNameZh, portionLabel: row.portionLabel } : null;
 }
 
-function mealViews(rows: readonly EntryRow[]): MealView[] {
-  return MEALS.map((meal) => {
-    const inMeal = rows.filter((r) => r.meal === meal);
-    return { meal, totals: sumNutrients(inMeal.map((r) => scaleNutrients(per100gOf(r), r.grams))).totals };
-  });
+function mealViews(entries: readonly DiaryEntryView[]): MealView[] {
+  return MEALS.map((meal) => ({
+    meal,
+    totals: sumNutrients(entries.filter((e) => e.meal === meal).map((e) => e.nutrients)).totals,
+  }));
 }
 
 /**
@@ -183,15 +183,17 @@ export async function getDiaryDay(
   date: string,
   suggestFor: Meal = DAY_FEEDBACK_AFTER_MEAL,
 ): Promise<DiaryDay> {
-  const rows = await db
-    .select()
-    .from(diaryEntries)
-    .where(and(eq(diaryEntries.userId, userId), eq(diaryEntries.date, date)))
-    .orderBy(asc(diaryEntries.createdAt), asc(sql`rowid`));
+  const [rows, target] = await Promise.all([
+    db
+      .select()
+      .from(diaryEntries)
+      .where(and(eq(diaryEntries.userId, userId), eq(diaryEntries.date, date)))
+      .orderBy(asc(diaryEntries.createdAt), asc(sql`rowid`)),
+    getLatestTargets(db, userId),
+  ]);
   const entries = rows.map(toView);
   const { totals, unknown } = sumNutrients(entries.map((e) => e.nutrients));
-  const target = await getLatestTargets(db, userId);
-  const day = { date, entries, totals, unknown, target, meals: mealViews(rows) };
+  const day = { date, entries, totals, unknown, target, meals: mealViews(entries) };
   if (!target || !rows.some((r) => r.meal === DAY_FEEDBACK_AFTER_MEAL)) return { ...day, feedback: null };
 
   const candidates = await suggestionCandidates(db);
@@ -268,9 +270,11 @@ async function resolveAmount(
 
 export async function addDiaryEntry(db: Db, userId: string, input: DiaryEntryInput, now = new Date()): Promise<EntryResult> {
   if (!isDateWithinLogWindow(input.date, now)) return { kind: 'invalid', fields: { date: 'date_in_future' } };
-  const food = await findVisibleFood(db, userId, input.foodId);
+  const [food, resolved] = await Promise.all([
+    findVisibleFood(db, userId, input.foodId),
+    resolveAmount(db, input.foodId, input),
+  ]);
   if (!food) return { kind: 'not_found' };
-  const resolved = await resolveAmount(db, food.id, input);
   if (resolved.kind !== 'ok') return resolved;
 
   const nowIso = now.toISOString();
@@ -537,7 +541,16 @@ export async function getRecentFoods(
   now = new Date(),
 ): Promise<{ frequent: RecentFood[]; recent: RecentFood[] }> {
   const rows = await db
-    .select({ entry: diaryEntries, food: foods })
+    .select({
+      entry: {
+        portionId: diaryEntries.portionId,
+        portionLabel: diaryEntries.portionLabel,
+        quantity: diaryEntries.quantity,
+        grams: diaryEntries.grams,
+        createdAt: diaryEntries.createdAt,
+      },
+      food: summaryColumns,
+    })
     .from(diaryEntries)
     .innerJoin(foods, eq(foods.id, diaryEntries.foodId))
     .where(

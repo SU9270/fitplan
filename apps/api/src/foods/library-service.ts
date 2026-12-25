@@ -2,7 +2,7 @@ import { libraryGroups, type LibraryGroup } from '@fitplan/core';
 import { asc, isNotNull } from 'drizzle-orm';
 import type { Db } from '../db/client';
 import { foods } from '../db/schema';
-import { toSummary, type FoodSummary } from './food-service';
+import { summaryColumns, toSummary, type FoodSummary } from './food-service';
 
 export interface LibraryFood extends FoodSummary {
   /** Image key (apps/mobile/assets/library/<key>.png). */
@@ -18,7 +18,13 @@ export interface LibraryFood extends FoodSummary {
 /** The food library tab: the curated foods (`library` in data/usda-zh.csv, then data/cn-foods.csv) in the csvs' order. */
 export async function listLibrary(db: Db): Promise<LibraryFood[]> {
   const rows = await db
-    .select()
+    .select({
+      ...summaryColumns,
+      libraryKey: foods.libraryKey,
+      fiberG: foods.fiberG,
+      omega3AlaG: foods.omega3AlaG,
+      omega3EpaDhaG: foods.omega3EpaDhaG,
+    })
     .from(foods)
     .where(isNotNull(foods.libraryKey))
     .orderBy(asc(foods.libraryRank), asc(foods.id));

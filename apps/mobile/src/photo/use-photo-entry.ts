@@ -3,7 +3,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import type { PhotoStatus } from '../diary/api-types';
 import type { Failure } from '../lib/request';
-import { createInFlightGuard } from '../onboarding/in-flight';
+import { createInFlightGuard } from '../lib/in-flight';
 import { capturePhoto, type Capture, type PhotoSource } from './capture';
 import { loadPhotoStatus, savePhotoConsent } from './consent';
 import { setCurrentPhoto } from './hand-over';
@@ -28,9 +28,7 @@ export function usePhotoEntry(date: string, meal: Meal, enabled: boolean) {
       let cancelled = false;
       void (async () => {
         const out = await loadPhotoStatus();
-        if (out.kind !== 'ok') return;
-        const next = await out.res.json();
-        if (!cancelled) setStatus(next);
+        if (out.kind === 'ok' && !cancelled) setStatus(out.body);
       })();
       return () => {
         cancelled = true;

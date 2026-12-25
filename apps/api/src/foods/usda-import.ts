@@ -7,7 +7,7 @@ import { csvRecords } from './csv.ts';
 import { ALIAS_SEPARATOR, buildSearchText } from './search-text.ts';
 
 /** FDC `nutrient.id`s we keep (SR Legacy values are per 100 g of edible portion). */
-export const FDC_NUTRIENT_IDS = {
+const FDC_NUTRIENT_IDS = {
   kcal: '1008',
   proteinG: '1003',
   fatG: '1004',
@@ -21,7 +21,7 @@ export const FDC_NUTRIENT_IDS = {
  * Omega-3 nutrients for the library's omega-3 group. ALA is "18:3 n-3 c,c,c" where reported,
  * else total 18:3 (in plant foods almost all ALA); EPA and DHA are added up.
  */
-export const FDC_OMEGA3_IDS = { ala: '1404', ala18_3Total: '1270', epa: '1278', dha: '1272' } as const;
+const FDC_OMEGA3_IDS = { ala: '1404', ala18_3Total: '1270', epa: '1278', dha: '1272' } as const;
 
 type NutrientField = keyof typeof FDC_NUTRIENT_IDS;
 const NUTRIENT_FIELD_BY_ID = new Map<string, NutrientField>(
@@ -100,7 +100,7 @@ export interface UsdaImport {
 /** Before every USDA portion (their numbers start at 0). */
 const USUAL_PORTION_SORT_ORDER = -1;
 
-export const usdaFoodId = (fdcId: number) => `usda-${fdcId}`;
+const usdaFoodId = (fdcId: number) => `usda-${fdcId}`;
 const usdaPortionId = (portionId: string) => `usda-portion-${portionId}`;
 
 /** "01001" and "1001" are the same NDB number. */

@@ -1,5 +1,5 @@
 import { expo } from '@better-auth/expo';
-import { betterAuth } from 'better-auth';
+import { betterAuth } from 'better-auth/minimal';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { eq } from 'drizzle-orm';
@@ -83,6 +83,8 @@ export function createAuth(env: Env) {
     trustedOrigins: trustedOriginsFor(env),
     rateLimit,
     advanced: {
+      // Every request checks its session: this reads the session and its user in one query, not two.
+      database: { joins: true },
       // Cloudflare sets cf-connecting-ip to the real client address on every request (and
       // overwrites any client-sent value). x-forwarded-for, the default, is client-controlled.
       ipAddress: { ipAddressHeaders: ['cf-connecting-ip'] },

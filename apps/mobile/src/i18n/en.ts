@@ -43,7 +43,6 @@ export const en: Record<MessageKey, string> = {
   'gate.error.retry': 'Retry',
 
   'onboarding.goal.title': 'Set your goal',
-  'today.title': 'Today',
 
   'lang.zh': '中文',
   'lang.en': 'English',
@@ -466,9 +465,7 @@ export const en: Record<MessageKey, string> = {
   'diary.noTarget': 'No daily target yet',
   'diary.macroAmount': '{eaten} / {target} g',
   'diary.unknown': 'Some foods are missing nutrient data, so totals may be low',
-  'diary.add': 'Add',
   'diary.addTo': 'Add to {meal}',
-  'diary.empty': 'Nothing logged yet',
   'diary.portionAmount': '{n} × {label}',
 
   'food.back': 'Back',

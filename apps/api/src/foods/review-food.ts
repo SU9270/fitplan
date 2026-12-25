@@ -1,7 +1,7 @@
 import { inArray } from 'drizzle-orm';
 import type { Db } from '../db/client';
 import { foods } from '../db/schema';
-import { toSummary, type FoodSummary } from './food-service';
+import { summaryColumns, toSummary, type FoodSummary } from './food-service';
 import { loadAmounts, type FoodPortionView, type UsualAmount } from './usual-amount';
 
 /** A food as the review page needs it: what it contains, and the amount to start from. */
@@ -15,7 +15,7 @@ export async function loadReviewFoods(db: Db, userId: string, ids: readonly stri
   const unique = [...new Set(ids)];
   if (unique.length === 0) return new Map();
   const [rows, amountsOf] = await Promise.all([
-    db.select().from(foods).where(inArray(foods.id, unique)),
+    db.select(summaryColumns).from(foods).where(inArray(foods.id, unique)),
     loadAmounts(db, userId, unique),
   ]);
   return new Map(rows.map((row) => [row.id, { ...toSummary(row), ...amountsOf(row.id) }]));

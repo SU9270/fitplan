@@ -207,6 +207,30 @@ describe('/api/meal-templates', () => {
     expect((await entries(cookie)).map((e) => e.quantity)).toEqual(Array.from({ length: n }, (_, i) => i + 1));
   });
 
+  // D1 takes at most 100 values per statement, so the ids must not be sent one by one.
+  it('lists more than 100 meals with their items', async () => {
+    const { cookie } = await consentedUser();
+    const rice = await food('Rice', { kcal: 130 });
+    await log(cookie, { foodId: rice.id, quantity: 100 });
+    const created = await authed(cookie, 'POST', '/api/meal-templates', { name: 'First', date: today(), meal: 'lunch' });
+    const { template } = (await created.json()) as { template: Template };
+    const copies = Array.from({ length: 120 }, (_, i) => `${template.id}-${i}`);
+    await env.DB.batch(
+      copies.flatMap((id) => [
+        env.DB.prepare('INSERT INTO meal_templates (id, user_id, name) SELECT ?1, user_id, name FROM meal_templates WHERE id = ?2').bind(id, template.id),
+        env.DB.prepare(
+          `INSERT INTO meal_template_items (id, template_id, position, food_id, food_name, quantity, grams, kcal)
+           SELECT ?1, ?1, position, food_id, food_name, quantity, grams, kcal FROM meal_template_items WHERE template_id = ?2`,
+        ).bind(id, template.id),
+      ]),
+    );
+    const res = await authed(cookie, 'GET', '/api/meal-templates');
+    expect(res.status).toBe(200);
+    const { templates } = (await res.json()) as { templates: Template[] };
+    expect(templates).toHaveLength(121);
+    expect(templates.every((t) => t.items.length === 1 && t.kcal === 130)).toBe(true);
+  });
+
   it('saves a meal as snapshots, lists it and adds it to another day and meal', async () => {
     const { cookie } = await consentedUser();
     const rice = await food('Rice', { kcal: 130 });
