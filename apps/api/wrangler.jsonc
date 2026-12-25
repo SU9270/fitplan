@@ -9,13 +9,26 @@
   // MEAL_PHOTO_MODEL: measured with `pnpm --filter @fitplan/api photo:eval` (docs/photo-eval.md).
   // ASSISTANT_MODEL: measured with `pnpm --filter @fitplan/api assistant:eval` (docs/assistant-eval.md).
   "vars": { "ENVIRONMENT": "production", "MEAL_PHOTO_MODEL": "deepseek-flash", "ASSISTANT_MODEL": "deepseek-flash" },
+  // `wrangler deploy` stops when one of these is not set. Better Auth would not: without
+  // BETTER_AUTH_SECRET it signs sessions with a default that anyone can read in its source code.
+  // `wrangler dev` reads only the names listed here (and those in `vars`) from .dev.vars, so a new
+  // secret has to be added to this list.
+  // BETTER_AUTH_URL is not secret, but it contains the account's name and this repository is public.
+  "secrets": { "required": ["BETTER_AUTH_SECRET", "BETTER_AUTH_URL", "DEEPSEEK_API_KEY"] },
+  // Served at fitplan-api.<account>.workers.dev; old versions get no public address of their own.
+  "workers_dev": true,
+  "preview_urls": false,
+  // Request logs, kept for 7 days. Query strings are left out: they hold what people search for.
+  "observability": { "enabled": true, "redact_query_string": true },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "fitplan",
-      // Local dev (`wrangler dev`) does not need a real id. Before the first
-      // deploy run `wrangler d1 create fitplan` and paste the id here.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // The deployed database, used by `--remote` commands and `wrangler deploy`. Not a secret.
+      "database_id": "a78b66d0-9f82-4e26-b74e-9eb7a4ad0712",
+      // Names the local database file. Never change it: another id means another, empty local
+      // database, so everybody's test accounts would seem to be gone.
+      "preview_database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "migrations"
     }
   ]
