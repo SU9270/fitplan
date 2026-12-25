@@ -185,7 +185,7 @@ const SITUATION: AssistantInput['situation'] = {
   levels: { kcal: 'short', proteinG: 'enough', carbsG: 'very_short', fatG: 'enough' },
 };
 const INPUT: AssistantInput = {
-  model: 'm', effort: 'low', foods: FOODS, situation: SITUATION, locale: 'zh',
+  model: 'm', effort: 'low', foods: FOODS, situation: SITUATION, date: '2026-12-24', locale: 'zh',
   messages: [{ role: 'user', text: '晚饭吃什么？' }],
 };
 /** Asks a fake model and returns what it was sent and the result. */
@@ -213,6 +213,20 @@ describe('askAssistant', () => {
     expect(system).toContain('breakfast: 水煮蛋');
     expect(system).toContain('carbs: very short');
     expect(system).toContain('Vegetables today: none yet');
+  });
+
+  it('shows usual meals to follow, but none with a food this user cannot have', async () => {
+    const meals = [food('i', '炒蛋', ['egg']), food('j', '小白菜（煮熟）', ['none']), food('k', '水浸金枪鱼罐头', ['fish'])];
+    const egg = '番茄炒蛋配米饭: 番茄（生）、炒蛋、小白菜（煮熟）、白米饭';
+    const send = async (restrictions: FoodRestrictions) => (await ask({ foods: [...FOODS, ...meals], situation: { ...SITUATION, restrictions } })).system;
+    const everything = await send(NONE);
+    expect(everything).toContain(egg);
+    expect(await send({ ...NONE, allergens: ['egg'] })).not.toContain(egg);
+    // Canned fish: known to the model, but in a list of its own.
+    const [suggested, named] = everything.split('# Only if the user names them');
+    expect(suggested).not.toMatch(/^\d+ 水浸金枪鱼罐头$/m);
+    expect(named).toMatch(/^\d+ 水浸金枪鱼罐头$/m);
+    expect(await send({ ...NONE, allergens: ['fish'] })).not.toMatch(/^\d+ 水浸金枪鱼罐头$/m);
   });
 
   it('says nothing about what is still missing when it is too early to tell', async () => {

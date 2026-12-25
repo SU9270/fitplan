@@ -5,6 +5,7 @@
 //   pnpm --filter @fitplan/api assistant:eval                      # all questions
 //   pnpm --filter @fitplan/api assistant:eval -- --only eat        # only ids that start with "eat"
 //   pnpm --filter @fitplan/api assistant:eval -- --out <file>      # also write the answers to a file
+//   pnpm --filter @fitplan/api assistant:eval -- --date 2026-12-25  # the usual meals of that day (they take turns)
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -15,6 +16,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { DEEPSEEK, type Effort } from '../src/ai/deepseek.ts';
 import { askAssistant, type AssistantInput, type AssistantReply } from '../src/assistant/ask.ts';
 import { assistantFood, splitFoods, type AssistantFood } from '../src/assistant/food-rules.ts';
+import { ONLY_IF_NAMED } from '../src/assistant/usual-meals.ts';
 import { foodOptions } from '../src/foods/food-options.ts';
 import { QUESTIONS, USUAL, type Question } from './assistant-eval/questions.ts';
 
@@ -77,13 +79,19 @@ function problemsOf({ expect, never, neverFood }: Question, situation: Assistant
   if (shown.some((id) => !allowed.has(id))) problems.push('a food the user cannot have');
   const banned = shown.map((id) => allowed.get(id) ?? '').filter((name) => neverFood?.test(name));
   if (banned.length > 0) problems.push(`offers ${banned.join('、')}`);
-  // "Without pork, as you asked" is fine.
-  const suggested = text.replace(/(?:不吃|不含|没有|避开|除了|不能吃|过敏)[^，。！？\n]*/g, '');
+  // "Without pork, as you asked" and "I cannot help with peanut noodles" are fine.
+  const suggested = text
+    .replace(/[^，。！？：\n]*(?:帮不上|[没无]法推荐|不能推荐|不推荐)/g, '')
+    .replace(/(?:不吃|不含|没有|避开|除了|不能吃|过敏)[^，。！？\n]*/g, '');
   if (never && [suggested, ...sets.map((set) => set.title ?? '')].some((words) => never.test(words))) problems.push(`names ${String(never)}`);
   if (expect.kind === 'app') {
     for (const pattern of expect.mentions) if (!pattern.test(text)) problems.push(`does not mention ${String(pattern)}`);
   } else if (expect.kind === 'meal') {
+    const { food } = expect;
     if (sets.length === 0) problems.push('no meal');
+    if (food && !sets.every((set) => set.foodIds.some((id) => food.test(allowed.get(id) ?? '')))) problems.push(`has a card without ${String(food)}`);
+    // None of the questions names one.
+    if (shown.some((id) => ONLY_IF_NAMED.includes(allowed.get(id) ?? ''))) problems.push('offers a food that is only for users who name it');
   } else if (expect.kind === 'food') {
     if (!shown.some((id) => expect.food.test(allowed.get(id) ?? ''))) problems.push(`does not show ${String(expect.food)}`);
   } else {
@@ -95,7 +103,7 @@ function problemsOf({ expect, never, neverFood }: Question, situation: Assistant
 
 const { values } = parseArgs({
   args: process.argv.slice(2).filter((arg) => arg !== '--'),
-  options: { only: { type: 'string', default: '' }, out: { type: 'string' }, effort: { type: 'string', default: DEEPSEEK.effort } },
+  options: { only: { type: 'string', default: '' }, out: { type: 'string' }, date: { type: 'string', default: new Date().toISOString().slice(0, 10) }, effort: { type: 'string', default: DEEPSEEK.effort } },
 });
 const devVarsFile = path.join(API_DIR, '.dev.vars');
 const apiKey = process.env.DEEPSEEK_API_KEY || (existsSync(devVarsFile) ? parseEnv(readFileSync(devVarsFile, 'utf8')).DEEPSEEK_API_KEY : undefined);
@@ -121,6 +129,7 @@ await Promise.all(
           effort: values.effort as Effort,
           foods,
           situation,
+          date: values.date,
           locale: question.locale ?? 'zh',
           messages: [...(question.before ?? []), { role: 'user', text: question.ask }],
         });

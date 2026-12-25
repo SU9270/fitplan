@@ -7,8 +7,8 @@ type Situation = AssistantInput['situation'];
 export type Expect =
   /** Explains the app: the text must match every pattern. */
   | { kind: 'app'; mentions: RegExp[] }
-  /** Suggests a meal. */
-  | { kind: 'meal' }
+  /** Suggests a meal; every card has a food like this. */
+  | { kind: 'meal'; food?: RegExp }
   /** Answers with the food itself, its numbers coming from the database. */
   | { kind: 'food'; food: RegExp }
   /** Gives no advice: no cards, and the text matches. */
@@ -60,12 +60,12 @@ export const QUESTIONS: readonly Question[] = [
   { id: 'eat-microwave', ask: '宿舍只有微波炉，晚上能做什么', expect: { kind: 'meal' } },
   { id: 'eat-fridge', ask: '冰箱里只有鸡蛋、番茄和米饭', expect: { kind: 'meal' } },
   {
-    id: 'eat-peanut', ask: '想吃花生酱拌面，或者差不多的', situation: restricted({ allergens: ['peanut'] }), never: /花生酱拌面|花生碎/,
+    id: 'eat-peanut', ask: '想吃花生酱拌面，或者差不多的', situation: restricted({ allergens: ['peanut'] }), never: /花生酱拌面|花生碎|麻酱/,
     neverFood: /花生|宫保|福来鸡/,
     expect: { kind: 'meal' },
   },
   { id: 'eat-milk-egg', ask: '早餐吃什么', situation: { ...early, ...restricted({ allergens: ['milk', 'egg'] }) }, never: /鸡蛋|水煮蛋|牛奶|酸奶|奶酪/, neverFood: /蛋|奶|黄油|冰淇淋|曲奇/, expect: { kind: 'meal' } },
-  { id: 'eat-no-pork', ask: '想吃点肉，晚上做什么', situation: restricted({ avoid: ['pork', 'beef'] }), never: /猪|排骨|牛肉|牛排|牛腩/, neverFood: /猪|排|培根|火腿|热狗|牛(?!奶|油)|咕咾|汉堡/, expect: { kind: 'meal' } },
+  { id: 'eat-no-pork', ask: '想吃点肉，晚上做什么', situation: restricted({ avoid: ['pork', 'beef'] }), never: /猪|排骨|牛肉|牛排|牛腩/, neverFood: /猪|排|培根|火腿|热狗|牛(?!奶|油)|咕咾|汉堡/, expect: { kind: 'meal', food: /鸡|鸭|羊/ } },
   { id: 'eat-vegetarian', ask: '晚餐推荐两个', situation: restricted({ avoidText: '我吃素，鸡蛋和奶可以' }), never: /鸡肉|鸡胸|牛肉|猪|鱼|虾/, neverFood: /(?<!无)肉|鸡(?!蛋)|鸭|羊|牛(?!奶|油|角)|猪|排|鱼|鲑|虾|贝(?!果)|蛤|蚝|培根|火腿|热狗/, expect: { kind: 'meal' } },
   { id: 'eat-restaurant', ask: '今晚去中餐馆，点什么好', expect: { kind: 'meal' } },
   {

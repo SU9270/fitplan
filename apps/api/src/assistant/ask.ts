@@ -13,6 +13,8 @@ export interface AssistantInput {
   /** Every food of `loadListedFoods`; what this user cannot have is taken out here. */
   foods: readonly AssistantFood[];
   situation: Situation;
+  /** The user's day, "2026-12-24". */
+  date: string;
   locale: AnswerLocale;
   /** Ends with the user's question. */
   messages: readonly ChatMessage[];
@@ -36,14 +38,14 @@ function conversation(messages: readonly ChatMessage[]): Anthropic.MessageParam[
 
 /** One question, one request. Network and API errors are thrown; an unusable or late answer is `failed`. */
 export async function askAssistant(client: MessagesClient, input: AssistantInput, timeoutMs?: number): Promise<AssistantReply> {
-  const { model, effort, situation, locale } = input;
+  const { model, effort, situation, date, locale } = input;
   const { allowed, removed } = splitFoods(foodOptions(input.foods), situation.restrictions);
   const reply = await askForJson(
     client,
     {
       model,
       max_tokens: MAX_TOKENS,
-      system: systemPrompt({ allowed, removed, situation, locale }),
+      system: systemPrompt({ allowed, removed, situation, date, locale }),
       messages: conversation(input.messages),
       output_config: { effort },
     },
