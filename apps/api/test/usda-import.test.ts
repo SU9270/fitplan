@@ -297,7 +297,7 @@ describe('parseCnFoods', () => {
   it('the shipped table has steamed buns with the China Food Composition Table values', () => {
     const foods = parseCnFoods(cnCsv);
     const mantou = foods.find((f) => f.key === 'mantou');
-    expect(mantou).toMatchObject({ nameZh: '馒头', kcal: 223, proteinG: 7, carbsG: 47, fatG: 1.1, library: 'mantou', suggest: true });
+    expect(mantou).toMatchObject({ nameZh: '馒头', kcal: 223, proteinG: 7, carbsG: 47, fatG: 1.1, library: null, suggest: true });
   });
 });
 
