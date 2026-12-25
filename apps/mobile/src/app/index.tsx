@@ -4,11 +4,12 @@ import { PrimaryButton, TextButton } from '../components/form';
 import { useLocale } from '../i18n';
 import { authClient } from '../lib/auth-client';
 import { useGate } from '../lib/gate';
+import { reasonText } from '../lib/request';
 import { tokens } from '../theme/tokens';
 
 /** Entry route: redirects according to the gate, or shows loading / a retryable error. */
 export default function Index() {
-  const { status, refreshProfile } = useGate();
+  const { status, problem, refreshProfile } = useGate();
   const { t } = useLocale();
 
   if (status === 'signedOut') return <Redirect href="/sign-in" />;
@@ -27,6 +28,7 @@ export default function Index() {
           <Text accessibilityRole="header" style={styles.title}>
             {t('gate.error.title')}
           </Text>
+          {problem ? <Text style={styles.text}>{reasonText(problem, t)}</Text> : null}
           <PrimaryButton title={t('gate.error.retry')} onPress={refreshProfile} />
           <TextButton tone="quiet" title={t('auth.signOut')} onPress={() => void authClient.signOut()} />
         </>

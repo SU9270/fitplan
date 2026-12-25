@@ -53,9 +53,14 @@ export function problemOfThrown(thrown: unknown): Problem {
   return isNetworkError(thrown) ? 'network' : 'unknown';
 }
 
+/** Only the reason, where the page already says what failed. */
+export function reasonText(problem: Problem, t: typeof translate): string {
+  return t(REASON[problem]);
+}
+
 /** 「没能复制：App 和服务器的版本不一致……」 */
 export function failureText(failure: Failure, t: typeof translate): string {
-  return t('error.compose', { action: t(failure.action), reason: t(REASON[failure.problem]) });
+  return t('error.compose', { action: t(failure.action), reason: reasonText(failure.problem, t) });
 }
 
 /** What `call` needs of a response (Hono's client responses and `fetch`'s both fit). */

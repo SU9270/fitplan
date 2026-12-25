@@ -51,6 +51,7 @@ function RootNavigator() {
         <Stack.Screen name="entry" />
         {/* Cards are thrown to the right here. From iOS 26 on that would go back; the screen's edge still does. */}
         <Stack.Screen name="restrictions" options={{ fullScreenGestureEnabled: false }} />
+        <Stack.Screen name="delete-account" />
       </Stack.Protected>
     </Stack>
   );

@@ -17,16 +17,16 @@ const UNITS: Record<string, string> = {
   pint: '品脱',
   'cubic inch': '立方英寸',
   'serving|nlea serving|order|portion|unit': '份',
-  'piece|fillet|steak|chop|patty|breast|breast breast|thigh|block|cookie|wedge': '块',
+  'piece|fillet|steak|chop|patty|breast|breast breast|thigh|block|cookie|wedge|cake': '块',
   roast: '整块',
   pat: '小块',
-  'slice|leaf|chip|cracker': '片',
+  'slice|leaf|chip|cracker|wedge or slice': '片',
   'tortilla|pancake|pita|wrapper|sheet|enchilada': '张',
-  'ear|spear|stalk|root|bean|pod|frankfurter': '根',
+  'ear|spear|stalk|root|bean|pod|pea pod|gourd|radish|frankfurter': '根',
   'strip|stick|bar|sardine': '条',
   ring: '圈',
   clove: '瓣',
-  'cherry|grape|berrie|almond': '颗',
+  'cherry|grape|berrie|raspberrie|almond|kernel|sprout': '颗',
   floweret: '小朵',
   head: '棵',
   bunch: '把',
@@ -34,9 +34,10 @@ const UNITS: Record<string, string> = {
   'packet|individual packet|serving packet': '小包',
   container: '盒',
   'can|can or bottle': '罐',
+  bottle: '瓶',
   drink: '杯',
   scoop: '勺',
-  'item|fruit|melon|cucumber|eggplant|potato|sweetpotato|mushroom|avocado|bagel|muffin|croissant|doughnut|honeybun|italian tomato|plum tomato|watermelon ball|cantaloupe ball':
+  'item|fruit|egg|melon|cucumber|eggplant|potato|sweetpotato|mushroom|avocado|bagel|muffin|croissant|doughnut|honeybun|italian tomato|plum tomato|watermelon ball|cantaloupe ball':
     '个',
   duck: '只',
   'spear tip': '个嫩尖',
@@ -54,7 +55,9 @@ const DETAILS: Record<string, string> = {
   'extra small': '特小的',
   'mini|baby': '迷你的',
   'bite size': '一口大小的',
-  kids: '儿童的',
+  'kids|child': '儿童的',
+  regular: '普通大小的',
+  'snack-size': '很小的',
   'thin|thin/small': '薄的',
   'very thin': '很薄的',
   'thick/large': '厚的',
@@ -67,7 +70,7 @@ const DETAILS: Record<string, string> = {
   oyster: '小圆的',
   'sliced|slices': '切片',
   chopped: '切碎',
-  diced: '切丁',
+  'diced|dice': '切丁',
   'cubes|chunks|pieces': '切块',
   'shredded|grated': '切丝',
   strips: '切条',
@@ -87,6 +90,7 @@ const DETAILS: Record<string, string> = {
   melted: '融化的',
   whipped: '打发的',
   drained: '沥干的',
+  'with juice': '带汁',
   boneless: '去骨的',
   'bone and skin removed': '去骨去皮的',
   'with skin and bone': '带皮带骨的',
@@ -148,7 +152,7 @@ export function portionZh(label: string, quantity = 1): string | null {
   if (!match) return null;
   const packing = /\((not packed)\)/.exec(text)?.[1] ?? '';
   // Drop sizes in inches and package weights: wherever a portion is chosen, its grams stand next to it.
-  const rest = match[2]!.replace(/\([^)]*\)/g, ' ').replace(/ \d.*$/, ' ');
+  const rest = match[2]!.replace(/\([^)]*\)/g, ' ').replace(/(?: or)? \d.*$/, ' ');
   const words = `${rest} ${packing}`.split(/[\s,]+/).filter(Boolean);
 
   let unit = '';
@@ -168,7 +172,8 @@ export function portionZh(label: string, quantity = 1): string | null {
     }
     if (!word) return null;
     if (word.unit && unit === '') unit = word.unit;
-    else if (word.unit) return null;
+    // USDA sometimes names the unit twice: "1 can can 12 fl oz".
+    else if (word.unit && word.unit !== unit) return null;
     if (word.detail) details.push(word.detail);
     i += length;
   }

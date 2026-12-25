@@ -39,6 +39,7 @@ const CODE_MESSAGES = new Map<string, MessageKey>([
   ['invite_required', 'auth.error.inviteRequired'],
   ['invite_exhausted', 'auth.error.inviteExhausted'],
   ['INVALID_EMAIL_OR_PASSWORD', 'auth.error.invalidCredentials'],
+  ['INVALID_PASSWORD', 'auth.error.wrongPassword'],
   ['INVALID_EMAIL', 'auth.error.emailInvalid'],
   ['USER_ALREADY_EXISTS', 'auth.error.emailTaken'],
   ['USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL', 'auth.error.emailTaken'],

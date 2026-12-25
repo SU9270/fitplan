@@ -2,6 +2,7 @@ import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 import cnCsv from '../data/cn-foods.csv?raw';
 import zhCsv from '../data/usda-zh.csv?raw';
+import { csvRecords } from '../src/foods/csv';
 import { buildCnImport, buildUsdaImport, parseCnFoods, parseZhNames, portionLabel, toImportSql, type UsdaCsvFiles } from '../src/foods/usda-import';
 import { unique } from './helpers';
 
@@ -278,6 +279,19 @@ describe('parseCnFoods', () => {
     expect(() => parseCnFoods(row({ suggest_portion: '1 large' }))).toThrow(/suggest_portion/);
     expect(() => parseCnFoods(row({ library: 'other' }))).toThrow(/library/);
     expect(() => parseCnFoods(row({ contains: '' }))).toThrow(/contains is blank/);
+  });
+
+  it('the shipped tables have the foods people often eat while watching their diet', () => {
+    const names = new Set([...parseZhNames(zhCsv), ...parseCnFoods(cnCsv)].flatMap((f) => [f.nameZh, ...f.aliases]));
+    const wanted = ['小米', '红豆', '黑麦面包', '米饼', '爆米花', '山药', '龙利鱼', '鲈鱼', '牛腱子', '鹌鹑蛋', '千张', '豆皮', '纳豆', '冬瓜', '金针菇', '杏鲍菇',
+      '木耳', '紫甘蓝', '空心菜', '娃娃菜', '圣女果', '西柚', '火龙果', '树莓', '开心果', '南瓜子', '无糖可乐'];
+    expect(wanted.filter((name) => !names.has(name))).toEqual([]);
+  });
+
+  it('every China Food Composition Table food names the entry its numbers come from', () => {
+    const rows = [...csvRecords(cnCsv)];
+    expect(rows.length).toBeGreaterThan(5);
+    for (const row of rows) expect(row.reference).toMatch(/^中国食物成分表 .+，.+/);
   });
 
   it('the shipped table has steamed buns with the China Food Composition Table values', () => {

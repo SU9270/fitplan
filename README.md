@@ -20,7 +20,7 @@ FitPlan is an open-source fitness-diet app for Chinese international students in
 
 第二阶段「食物库」（[设计文档](docs/superpowers/specs/2026-11-02-food-library-design.md)）：
 
-- 食物数据来自 USDA SR Legacy，约 220 种常见食物配有中文名与别名
+- 食物数据来自 USDA SR Legacy，约 300 种常见食物配有中文名与别名（USDA 没有的 9 种用《中国食物成分表》）
 - 中英文搜索食物，按份量或克数记到某天的某一餐
 - 今日页变成饮食日记：当天已吃、还剩多少、三大营养素进度，可以翻看前几天
 - 搜不到的食物可以照营养成分表自己添加（仅自己可见）
@@ -30,6 +30,7 @@ FitPlan is an open-source fitness-diet app for Chinese international students in
 - 底部标签栏「今日 / 食物库 / 我的」
 - 昵称（可修改）与邮箱、身体资料与每日目标、记录天数与连续记录、我的自定义食物
 - 语言与单位保存在服务器，换设备或重新登录后仍然生效
+- 「删除账号」：输入密码后，账号和全部记录立即从数据库删除，找不回来
 
 第三阶段「搭盘子与缺口反馈」（[设计文档](docs/superpowers/specs/2026-11-03-plate-feedback-design.md)）：
 
@@ -186,7 +187,7 @@ pnpm --filter @fitplan/api invite:create -- --uses 5
 pnpm --filter @fitplan/api food:import -- --dir <解压出来的文件夹>
 ```
 
-输出应为 `Foods: 7793 (223 with a Chinese name), portions: 14449` 和 `Suggestion candidates: 31`。**第三阶段之前导入过的，需要再运行一次**（导入会补上食物分类和建议候选，`pnpm dev` 发现缺分类时也会提示）。USDA 数据属于公有领域（CC0），不随仓库分发；常见食物的中文名在 `apps/api/data/usda-zh.csv`，欢迎补充（按 NDB 编号对应）。
+输出应为 `China Food Composition Table foods: 9`、`Foods: 7793 (294 with a Chinese name), portions: 14449` 和 `Suggestion candidates: 31`。**第三阶段之前导入过的，需要再运行一次**（导入会补上食物分类和建议候选，`pnpm dev` 发现缺分类时也会提示）。USDA 数据属于公有领域（CC0），不随仓库分发；常见食物的中文名在 `apps/api/data/usda-zh.csv`，欢迎补充（按 NDB 编号对应）。
 
 **6. 启动后端**
 
@@ -232,10 +233,11 @@ cd apps/mobile && npx expo export --platform ios
 - **密码哈希的 CPU 时间**：Better Auth 默认的密码哈希较吃 CPU，Cloudflare Workers 免费计划的 CPU 时间限制较紧；首次部署后需实测注册 / 登录是否超时。
 - **部署前必须替换 D1 的 `database_id`**：`apps/api/wrangler.jsonc` 里是占位值，部署前运行 `wrangler d1 create fitplan` 并把返回的 id 填进去；本地开发不需要。
 - **`ENVIRONMENT` 不得在生产环境设为 `development`**：该值会信任 `exp://` 来源与重定向。生产环境保持 `wrangler.jsonc` 里的 `"production"`，且不要把 `.dev.vars` 带到线上。
-- **登录 / 注册有频率限制**：同一 IP 每分钟最多登录 5 次、注册 3 次（计数存 D1，见 `apps/api/src/auth.ts` 的 `RATE_LIMIT_RULES`），本地开发同样生效；多人共用一个出口 IP（如校园网）时可能互相影响，需要时调高。
+- **登录 / 注册有频率限制**：同一 IP 每分钟最多登录 5 次、注册 3 次、尝试删除账号 5 次（计数存 D1，见 `apps/api/src/auth.ts` 的 `RATE_LIMIT_RULES`），本地开发同样生效；多人共用一个出口 IP（如校园网）时可能互相影响，需要时调高。
 - **份量文字是英文**（如 `1 cup, chopped`），旁边总会显示克数；中文翻译以后再做。
 - **饮食日记里的目标是最新目标**：翻看以前的日子时，对比的是现在的目标，而不是当天生效的目标。
-- **语言在登录前按系统语言显示**：在「我的 → 设置」切换的语言保存在服务器上，登录并读取资料后才会生效。
+- **没填完问卷的人看不到「删除账号」**：入口在「我的 → 设置」里，填完问卷才能打开这一页。
+- **第一次打开 App 按系统语言显示**：之后手机会记住上次用的语言，登录后以账号里保存的为准。
 - 计算参数尚未经专业人士复核（集中定义在 `packages/core/src/constants.ts`，复核后只需改一处）。
 
 ## 贡献 Contributing

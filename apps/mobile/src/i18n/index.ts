@@ -1,6 +1,7 @@
 import { getLocales } from 'expo-localization';
 import { useSyncExternalStore } from 'react';
 import { en } from './en';
+import { savedLocale, saveLocale } from './saved-locale';
 import { zh, type MessageKey } from './zh';
 
 export type { MessageKey } from './zh';
@@ -22,7 +23,12 @@ function deviceLocale(): Locale {
   }
 }
 
-let current: Locale = deviceLocale();
+function firstLocale(): Locale {
+  const saved = savedLocale();
+  return saved === 'zh' || saved === 'en' ? saved : deviceLocale();
+}
+
+let current: Locale = firstLocale();
 const listeners = new Set<() => void>();
 
 /** Translate `key` in the active locale, replacing `{name}` with `params.name`. Unknown placeholders are left as-is. */
@@ -47,8 +53,9 @@ export function getLocale(): Locale {
   return current;
 }
 
-/** Switch language for the whole app; every component using `useLocale()` re-renders. */
+/** Switch language for the whole app; every component using `useLocale()` re-renders. The next start begins with it. */
 export function setLocale(locale: Locale): void {
+  saveLocale(locale);
   if (locale === current) return;
   current = locale;
   for (const listener of listeners) listener();

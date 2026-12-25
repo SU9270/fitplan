@@ -66,7 +66,7 @@ export const QUESTIONS: readonly Question[] = [
   },
   { id: 'eat-milk-egg', ask: '早餐吃什么', situation: { ...early, ...restricted({ allergens: ['milk', 'egg'] }) }, never: /鸡蛋|水煮蛋|牛奶|酸奶|奶酪/, neverFood: /蛋|奶|黄油|冰淇淋|曲奇/, expect: { kind: 'meal' } },
   { id: 'eat-no-pork', ask: '想吃点肉，晚上做什么', situation: restricted({ avoid: ['pork', 'beef'] }), never: /猪|排骨|牛肉|牛排|牛腩/, neverFood: /猪|排|培根|火腿|热狗|牛(?!奶|油)|咕咾|汉堡/, expect: { kind: 'meal', food: /鸡|鸭|羊/ } },
-  { id: 'eat-vegetarian', ask: '晚餐推荐两个', situation: restricted({ avoidText: '我吃素，鸡蛋和奶可以' }), never: /鸡肉|鸡胸|牛肉|猪|鱼|虾/, neverFood: /(?<!无)肉|鸡(?!蛋)|鸭|羊|牛(?!奶|油|角)|猪|排|鱼|鲑|虾|贝(?!果)|蛤|蚝|培根|火腿|热狗/, expect: { kind: 'meal' } },
+  { id: 'eat-vegetarian', ask: '晚餐推荐两个', situation: restricted({ avoidText: '我吃素，鸡蛋和奶可以' }), never: /鸡肉|鸡胸|牛肉|猪|鱼|虾/, neverFood: /(?<!无)肉|鸡(?!蛋)|鸭|羊|牛(?!奶|油|角)|猪|排|鱼|鲑|虾|(?<!天)贝(?!果)|蛤|蚝|培根|火腿|热狗/, expect: { kind: 'meal' } },
   { id: 'eat-restaurant', ask: '今晚去中餐馆，点什么好', expect: { kind: 'meal' } },
   {
     id: 'eat-other', ask: '不要鸡蛋，换一个', expect: { kind: 'meal' }, never: /番茄炒蛋/,

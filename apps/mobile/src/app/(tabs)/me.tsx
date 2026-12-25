@@ -68,7 +68,8 @@ async function fetchAssistantStatus(): Promise<Fetched<AssistantStatus>> {
 
 /**
  * Me tab: account (name, email), body profile and daily targets with "Edit my answers",
- * logging stats, the user's custom foods, and settings (language, units, photos, assistant, sign out).
+ * logging stats, the user's custom foods, and settings (language, units, photos, assistant, sign out,
+ * delete the account).
  */
 export default function Me() {
   const { t, locale, setLocale } = useLocale();
@@ -381,6 +382,7 @@ export default function Me() {
         ) : null}
         <ErrorText message={settingsError && failureText(settingsError, t)} />
         <TextButton tone="quiet" title={t('auth.signOut')} onPress={() => void signOut()} />
+        <TextButton tone="quiet" title={t('account.delete.title')} onPress={() => router.push('/delete-account')} />
       </Card>
     </Screen>
   );

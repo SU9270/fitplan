@@ -5,7 +5,7 @@ import { AppState } from 'react-native';
 import type { AssistantStatus } from '../diary/api-types';
 import { localDate } from '../diary/dates';
 import { useLocale } from '../i18n';
-import { api } from '../lib/api';
+import { api, WAITS_FOR_AI } from '../lib/api';
 import { mealAt } from '../library/library-view';
 import { call, problemOfThrown, type Failure } from '../lib/request';
 import { createInFlightGuard } from '../onboarding/in-flight';
@@ -96,7 +96,7 @@ export function useAssistant() {
 
     const now = new Date();
     const json = { date: localDate(now), meal: mealAt(now), locale, messages: messagesFor(exchanges, question) };
-    const out = await call('assistant.error', () => api.api.assistant.messages.$post({ json }));
+    const out = await call('assistant.error', () => api.api.assistant.messages.$post({ json }, WAITS_FOR_AI));
     if (out.kind === 'signedOut') return;
     let outcome: Outcome;
     if (out.kind === 'failed') {

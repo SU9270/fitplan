@@ -2,6 +2,7 @@ import { expo } from '@better-auth/expo';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
+import { eq } from 'drizzle-orm';
 import { createDb } from './db/client';
 import * as schema from './db/schema';
 import type { Env } from './env';
@@ -21,12 +22,14 @@ export function trustedOriginsFor(env: Pick<Env, 'ENVIRONMENT'>): string[] {
 /**
  * Per-IP limits for the credential endpoints: `max` requests per `window` seconds, counted in
  * D1 (the `rate_limit` table). Sign-in allows a few password typos; sign-up is invite-gated and a
- * real person rarely needs more than one or two tries. Exceeding a limit answers 429, which the
- * app shows as `auth.error.tooManyRequests`.
+ * real person rarely needs more than one or two tries; deleting the account checks the password,
+ * so it could be used to guess it. Exceeding a limit answers 429, which the app shows as
+ * `auth.error.tooManyRequests`.
  */
 export const RATE_LIMIT_RULES = {
   '/sign-in/email': { window: 60, max: 5 },
   '/sign-up/email': { window: 60, max: 3 },
+  '/delete-user': { window: 60, max: 5 },
 } as const;
 
 /**
@@ -62,6 +65,17 @@ export function createAuth(env: Env) {
     baseURL: env.BETTER_AUTH_URL,
     basePath: '/api/auth',
     emailAndPassword: { enabled: true },
+    user: {
+      deleteUser: {
+        enabled: true,
+        // Better Auth deletes the sessions, then the password, then the user. If it stopped half
+        // way, the diary would stay with nobody able to sign in to it. Deleting the user row takes
+        // every other table with it (ON DELETE CASCADE) in one statement, so it is all or nothing.
+        beforeDelete: async ({ id }) => {
+          await db.delete(schema.user).where(eq(schema.user.id, id));
+        },
+      },
+    },
     plugins: [expo()],
     // The expo plugin's OAuth helper redirects to any `authorizationURL` (an open redirect).
     // FitPlan has no social login, so nothing needs it.
@@ -81,6 +95,16 @@ export function createAuth(env: Env) {
           const name = typeof body === 'object' && body !== null && 'name' in body ? body.name : undefined;
           if (name !== undefined && !nicknameSchema.safeParse(name).success) {
             throw new APIError('BAD_REQUEST', { code: 'invalid_name', message: 'The name must be 1-40 characters.' });
+          }
+          return;
+        }
+        // Better Auth lets a session younger than a day delete the account without the password.
+        // It cannot be undone, so a phone left unlocked must not be enough.
+        if (ctx.path === '/delete-user') {
+          const body: unknown = ctx.body;
+          const password = typeof body === 'object' && body !== null && 'password' in body ? body.password : undefined;
+          if (typeof password !== 'string' || password === '') {
+            throw new APIError('BAD_REQUEST', { code: 'password_required', message: 'The password is required.' });
           }
           return;
         }

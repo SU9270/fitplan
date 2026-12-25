@@ -43,6 +43,16 @@
   - 设计见 `docs/superpowers/specs/2026-12-24-diet-assistant-design.md`，做法见 `docs/superpowers/plans/2026-12-24-diet-assistant.md`，回答的测试方法和结果见 `docs/assistant-eval.md`；服务器代码在 `apps/api/src/assistant/`，和拍照共用的部分在 `apps/api/src/ai/`，手机端在 `apps/mobile/src/assistant/` 和 `app/(tabs)/assistant.tsx`
   - 迁移 `0010`（`pnpm dev` 启动时自动应用）。拉取后**必须**重新运行一次 `food:import`，否则食物都没有过敏标注，有过敏的人得不到任何推荐
   - `usda-zh.csv` 新加两列：`usual_portion`（第一次记这样食物时默认的份量）和 `contains`（含哪些过敏原、猪肉、牛肉；`none` 是都没有，`unsure` 是不确定）。标注由 AI 标了两遍，两遍不一致的写成 `unsure`，**上线前要有人看一遍**
+- **食物库补充**（2026-12-24，负责人：找大家控制饮食、身材管理期间常吃的食物，按 agent 的想法补）：能用中文搜到的食物从 231 种加到 303 种，食物库的图片从 77 张变成 101 张（加了 27 张，去掉藜麦、鹰嘴豆和奇亚籽）。拉取后要重新运行一次 `food:import`
+  - 8 种 USDA 没有的（千张、山药、杏鲍菇、水发木耳、空心菜、油麦菜、娃娃菜、火龙果）查自中国疾控中心的食物成分平台。**平台写明未经许可不能商用**，商业上线前要解决，见 `docs/food-library-images.md`「USDA 没有的食物」
+  - 查不到真实数据所以没加：魔芋面 / 魔芋丝、紫薯、贝贝南瓜、黑米、巴沙鱼。负责人已知道不加炸鸡、午餐肉、啤酒；家常菜（菜谱）功能不做。茅屋奶酪、千张、藜麦、鹰嘴豆、奇亚籽负责人看过后让从食物库去掉（仍能搜到），不要加回
+  - 别名不要写得太宽：给鹌鹑蛋加「蛋」、给黑麦面包加「面包」会让它们排到鸡蛋和全麦面包前面
+- **删除账号**和**连不上服务器时的提示**（2026-12-24，上线前要有的两项）：
+  - 「我的 → 设置」最下面「删除账号」，输入密码后删除（`app/delete-account.tsx`）。App Store 要求能注册的 App 必须能在 App 里删除账号（审核指南 5.1.1）
+  - 服务器在 `apps/api/src/auth.ts` 的 `beforeDelete` 里只用一条 `DELETE FROM user`，其他表靠 `ON DELETE CASCADE` 一起删，要么全删掉，要么都不动。Better Auth 默认分三步删，中途失败会让用户登不进来而数据还在，所以不要改回去
+  - Better Auth 对刚登录不到一天的人允许不输密码就删除，这里在 `before` hook 里拦住了，必须有密码
+  - 请求有时间限制：普通请求 10 秒，等 AI 的 60 秒（`lib/time-limit.ts`）。启动时读不到资料的页面会写出原因
+  - 手机会记住上次用的语言（`i18n/saved-locale.ts`），没登录或连不上时也按它显示
 - 还没部署，没有真实用户。`apps/api/wrangler.jsonc` 里的 D1 `database_id` 仍是占位值。
 
 ## 负责人的工作方式
@@ -92,12 +102,13 @@
   - 聊天内容不保存，日志不记消息、食物名和回答。同意说明改了要改 `ASSISTANT_CONSENT_VERSION`。每人每天 30 次（`ASSISTANT_MESSAGES_PER_DAY`）
   - **改了 App 的功能或按钮名字，要一起改两份使用说明**：`apps/api/src/assistant/guide.ts`（给 AI 看）和 `zh.ts` / `en.ts` 里的 `assistant.faq.*`（给用户看）。测试只检查引号里的按钮名存在，步骤对不对要自己看。改完提示词或说明要重跑 `assistant:eval`
 - 问卷**不问**怀孕或哺乳。`pregnantOrNursing` 字段保留，App 总是提交 `false`，这是负责人明确的决定。
+- **新加存用户数据的表时，`user_id` 必须写 `.references(() => user.id, { onDelete: 'cascade' })`**，否则删除账号会漏掉它。`test/delete-account.test.ts` 会检查所有引用了 `user` 的表；完全没写 `references` 的表它发现不了。
 - 营养素未知时存 `NULL`，不存 0；日记记录和「我的餐」保存营养**快照**。
 - 迁移只用 `ALTER TABLE … ADD COLUMN`。SQLite 给已有表加 `CHECK` 约束要重建整张表，所以合法性交给 Zod 校验。唯一的例外是 `0008`（2026-11-22，为了馒头给 `foods` 加 `cn_fct` 来源，负责人同意）。以后真要重建表，照它的写法做，不要直接用 drizzle-kit 生成的版本：D1 的迁移跑在事务里，`PRAGMA foreign_keys=OFF` 不起作用，`DROP TABLE` 会触发所有 ON DELETE（删掉份量、收藏，清空日记里的食物链接）。必须先把子表的数据存到临时表，重建后再放回去，并用 `test/food-source-migration.test.ts` 那样的测试验证。
 - 食物数据只来自 USDA SR Legacy；USDA 没有的中国常见食物用《中国食物成分表》，写进 `apps/api/data/cn-foods.csv`，`reference` 列写明出处，没核实的营养素留空。不要拿相近的 USDA 食物冒名顶替（负责人 2026-11-22 选了真实数据）。
 - 所有用户可见的文字都放进 `apps/mobile/src/i18n/zh.ts` 和 `en.ts`，两份的键必须一致。
 - 常用份量的名字在中文界面显示中文（2026-12-24 负责人定的）：数据库里仍是 USDA 原文，显示时由 `apps/mobile/src/i18n/portion-zh.ts` 翻译，英寸尺寸不显示。有不认识的词就整条显示英文，不猜；新加食物后要看一遍它的份量名，缺的词补进词表和测试。用户自己写的份量名不翻译。
-- 请求一律走 `apps/mobile/src/lib/request.ts` 的 `call()` 和 `failureText()`：它把失败分成网络、服务器、等太久、版本不一致、输入不对、未同意、不存在、次数用完几类，并用 `console.warn` 打到 Metro 终端。判断断网用 `lib/network-error.ts`，不要写 `instanceof TypeError`：Expo 换掉了全局的 `fetch`，连不上时抛的是它自己的 `FetchError`。
+- 请求一律走 `apps/mobile/src/lib/request.ts` 的 `call()` 和 `failureText()`：它把失败分成网络、服务器、等太久、版本不一致、输入不对、未同意、不存在、次数用完几类，并用 `console.warn` 打到 Metro 终端。要等 AI 的请求，第二个参数传 `WAITS_FOR_AI`（`lib/api.ts`），不然 10 秒就会放弃。判断断网用 `lib/network-error.ts`，不要写 `instanceof TypeError`：Expo 换掉了全局的 `fetch`，连不上时抛的是它自己的 `FetchError`。
 - 新加食物时，`usual_portion` 和 `contains` 也要填，测试会检查。
 - 食物库的食物在 `apps/api/data/usda-zh.csv` 和 `cn-foods.csv` 的 `library` 列里标出。图片放在 `apps/mobile/assets/library/<key>.png`，并在 `apps/mobile/src/library/images.ts` 里登记；测试会检查这三处一致。
 

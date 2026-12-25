@@ -50,6 +50,8 @@ describe('authErrorMessage', () => {
       key: 'auth.error.passwordTooShort',
       params: { min: PASSWORD_MIN_LENGTH },
     });
+    // Deleting the account: the email is not asked, so only the password can be wrong.
+    expect(authErrorMessage({ status: 400, code: 'INVALID_PASSWORD' })).toEqual({ key: 'auth.error.wrongPassword' });
   });
 
   it('reads the `error` key too', () => {
