@@ -9,7 +9,7 @@ import type { MealPhotoItem } from '../../diary/api-types';
 import { localDate } from '../../diary/dates';
 import { dateParam, mealParam } from '../../diary/route-params';
 import { useLocale } from '../../i18n';
-import { api } from '../../lib/api';
+import { api, WAITS_FOR_AI } from '../../lib/api';
 import { call, failureText, problemOfThrown, type Failure } from '../../lib/request';
 import { currentPhoto, setCurrentPhoto } from '../../photo/hand-over';
 import { tokens } from '../../theme/tokens';
@@ -32,7 +32,7 @@ export default function PhotoReview() {
     const mine = ++question.current;
     setAsked({ state: 'asking' });
     const out = await call('photo.error', () =>
-      api.api['meal-photos'].recognize.$post({ json: { jpegBase64: photo.base64 } }),
+      api.api['meal-photos'].recognize.$post({ json: { jpegBase64: photo.base64 } }, WAITS_FOR_AI),
     );
     if (out.kind === 'signedOut' || mine !== question.current) return;
     if (out.kind === 'failed') {

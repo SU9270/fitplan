@@ -45,7 +45,7 @@ AI 助手页（就是现在这里）
 我的页
 - 「身体资料与目标」：每日目标是按问卷答案（年龄、性别、身高、体重、活动量、目标、速度）用公式估算的。点「重新填写问卷」改答案，目标会重新计算。体重变了也在这里改。
 - 「记录统计」看记录了多少天。「我的自定义食物」和「我的餐」也在这一页，点一下「我的餐」里的搭配可以删除它。
-- 「设置」里有语言、单位、「拍照记录」、「饮食助手」的开关、「过敏和忌口」和「退出登录」。昵称在这一页最上面，点「修改昵称」。
+- 「设置」里有语言、单位、「拍照记录」、「饮食助手」的开关、「过敏和忌口」、「退出登录」和「删除账号」。「删除账号」要输入密码，会删掉账号和全部记录，找不回来。昵称在这一页最上面，点「修改昵称」。
 
 现在没有的功能：记录体重变化、设目标体重、记录运动、扫条形码、提醒、一周菜单、购物清单。`,
   en: `Four tabs at the bottom: “Today”, “Foods”, “AI Assistant”, “Me”.
@@ -87,7 +87,7 @@ AI Assistant page (this one)
 Me page
 - “Body and goal”: the daily targets are estimated with a formula from the questionnaire (age, sex, height, weight, activity, goal, pace). Tap “Edit my answers” to change them, also when the weight has changed; the targets are worked out again.
 - “Logging” shows how many days were logged. “My custom foods” and “My meals” are on this page too; tap one of “My meals” to delete it.
-- “Settings” has the language, units, the switches for “Log with photos” and “Diet assistant”, “Allergies and foods to avoid” and “Sign out”. The name is at the top of the page: “Edit name”.
+- “Settings” has the language, units, the switches for “Log with photos” and “Diet assistant”, “Allergies and foods to avoid”, “Sign out” and “Delete account”. “Delete account” asks for the password and deletes the account with everything logged; it cannot be undone. The name is at the top of the page: “Edit name”.
 
 Not in the app now: tracking weight, a goal weight, logging exercise, scanning barcodes, reminders, weekly menus, shopping lists.`,
 };

@@ -2,6 +2,7 @@ import { expoClient } from '@better-auth/expo/client';
 import { createAuthClient } from 'better-auth/react';
 import * as SecureStore from 'expo-secure-store';
 import { getBaseUrl } from './base-url';
+import { limitedFetch, REQUEST_LIMIT_MS } from './time-limit';
 
 /**
  * Better Auth client for the app. `expoClient` keeps the session cookie (and a cached
@@ -11,6 +12,7 @@ import { getBaseUrl } from './base-url';
  */
 export const authClient = createAuthClient({
   baseURL: getBaseUrl(),
+  fetchOptions: { customFetchImpl: limitedFetch(REQUEST_LIMIT_MS) },
   plugins: [
     expoClient({
       scheme: 'fitplan',

@@ -32,6 +32,7 @@ export const en: Record<MessageKey, string> = {
   'auth.error.inviteRequired': 'An invite code is required to sign up',
   'auth.error.inviteExhausted': 'This invite code is invalid or used up. Try another one',
   'auth.error.invalidCredentials': 'Incorrect email or password',
+  'auth.error.wrongPassword': 'Incorrect password',
   'auth.error.emailTaken': 'This email is already registered. Please sign in',
   'auth.error.tooManyRequests': 'Too many attempts. Please try again later',
   'auth.error.network': "Can't reach the server. Check your connection and try again",
@@ -225,6 +226,13 @@ export const en: Record<MessageKey, string> = {
   'profile.units.metric': 'Metric cm / kg',
   'profile.units.imperial': 'Imperial ft / lb',
   'profile.settings.error': "Couldn't save the setting",
+
+  'account.delete.title': 'Delete account',
+  'account.delete.body':
+    'Your account, body details, food diary, starred foods, “My meals”, custom foods, allergies and foods to avoid are all deleted. This cannot be undone.',
+  'account.delete.invite': 'To use the app again later you need a new invite code to sign up.',
+  'account.delete.password': 'Enter your password to confirm',
+  'account.delete.done': 'Account deleted',
 
   'plate.slot.protein': 'Protein',
   'plate.slot.staple': 'Staples',

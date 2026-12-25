@@ -33,6 +33,7 @@ export const zh = {
   'auth.error.inviteRequired': '注册需要邀请码',
   'auth.error.inviteExhausted': '邀请码无效或已用完，请换一个',
   'auth.error.invalidCredentials': '邮箱或密码不正确',
+  'auth.error.wrongPassword': '密码不正确',
   'auth.error.emailTaken': '这个邮箱已经注册过了，请直接登录',
   'auth.error.tooManyRequests': '尝试次数过多，请稍后再试',
   'auth.error.network': '连不上服务器，请检查网络后重试',
@@ -226,6 +227,12 @@ export const zh = {
   'profile.units.metric': '公制 cm / kg',
   'profile.units.imperial': '英制 ft / lb',
   'profile.settings.error': '设置没能保存',
+
+  'account.delete.title': '删除账号',
+  'account.delete.body': '你的账号、身体资料、饮食记录、收藏、「我的餐」、自己建的食物、过敏和忌口都会删除，找不回来。',
+  'account.delete.invite': '以后想再用，需要新的邀请码才能注册。',
+  'account.delete.password': '输入密码确认',
+  'account.delete.done': '账号已删除',
 
   'plate.slot.protein': '蛋白质',
   'plate.slot.staple': '主食',

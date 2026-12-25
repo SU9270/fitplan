@@ -2,6 +2,7 @@ import { createContext, use, useCallback, useEffect, useMemo, useState, type Rea
 import { setLocale } from '../i18n';
 import { api } from './api';
 import { authClient } from './auth-client';
+import { call, problemOfThrown, type Problem } from './request';
 import { isEditing } from './route-access';
 
 /**
@@ -18,6 +19,8 @@ export type GateStatus = 'loading' | 'signedOut' | 'needsGoal' | 'ready' | 'erro
 
 type GateValue = {
   status: GateStatus;
+  /** Why the profile could not be read; null unless `status` is `error`. */
+  problem: Problem | null;
   /** Re-read the profile (after an error, or once onboarding has saved a goal). Ends editing. */
   refreshProfile: () => void;
   editing: boolean;
@@ -27,7 +30,7 @@ type GateValue = {
   stopEditing: () => void;
 };
 
-type ProfileState = { userId: string; result: 'needsGoal' | 'ready' | 'error' };
+type ProfileState = { userId: string; result: 'needsGoal' | 'ready' | 'error'; problem: Problem | null };
 
 const GateContext = createContext<GateValue | null>(null);
 
@@ -48,23 +51,24 @@ export function GateProvider({ children }: { children: ReactNode }) {
     if (!userId) return;
     let cancelled = false;
     void (async () => {
-      let result: ProfileState['result'];
-      try {
-        const res = await api.api.me.profile.$get();
-        if (res.status === 401) {
-          // The cached session is no longer valid on the server: drop it locally.
-          await authClient.signOut();
-          return;
+      const out = await call('gate.error.title', () => api.api.me.profile.$get());
+      // The cached session is no longer valid on the server; `call` has dropped it.
+      if (out.kind === 'signedOut') return;
+      let next: ProfileState;
+      if (out.kind === 'failed') {
+        next = { userId, result: 'error', problem: out.failure.problem };
+      } else {
+        try {
+          const body = await out.res.json();
+          next = { userId, result: body.latestGoal === null ? 'needsGoal' : 'ready', problem: null };
+          // The language saved on the profile (Me → Settings) wins over the one on this phone.
+          if (body.profile && !cancelled) setLocale(body.profile.locale);
+        } catch (thrown) {
+          // The connection broke halfway through the answer.
+          next = { userId, result: 'error', problem: problemOfThrown(thrown) };
         }
-        if (!res.ok) throw new Error(`GET /api/me/profile → ${res.status}`);
-        const body = await res.json();
-        result = body.latestGoal === null ? 'needsGoal' : 'ready';
-        // The language saved on the profile (Me → Settings) wins over the device language.
-        if (body.profile && !cancelled) setLocale(body.profile.locale);
-      } catch {
-        result = 'error';
       }
-      if (!cancelled) setProfile({ userId, result });
+      if (!cancelled) setProfile(next);
     })();
     return () => {
       cancelled = true;
@@ -84,10 +88,12 @@ export function GateProvider({ children }: { children: ReactNode }) {
   else if (profile?.userId !== userId) status = 'loading';
   else status = profile.result;
 
+  const problem = status === 'error' ? (profile?.problem ?? 'unknown') : null;
+
   const editing = isEditing({ status, userId, editingUserId });
   const value = useMemo(
-    () => ({ status, refreshProfile, editing, startEditing, stopEditing }),
-    [status, refreshProfile, editing, startEditing, stopEditing],
+    () => ({ status, problem, refreshProfile, editing, startEditing, stopEditing }),
+    [status, problem, refreshProfile, editing, startEditing, stopEditing],
   );
   return <GateContext value={value}>{children}</GateContext>;
 }
