@@ -261,6 +261,7 @@ export const en: Record<MessageKey, string> = {
   'suggest.increase': 'Have {amount} {food}',
   'suggest.effect.protein': '+{n} g protein',
   'suggest.effect.staple': '+{n} g carbs',
+  'suggest.effect.fat': '+{n} g fat',
   'suggest.effect.vegetable': '+{n} kcal',
   'suggest.apply': 'Apply',
   'suggest.applyLabel': 'Apply: {text}',

@@ -1,11 +1,11 @@
 import type { FoodRestrictions } from '@fitplan/validators';
 import { CONTAINS_SEPARATOR, type Allergen, type AvoidMeat, type ContainsLabel } from '../foods/contains.ts';
-import type { FoodOption, ListedFood } from '../foods/food-options.ts';
+import type { ListedFood } from '../foods/food-options.ts';
 import { ALIAS_SEPARATOR } from '../foods/search-text.ts';
 import { readAvoidText, singular } from './avoid-text.ts';
 
-// Which foods the assistant may suggest to a user with allergies or foods they avoid (design doc
-// 2026-12-24-diet-assistant-design.md, section 6). The model never decides this.
+// Which foods the assistant and the Today page may suggest to a user with allergies or foods they
+// avoid (design doc 2026-12-24-diet-assistant-design.md, section 6). The model never decides this.
 
 export type Restrictions = Readonly<FoodRestrictions>;
 
@@ -45,8 +45,8 @@ function leftOutFor({ allergens, avoid, avoidText }: Restrictions) {
   };
 }
 
-/** Splits the numbered list, so a food keeps its number whoever asks. */
-export function splitFoods<T extends AssistantFood & FoodOption>(foods: readonly T[], restrictions: Restrictions): { allowed: T[]; removed: T[] } {
+/** The foods keep their order and fields: in the assistant's numbered list a food has the same number whoever asks. */
+export function splitFoods<T extends AssistantFood>(foods: readonly T[], restrictions: Restrictions): { allowed: T[]; removed: T[] } {
   const { labels, words, meat } = leftOutFor(restrictions);
   const namesOf = new Map(foods.map((food) => [food, [food.nameZh, ...food.aliases].map((name) => singular(name.toLowerCase()))]));
   const isNamed = (names: readonly string[], word: string) => names.some((name) => name.includes(word));

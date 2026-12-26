@@ -36,26 +36,6 @@ export async function recordAssistantConsent(db: Db, userId: string, input: Assi
   if (!input.granted) await db.delete(foodRestrictions).where(eq(foodRestrictions.userId, userId));
 }
 
-const SEPARATOR = '|';
-const join = (values: readonly string[]) => values.join(SEPARATOR);
-const split = <T extends string>(text: string) => text.split(SEPARATOR).filter((value) => value !== '') as T[];
-
-/** Null until the user has answered; an empty list of allergies is an answer. */
-export async function getRestrictions(db: Db, userId: string): Promise<FoodRestrictions | null> {
-  const [row] = await db.select().from(foodRestrictions).where(eq(foodRestrictions.userId, userId));
-  return row ? { allergens: split(row.allergens), avoid: split(row.avoid), avoidText: row.avoidText } : null;
-}
-
-export async function saveRestrictions(db: Db, userId: string, input: FoodRestrictions, now = new Date()): Promise<void> {
-  const values = {
-    allergens: join(input.allergens),
-    avoid: join(input.avoid),
-    avoidText: input.avoidText,
-    updatedAt: now.toISOString(),
-  };
-  await db.insert(foodRestrictions).values({ userId, ...values }).onConflictDoUpdate({ target: foodRestrictions.userId, set: values });
-}
-
 /**
  * Users who said they had an eating disorder or follow a doctor's diet get the written help only,
  * because no rule can promise what the model says; so do minors, and users without answers.

@@ -8,15 +8,14 @@ import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import {
   askForUser,
-  getRestrictions,
   hasAssistantConsent,
   isHelpOnly,
   recordAssistantConsent,
   remainingQuestions,
-  saveRestrictions,
   takeQuestion,
   withAnswerFoods,
 } from '../assistant/assistant-service';
+import { getRestrictions, saveRestrictions } from '../assistant/restrictions';
 import { createDb } from '../db/client';
 import type { AppEnv } from '../env';
 import { requireSession } from '../middleware/require-session';

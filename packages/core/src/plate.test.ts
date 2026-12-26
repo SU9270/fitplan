@@ -256,6 +256,14 @@ describe('suggestDayAdjustments', () => {
     expect(more[0]).toMatchObject({ kind: 'adjust', reason: 'protein', entryId: 'e', quantity: 3 });
   });
 
+  it('never suggests more of a food the user avoids, but another one', () => {
+    // As above, one more egg would close the gap, but this user is allergic to eggs.
+    const eggs = { ...entry('e', 'usda-egg', 'protein', food.boiledEgg, 100), quantity: 2, avoided: true };
+    const s = suggestDayAdjustments({ meal: 'dinner', target: { kcal: 400, proteinG: 19, carbsG: 0, fatG: 25 }, entries: [eggs], candidates });
+    expect(s[0]).toMatchObject({ kind: 'add', reason: 'protein' });
+    expect(s.filter((x) => x.kind === 'adjust')).toEqual([]);
+  });
+
   it('adds a new food when topping up would need more than one more portion', () => {
     const eggs = { ...entry('e', 'usda-egg', 'protein', food.boiledEgg, 100), quantity: 2 };
     const s = suggestDayAdjustments({ meal: 'dinner', target: { kcal: 500, proteinG: 35, carbsG: 0, fatG: 30 }, entries: [eggs], candidates });
@@ -292,6 +300,49 @@ describe('suggestDayAdjustments', () => {
       suggestDayAdjustments({ meal: 'dinner', target, entries, candidates }).map((x) => x.reason);
     expect(reasons(balanced)).toEqual(['vegetable']);
     expect(reasons([...balanced, { ...entry('s', 'usda-spinach', 'vegetable', food.spinach, 30), meal: 'lunch' }])).toEqual([]);
+  });
+
+  describe('fat', () => {
+    // 1 oz (28.35 g) of nuts brings 14.2 g fat (almonds) or 18.5 g (walnuts).
+    const nut = (foodId: string, per100g: Nutrients): SuggestionCandidate => ({
+      foodId,
+      category: 'Nut and Seed Products',
+      slot: 'other',
+      per100g,
+      portion: { id: `${foodId}-p`, grams: 28.35 },
+    });
+    const almonds = nut('usda-almonds', { kcal: 579, proteinG: 21.15, carbsG: 21.55, fatG: 49.93 });
+    const walnuts = nut('usda-walnuts', { kcal: 654, proteinG: 15.23, carbsG: 13.71, fatG: 65.21 });
+    const withNuts = [...candidates, almonds, walnuts];
+    const chicken = entry('c', 'usda-chicken', 'protein', food.chicken, 120);
+    const rice = entry('r', 'usda-rice', 'staple', food.rice, 250);
+    const broccoli = entry('b', 'usda-broccoli', 'vegetable', food.broccoli, 91);
+
+    it('adds the fat food that fits best when only fat is short', () => {
+      // 5.4 g of 22 g eaten: 16.6 g short. Walnuts (+18.5 g) are closer than almonds (+14.2 g).
+      const s = suggestDayAdjustments({ meal: 'dinner', target: { ...target, fatG: 22 }, entries: [chicken, rice, broccoli], candidates: withNuts });
+      expect(s).toHaveLength(1);
+      expect(s[0]).toMatchObject({ kind: 'add', reason: 'fat', foodId: 'usda-walnuts', portionId: 'usda-walnuts-p', quantity: 1 });
+      expect(s[0]?.change.fatG).toBeCloseTo(65.21 * 0.2835, 6);
+    });
+
+    it('never adds more than one portion: two handfuls of nuts are over 300 kcal', () => {
+      const s = suggestDayAdjustments({ meal: 'dinner', target: { ...target, kcal: 1200, fatG: 60 }, entries: [chicken, rice, broccoli], candidates: withNuts });
+      expect(s[0]).toMatchObject({ reason: 'fat', quantity: 1 });
+    });
+
+    it('comes after protein and carbs and before vegetables, and there are never more than three', () => {
+      const tofu = entry('e1', 'usda-tofu', 'protein', food.tofu, 50);
+      const reasons = (entries: DayPlateEntry[]) =>
+        suggestDayAdjustments({ meal: 'dinner', target, entries, candidates: withNuts }).map((x) => x.reason);
+      expect(reasons([tofu])).toEqual(['protein', 'staple', 'fat']);
+      expect(reasons([chicken, rice])).toEqual(['fat', 'vegetable']);
+    });
+
+    it('is not suggested when kcal is over', () => {
+      const s = suggestDayAdjustments({ meal: 'dinner', target: { ...target, kcal: 400, fatG: 40 }, entries: [chicken, rice, broccoli], candidates: withNuts });
+      expect(s).toEqual([]);
+    });
   });
 
   it('caps the portions at 2 and is stable for the same input', () => {

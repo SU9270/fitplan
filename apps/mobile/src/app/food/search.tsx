@@ -100,7 +100,7 @@ export default function FoodSearch() {
   }
 
   return (
-    <Screen>
+    <Screen scrollHidesKeyboard>
       <ScreenHeader title={picking ? t('photo.pick') : t('food.addTo', { meal: t(`meal.${meal}`) })} />
       <View style={styles.search}>
         <Ionicons name="search" size={tokens.fontSize.subtitle} color={tokens.color.textSecondary} />
@@ -111,7 +111,8 @@ export default function FoodSearch() {
           placeholderTextColor={tokens.color.textTertiary}
           value={query}
           onChangeText={setQuery}
-          autoFocus
+          // Elsewhere the page has quicker ways than typing, and the keyboard would cover them.
+          autoFocus={picking}
           autoCorrect={false}
           autoCapitalize="none"
           returnKeyType="search"
