@@ -24,17 +24,14 @@ type HeaderProps = {
   strong?: boolean;
   /** Small English label after a `strong` label ("BREAKFAST"); see `kicker` in i18n. */
   kicker?: string | null;
-  /** Color square before the label, tying the card to a chart color (e.g. the kcal ring). */
-  swatch?: string;
 };
 
 /** Card heading: gray label, optional large value with a unit, optional right-side content. */
-export function CardHeader({ label, title, unit, right, strong = false, kicker, swatch }: HeaderProps) {
+export function CardHeader({ label, title, unit, right, strong = false, kicker }: HeaderProps) {
   return (
     <View style={styles.header}>
       <View style={styles.headerTexts}>
         <View style={styles.labelRow}>
-          {swatch ? <View style={[styles.swatch, { backgroundColor: swatch }]} /> : null}
           {strong ? (
             <Title size="subtitle" numberOfLines={1}>
               {label}
@@ -62,9 +59,6 @@ export function CardHeader({ label, title, unit, right, strong = false, kicker, 
 export function Tile({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return <View style={[styles.tile, style]}>{children}</View>;
 }
-
-/** Same size as the squares in `MacroTiles`. */
-const SWATCH = 10;
 
 const styles = StyleSheet.create({
   card: {
@@ -101,11 +95,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: tokens.space.sm,
-  },
-  swatch: {
-    width: SWATCH,
-    height: SWATCH,
-    borderRadius: tokens.hairline,
   },
   title: {
     color: tokens.color.text,

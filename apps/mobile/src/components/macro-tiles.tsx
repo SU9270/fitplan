@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { progress } from '../diary/display';
 import { useLocale, type MessageKey } from '../i18n';
 import { tokens } from '../theme/tokens';
+import { ColorDot } from './color-dot';
 import { type } from './display';
 
 export const MACROS = [
@@ -19,7 +20,7 @@ type Props = {
   tone?: 'dark' | 'paper';
 };
 
-/** Stat tiles: a colored square, the macro's name, its grams, and (in the diary) how far along it is. */
+/** Stat tiles: a colored dot, the macro's name, its grams, and (in the diary) how far along it is. */
 export function MacroTiles({ targets, eaten, tone = 'dark' }: Props) {
   const { t } = useLocale();
   const paper = tone === 'paper';
@@ -32,7 +33,7 @@ export function MacroTiles({ targets, eaten, tone = 'dark' }: Props) {
         return (
           <View key={field} accessible accessibilityLabel={`${t(label)} ${value}`} style={[styles.tile, paper && styles.tilePaper]}>
             <View style={styles.labelRow}>
-              <View style={[styles.swatch, { backgroundColor: color }]} />
+              <ColorDot color={color} />
               <Text style={[styles.label, paper && styles.labelPaper]}>{t(label)}</Text>
             </View>
             <Text style={[type.num, styles.value, paper && styles.valuePaper]} numberOfLines={1} adjustsFontSizeToFit>
@@ -57,7 +58,6 @@ export function MacroTiles({ targets, eaten, tone = 'dark' }: Props) {
   );
 }
 
-const SWATCH = 8;
 const BAR = 4;
 
 const styles = StyleSheet.create({
@@ -80,11 +80,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: tokens.space.xs + tokens.hairline,
-  },
-  swatch: {
-    width: SWATCH,
-    height: SWATCH,
-    borderRadius: tokens.hairline,
   },
   label: {
     color: tokens.color.textSecondary,

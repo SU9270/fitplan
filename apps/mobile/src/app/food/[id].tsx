@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { AmountForm, initialAmount, type AmountState } from '../../components/amount-form';
 import { Card, CardHeader } from '../../components/card';
+import { ColorDot } from '../../components/color-dot';
 import { ErrorText, PrimaryButton, TextButton } from '../../components/form';
 import { InfoRow } from '../../components/info-row';
 import { SLOT_COLORS } from '../../components/meal-plate';
@@ -193,7 +194,7 @@ export default function FoodScreen() {
       />
       {image ? null : (
         <View style={styles.slot}>
-          <View style={[styles.swatch, { backgroundColor: SLOT_COLORS[detail.slot] }]} />
+          <ColorDot color={SLOT_COLORS[detail.slot]} />
           <Text style={styles.muted}>{t('plate.slotOf', { slot: t(`plate.slot.${detail.slot}`) })}</Text>
         </View>
       )}
@@ -234,9 +235,6 @@ function Per100gExtras({ food }: { food: FoodDetail }) {
     </Card>
   );
 }
-
-/** Same as the plate cells' squares. */
-const SWATCH = 8;
 
 /** The banner, and the round white plate with the food library picture on it. */
 const HERO_HEIGHT = 220;
@@ -313,10 +311,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: tokens.space.xs,
-  },
-  swatch: {
-    width: SWATCH,
-    height: SWATCH,
-    borderRadius: tokens.hairline,
   },
 });
