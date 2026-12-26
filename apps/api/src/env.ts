@@ -13,6 +13,8 @@ export interface Env {
   MEAL_PHOTO_MODEL: string;
   /** The DeepSeek model of the diet assistant (wrangler.jsonc). */
   ASSISTANT_MODEL: string;
+  /** Cloudflare's own AI, which turns spoken questions into text. Also in local development it runs at Cloudflare. */
+  AI: Ai;
 }
 
 /** Hono environment. `user` / `session` are set by the `requireSession` middleware. */

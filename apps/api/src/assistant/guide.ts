@@ -39,6 +39,7 @@ export const GUIDE: Record<AnswerLocale, string> = {
 
 AI 助手页（就是现在这里）
 - 问吃什么会得到餐食卡片。点卡片上的按钮进入核对页，在那里点了最下面的按钮才会记进今天。
+- 可以打字，也可以说话：点输入框右边的麦克风（「语音输入」），说完点 ✓，说的话会变成文字放进输入框，看过、改好再点「发送」。一次最多说一分钟，每天能用的次数有限，录音不保存。
 - 「新对话」清空聊天。聊天内容不保存，关掉 App 就没有了。每天能问的次数有限。
 - 助手只能回答和给卡片，不能自己记饭、改记录或改目标。
 
@@ -81,6 +82,7 @@ Foods page
 
 AI Assistant page (this one)
 - Asking what to eat gives meal cards. The button on a card opens the check page; only the button at the bottom of it logs the meal.
+- Type or speak: tap the microphone at the right of the input (“Voice input”), tap ✓ when done, and the words appear in the input as text, to be checked and corrected before tapping “Send”. One recording is at most a minute, the number per day is limited, and recordings are not kept.
 - “New chat” clears the conversation. Chats are not kept and are gone when the app is closed. The number of questions per day is limited.
 - The assistant only answers and offers cards; it cannot log meals or change entries or targets by itself.
 

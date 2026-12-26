@@ -285,6 +285,8 @@ export const mealPhotoUsage = aiDailyUsage('meal_photo_usage');
 /** `version`: `ASSISTANT_CONSENT_VERSION`. */
 export const assistantConsents = aiConsentLog('assistant_consents');
 export const assistantUsage = aiDailyUsage('assistant_usage');
+/** Recordings turned into text for the assistant. */
+export const voiceUsage = aiDailyUsage('voice_usage');
 
 /**
  * Allergies and foods to leave out of the assistant's suggestions. Not in `profiles`: filling in

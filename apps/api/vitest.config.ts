@@ -9,6 +9,8 @@ export default defineConfig(async () => {
     plugins: [
       cloudflareTest({
         wrangler: { configPath: './wrangler.jsonc' },
+        // No connection to Cloudflare: tests need no login and cost nothing. They pass their own `AI`.
+        remoteBindings: false,
         miniflare: {
           // Test-only bindings: never use these values outside tests.
           bindings: {

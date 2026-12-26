@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { memo } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { usualKcal, type Answer, type Exchange } from '../assistant/chat';
 import { openPage, PAGE_LINKS } from '../assistant/pages';
 import { amountFromEntry, checkAmount } from '../diary/amount';
@@ -17,6 +17,7 @@ import { Card } from './card';
 import { type } from './display';
 import { ErrorText, SoftButton, TextButton } from './form';
 import { ListRow } from './list-row';
+import { PanToss } from './pan-toss';
 
 type Props = {
   exchange: Exchange;
@@ -35,10 +36,7 @@ export function ChatExchange({ exchange: { question, outcome }, onCancel, onRetr
       </View>
       {outcome.state === 'asking' ? (
         <View style={styles.asking}>
-          <ActivityIndicator color={tokens.color.primary} />
-          <Text accessibilityLiveRegion="polite" style={styles.muted}>
-            {t('assistant.thinking')}
-          </Text>
+          <PanToss label={t('assistant.thinking')} />
           <TextButton tone="quiet" title={t('common.cancel')} onPress={onCancel} />
         </View>
       ) : null}
@@ -159,10 +157,10 @@ const styles = StyleSheet.create({
     lineHeight: tokens.fontSize.label * 1.45,
   },
   asking: {
-    minHeight: tokens.touchTarget,
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: tokens.space.sm,
+    // Level with the pan, not with the egg in the air.
+    alignItems: 'flex-end',
+    gap: tokens.space.lg,
   },
   idea: {
     gap: tokens.space.xs,

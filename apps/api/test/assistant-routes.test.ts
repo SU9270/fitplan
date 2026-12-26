@@ -5,6 +5,7 @@ import {
   CONSENT_VERSION,
   type AssistantMessagesInput,
   type FoodRestrictions,
+  VOICE_RECORDINGS_PER_DAY,
 } from '@fitplan/validators';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import app from '../src/index';
@@ -237,9 +238,12 @@ describe('POST /api/assistant/messages', () => {
     expect(situation).toContain('Meal of now: lunch');
     expect(situation).toContain('Vegetables today: none yet');
     expect(situation).toContain('too early');
-    // Neither amounts eaten, nor targets, nor the body. (Test foods have numbers in their names.)
+    // Neither amounts eaten, nor targets, nor the body. (Test foods have numbers in their names,
+    // also the random part of other tests' foods, which could contain one of the secrets.)
     expect(situation.replace(/^Left out .*$/m, '').replace(eaten, '')).not.toMatch(/\d/);
-    for (const secret of [email, email.split('@')[0]!, '71.3', '437', '175']) expect(sent.at(-1)?.body).not.toContain(secret);
+    for (const secret of [email, email.split('@')[0]!, '71.3', '437', '175']) {
+      expect(sent.at(-1)?.body.replaceAll(/-[a-z0-9]+-\d+-[0-9a-f]{8}/g, '')).not.toContain(secret);
+    }
   });
 
   it('says what the day is short of at dinner, or once dinner is logged', async () => {
@@ -275,5 +279,93 @@ describe('POST /api/assistant/messages', () => {
     const text = JSON.stringify(logs);
     expect(text).toContain('5500');
     for (const word of ['现在吃什么', '折耳根', '红烧茄子']) expect(text).not.toContain(word);
+  });
+});
+
+describe('POST /api/assistant/transcriptions', () => {
+  /** What an .m4a file starts with. */
+  const M4A = btoa('\0\0\0\x1cftypM4A test');
+  type Run = (model: string, input: Record<string, unknown>, options?: { signal?: AbortSignal }) => Promise<unknown>;
+  const hears = (text: string | null) => vi.fn<Run>(async () => ({ text }));
+  const say = (cookie: string, run: Run, body: Record<string, unknown> = {}) =>
+    app.request(
+      '/api/assistant/transcriptions',
+      { method: 'POST', headers: { cookie, 'Content-Type': 'application/json' }, body: JSON.stringify({ audioBase64: M4A, locale: 'zh', ...body }) },
+      { ...env, AI: { run } as unknown as Ai },
+    );
+  const uses = async (email: string) =>
+    env.DB.prepare('SELECT count FROM voice_usage WHERE user_id = (SELECT id FROM user WHERE email = ?)').bind(email).first('count');
+
+  it('answers with what was said, without using up a question', async () => {
+    const { cookie, email } = await readyUser();
+    const run = hears(' 我只有微波炉,能做什么吃?');
+    expect(await outcome(Promise.resolve(say(cookie, run)))).toEqual([200, { text: '我只有微波炉，能做什么吃？' }]);
+    expect(run).toHaveBeenCalledExactlyOnceWith(
+      '@cf/openai/whisper-large-v3-turbo',
+      { audio: M4A, vad_filter: true, language: 'zh' },
+      { signal: expect.any(AbortSignal) },
+    );
+    expect(await status(cookie)).toMatchObject({ remaining: ASSISTANT_MESSAGES_PER_DAY });
+    expect(await uses(email)).toBe(1);
+  });
+
+  it('lets the model find out the language when the app is in English', async () => {
+    const { cookie } = await readyUser();
+    const run = hears('What should I eat?');
+    expect(await outcome(Promise.resolve(say(cookie, run, { locale: 'en' })))).toEqual([200, { text: 'What should I eat?' }]);
+    expect(run.mock.calls[0]?.[1]).toEqual({ audio: M4A, vad_filter: true });
+  });
+
+  it('answers with an empty text when nobody spoke', async () => {
+    const { cookie } = await readyUser();
+    expect(await outcome(Promise.resolve(say(cookie, hears(null))))).toEqual([200, { text: '' }]);
+  });
+
+  it('hears nothing before the user has agreed and answered about allergies, nor with a health flag', async () => {
+    const run = hears('你好');
+    expect((await say('', run)).status).toBe(401);
+    const { cookie } = await profiledUser();
+    expect(await outcome(Promise.resolve(say(cookie, run)))).toEqual([403, { code: 'assistant_consent_required' }]);
+    await consent(cookie);
+    expect(await outcome(Promise.resolve(say(cookie, run)))).toEqual([403, { code: 'restrictions_required' }]);
+    const flagged = await profiledUser({ healthFlags: { ...profile.healthFlags, medicalDiet: true } });
+    await consent(flagged.cookie);
+    expect(await outcome(Promise.resolve(say(flagged.cookie, run)))).toEqual([403, { code: 'help_only' }]);
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('refuses what is not a recording, or too long, without counting it', async () => {
+    const { cookie, email } = await readyUser();
+    const run = hears('你好');
+    expect((await say(cookie, run, { audioBase64: btoa('hello') })).status).toBe(400);
+    expect((await say(cookie, run, { audioBase64: 'AAAA not base64' })).status).toBe(400);
+    expect((await say(cookie, run, { audioBase64: 'A'.repeat(600_000) })).status).toBe(413);
+    expect(run).not.toHaveBeenCalled();
+    expect(await uses(email)).toBeNull();
+  });
+
+  it('stops at the daily limit', async () => {
+    const { cookie, email } = await readyUser();
+    await env.DB.prepare('INSERT INTO voice_usage (user_id, day, count) SELECT id, ?, ? FROM user WHERE email = ?')
+      .bind(today(), VOICE_RECORDINGS_PER_DAY - 1, email)
+      .run();
+    const run = hears('你好');
+    expect((await say(cookie, run)).status).toBe(200);
+    expect(await outcome(Promise.resolve(say(cookie, run)))).toEqual([429, { code: 'daily_limit' }]);
+    expect(run).toHaveBeenCalledOnce();
+  });
+
+  it('says whether it failed or took too long, and logs neither the recording nor the words', async () => {
+    const { cookie } = await readyUser();
+    const logged = [vi.spyOn(console, 'error'), vi.spyOn(console, 'log')].map((spy) => spy.mockImplementation(() => undefined));
+    const failed = async () => Promise.reject(new Error(`bad audio ${M4A}`));
+    expect(await outcome(Promise.resolve(say(cookie, failed)))).toEqual([502, { code: 'model_error' }]);
+    const slow = async () => Promise.reject(new DOMException('timed out', 'TimeoutError'));
+    expect(await outcome(Promise.resolve(say(cookie, slow)))).toEqual([504, { code: 'too_slow' }]);
+    await say(cookie, hears('我对花生过敏'));
+    const lines = JSON.stringify(logged.flatMap((spy) => spy.mock.calls));
+    expect(lines).toContain('[voice]');
+    expect(lines).not.toContain(M4A);
+    expect(lines).not.toContain('花生');
   });
 });

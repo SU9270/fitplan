@@ -4,3 +4,6 @@
 // just the names the API source uses, opaquely. The app never touches these values.
 // If the API starts using another Workers global, `pnpm typecheck` names it — add it here.
 interface D1Database {}
+interface Ai {
+  run(model: string, input: object, options?: object): Promise<{ text: string }>;
+}
