@@ -5,6 +5,7 @@ import {
   type AssistantConsentInput,
   type AssistantMessagesInput,
   type FoodRestrictions,
+  VOICE_RECORDINGS_PER_DAY,
 } from '@fitplan/validators';
 import { eq } from 'drizzle-orm';
 import { askDeepSeek } from '../ai/ask-deepseek';
@@ -12,22 +13,24 @@ import { hasConsent, recordConsent } from '../ai/consent-log';
 import { remainingUses, takeUse } from '../ai/daily-use';
 import { DEEPSEEK } from '../ai/deepseek';
 import type { Db } from '../db/client';
-import { assistantConsents, assistantUsage, foodRestrictions } from '../db/schema';
+import { assistantConsents, assistantUsage, foodRestrictions, voiceUsage } from '../db/schema';
 import { getDiaryDay } from '../diary/diary-service';
 import type { Env } from '../env';
 import { loadListedFoods } from '../foods/listed-foods';
 import { loadReviewFoods, type ReviewFood } from '../foods/review-food';
-import { getProfile } from '../profile-service';
+import { getProfile, hasHealthDataConsent } from '../profile-service';
 import type { AssistantAnswer, AssistantPage } from './answer';
 import { askAssistant, type AssistantReply } from './ask';
 import { assistantFood } from './food-rules';
 import type { Situation } from './prompt';
+import { getRestrictions } from './restrictions';
 
 // See docs/superpowers/specs/2026-12-24-diet-assistant-design.md, sections 5 to 9.
 
 export const hasAssistantConsent = (db: Db, userId: string) => hasConsent(db, assistantConsents, userId, ASSISTANT_CONSENT_VERSION);
 export const remainingQuestions = (db: Db, userId: string) => remainingUses(db, assistantUsage, userId, ASSISTANT_MESSAGES_PER_DAY);
 export const takeQuestion = (db: Db, userId: string) => takeUse(db, assistantUsage, userId, ASSISTANT_MESSAGES_PER_DAY);
+export const takeRecording = (db: Db, userId: string) => takeUse(db, voiceUsage, userId, VOICE_RECORDINGS_PER_DAY);
 
 /** Withdrawing also deletes the allergies and avoided foods: they were saved with this consent. */
 export async function recordAssistantConsent(db: Db, userId: string, input: AssistantConsentInput): Promise<void> {
@@ -43,6 +46,26 @@ export async function recordAssistantConsent(db: Db, userId: string, input: Assi
 export async function isHelpOnly(db: Db, userId: string): Promise<boolean> {
   const { profile } = await getProfile(db, userId);
   return profile === null || profile.age < MIN_AGE || isSafeMode(profile.healthFlags);
+}
+
+export type AssistantAccess =
+  | { missing: 'consent_required' | 'help_only' | 'assistant_consent_required' | 'restrictions_required' }
+  | { missing: null; restrictions: FoodRestrictions };
+
+/** Whether anything this user types or says may go to an AI. */
+export async function assistantAccess(db: Db, userId: string): Promise<AssistantAccess> {
+  // Read together to save time; when several are missing, the first one here is the answer.
+  const [healthConsent, helpOnly, assistantConsent, restrictions] = await Promise.all([
+    hasHealthDataConsent(db, userId),
+    isHelpOnly(db, userId),
+    hasAssistantConsent(db, userId),
+    getRestrictions(db, userId),
+  ]);
+  if (!healthConsent) return { missing: 'consent_required' };
+  if (helpOnly) return { missing: 'help_only' };
+  if (!assistantConsent) return { missing: 'assistant_consent_required' };
+  if (restrictions === null) return { missing: 'restrictions_required' };
+  return { missing: null, restrictions };
 }
 
 /** Users name their own foods and quick entries: long or many names must not crowd out the rest. */

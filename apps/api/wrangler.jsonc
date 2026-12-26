@@ -9,6 +9,10 @@
   // MEAL_PHOTO_MODEL: measured with `pnpm --filter @fitplan/api photo:eval` (docs/photo-eval.md).
   // ASSISTANT_MODEL: measured with `pnpm --filter @fitplan/api assistant:eval` (docs/assistant-eval.md).
   "vars": { "ENVIRONMENT": "production", "MEAL_PHOTO_MODEL": "deepseek-flash", "ASSISTANT_MODEL": "deepseek-flash" },
+  // Cloudflare's own AI turns spoken questions into text (src/assistant/transcribe.ts). There is no
+  // local version: `wrangler dev` calls the real one, which needs `wrangler login` and costs about
+  // $0.0005 per minute of speech. Without a login start it with `--local`, as `pnpm dev` does.
+  "ai": { "binding": "AI", "remote": true },
   // `wrangler deploy` stops when one of these is not set. Better Auth would not: without
   // BETTER_AUTH_SECRET it signs sessions with a default that anyone can read in its source code.
   // `wrangler dev` reads only the names listed here (and those in `vars`) from .dev.vars, so a new

@@ -4,11 +4,12 @@ import { api } from '../lib/api';
 import { call, callJson } from '../lib/request';
 
 /**
- * What the user agrees to, on the consent page and in the settings. It names the company that gets
- * the conversation: change it together with `ASSISTANT_CONSENT_VERSION`, so everyone is asked again.
+ * What the user agrees to, on the consent page and in the settings. It names the companies that
+ * get the conversation and the recordings: change it together with `ASSISTANT_CONSENT_VERSION`, so everyone is asked again.
  */
 export const ASSISTANT_CONSENT_TEXTS = [
   'assistant.consent.where',
+  'assistant.consent.voice',
   'assistant.consent.never',
   'assistant.consent.keep',
   'assistant.consent.ai',

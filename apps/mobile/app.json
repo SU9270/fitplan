@@ -25,7 +25,14 @@
         "expo-image-picker",
         {
           "cameraPermission": "拍下这一餐，认出里面的食物 · Photograph a meal to log its foods",
-          "microphonePermission": false
+          "microphonePermission": "说出你想问的，转成文字 · Speak a question instead of typing it"
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "说出你想问的，转成文字 · Speak a question instead of typing it",
+          "enableBackgroundPlayback": false
         }
       ]
     ]

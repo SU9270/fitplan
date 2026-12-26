@@ -27,6 +27,7 @@ const API_HEALTH = `http://localhost:${API_PORT}/health`;
 /** The Android emulator's alias for the computer it runs on. */
 const ANDROID_API_URL = 'http://10.0.2.2:8787';
 const API_START_TIMEOUT_MS = 60_000;
+const CLOUDFLARE_CHECK_TIMEOUT_MS = 10_000;
 
 const args = new Set(process.argv.slice(2).filter((arg) => arg !== '--'));
 const target = args.has('--phone') ? 'phone' : args.has('--no-open') ? 'none' : args.has('--android') ? 'android' : 'ios';
@@ -120,6 +121,23 @@ function lanAddress() {
   );
 }
 
+/**
+ * Voice input runs on Cloudflare's own AI, also in development (apps/api/wrangler.jsonc). Without a
+ * login or a connection `wrangler dev` would not start at all, so then it runs without that AI.
+ */
+function reachesCloudflare() {
+  const result = spawnSync('pnpm', ['--filter', '@fitplan/api', 'exec', 'wrangler', 'whoami', '--json'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    timeout: CLOUDFLARE_CHECK_TIMEOUT_MS,
+  });
+  if (result.status === 0) return true;
+  warn('Not signed in to Cloudflare, or offline: everything works except voice input. To use it, run');
+  warn('  pnpm --filter @fitplan/api exec wrangler login');
+  warn('and start again.');
+  return false;
+}
+
 /** On an iPhone, Expo Go only opens projects of the Expo account it is signed in to. */
 function checkExpoLogin() {
   const result = spawnSync('pnpm', ['--filter', '@fitplan/mobile', 'exec', 'expo', 'whoami'], { cwd: ROOT, encoding: 'utf8' });
@@ -168,12 +186,13 @@ if (target === 'phone') {
 /** What the phone calls instead of localhost, which would be the phone itself. */
 const phoneApiUrl = phoneHost && `http://${phoneHost}:${API_PORT}`;
 
+const apiArgs = ['--filter', '@fitplan/api', 'dev', ...(reachesCloudflare() ? [] : ['--local'])];
 say(`Starting the API on http://localhost:${API_PORT} …`);
 // Not attached to the terminal: wrangler then skips its own key shortcuts, which would
 // compete with Expo's for the keyboard. Its own process group (detached), so stopping it reaches
 // wrangler and workerd too: a signal to `pnpm` alone leaves them running, and this script with them.
 const isWindows = process.platform === 'win32';
-const api = spawn('pnpm', ['--filter', '@fitplan/api', 'dev'], {
+const api = spawn('pnpm', apiArgs, {
   cwd: ROOT,
   stdio: ['ignore', 'pipe', 'pipe'],
   detached: !isWindows,

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { useState, type ComponentProps } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { tokens } from '../theme/tokens';
 
@@ -92,10 +93,12 @@ type TextButtonProps = ButtonProps & {
    * screen's actions. plain: white, for an answer that yellow would seem to recommend.
    */
   tone?: 'primary' | 'quiet' | 'plain';
+  /** Yellow, before the text: only for the primary tone. */
+  icon?: ComponentProps<typeof Ionicons>['name'];
 };
 
 /** Low-emphasis text action (links between screens, language switch, sign-out). */
-export function TextButton({ title, onPress, accessibilityLabel, disabled = false, tone = 'primary' }: TextButtonProps) {
+export function TextButton({ title, onPress, accessibilityLabel, disabled = false, tone = 'primary', icon }: TextButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -106,6 +109,7 @@ export function TextButton({ title, onPress, accessibilityLabel, disabled = fals
       onPress={onPress}
       style={({ pressed }) => [styles.textButton, pressed && styles.pressed, disabled && styles.inactive]}
     >
+      {icon ? <Ionicons name={icon} size={tokens.fontSize.subtitle} color={tokens.color.primary} /> : null}
       <Text style={[styles.textButtonText, tone === 'quiet' && styles.textButtonQuiet, tone === 'plain' && styles.textButtonPlain]}>{title}</Text>
     </Pressable>
   );
@@ -187,6 +191,8 @@ const styles = StyleSheet.create({
   },
   textButton: {
     minHeight: tokens.touchTarget,
+    flexDirection: 'row',
+    gap: tokens.space.xs,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: tokens.space.sm,

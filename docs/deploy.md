@@ -59,6 +59,8 @@
 
 先运行 `db:migrate:remote`，再运行 `run deploy`。`wrangler rollback` 只能退回代码，数据库不会跟着退。数据库可以用 [Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/) 恢复到付费版 30 天内的任意时间。
 
+语音输入用的是 Cloudflare 自己的 AI（`wrangler.jsonc` 里的 `ai`），不用另外设密钥，按录音时长算进 Cloudflare 的账单。
+
 ## 手机 App
 
 - Expo Go 只能连本机的开发服务器，连不了正式服务器：正式环境不信任 `exp://` 来源（`apps/api/src/auth.ts`）。试用的人要装打包好的 App。

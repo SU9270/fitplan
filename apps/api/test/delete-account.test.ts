@@ -71,7 +71,7 @@ async function useEverything({ id, cookie }: TestUser) {
   await ok('POST', '/api/assistant/consent', { version: ASSISTANT_CONSENT_VERSION, granted: true });
   await ok('PUT', '/api/assistant/restrictions', { allergens: ['peanut'], avoid: [], avoidText: '' });
   // Only a request to the AI adds to these.
-  for (const table of ['meal_photo_usage', 'assistant_usage']) {
+  for (const table of ['meal_photo_usage', 'assistant_usage', 'voice_usage']) {
     await env.DB.prepare(`INSERT INTO ${table} (user_id, day, count) VALUES (?, ?, 1)`).bind(id, date).run();
   }
 }

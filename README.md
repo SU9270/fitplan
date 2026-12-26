@@ -104,7 +104,7 @@ fitplan/
 - pnpm 12（`package.json` 的 `packageManager` 字段已固定；用 Corepack：`corepack enable`）
 - 运行 App：Expo Go（iOS 模拟器需要 Xcode；Android 需要 Android Studio 模拟器）
 
-**不需要** Cloudflare 账号：`wrangler dev` 会在本地模拟 Workers 和 D1。
+**不需要** Cloudflare 账号：`wrangler dev` 会在本地模拟 Workers 和 D1。只有助手页的语音输入例外：语音转文字没有本地版本，开发时也会调用 Cloudflare 的真实服务（每分钟录音约 0.0005 美元），要先运行一次 `pnpm --filter @fitplan/api exec wrangler login`。没登录或断网时，`pnpm dev` 会自动关掉这一项，其他功能照常。
 
 ## 本地运行 Run locally
 

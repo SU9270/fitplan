@@ -3,10 +3,10 @@ import { isoDateSchema, mealSchema } from './food';
 
 /**
  * Version of the diet assistant's consent text (`assistant.consent.*` in the app), which names the
- * company that gets the conversation. Change it with the text: consent to an older version no
- * longer counts.
+ * companies that get the conversation and the recordings. Change it with the text: consent to an
+ * older version no longer counts.
  */
-export const ASSISTANT_CONSENT_VERSION = 'deepseek-assistant-2026-12-24';
+export const ASSISTANT_CONSENT_VERSION = 'deepseek-cloudflare-2026-12-26';
 /** Questions one user may send per UTC day. */
 export const ASSISTANT_MESSAGES_PER_DAY = 30;
 /** Longest question, in characters. */
@@ -16,6 +16,12 @@ export const MAX_ANSWER_LENGTH = 2000;
 /** Messages of the conversation sent along with a question, that question included. */
 export const MAX_CHAT_MESSAGES = 10;
 export const MAX_AVOID_TEXT_LENGTH = 100;
+/** Recordings one user may have turned into text per UTC day: twice the questions, for second tries. */
+export const VOICE_RECORDINGS_PER_DAY = 60;
+/** The app stops recording after this many seconds. */
+export const MAX_RECORDING_SECONDS = 60;
+/** Longest recording accepted as base64; a full minute from the app is about 0.35 million characters. */
+export const MAX_RECORDING_BASE64 = 500_000;
 
 /** The nine major allergens of US law, in the order the app shows them. */
 export const ALLERGENS = ['peanut', 'tree_nut', 'milk', 'egg', 'fish', 'shellfish', 'soy', 'wheat', 'sesame'] as const;
@@ -57,3 +63,10 @@ export const assistantMessagesInputSchema = z.object({
     .refine((messages) => messages.at(-1)?.role === 'user', { message: 'last_message_must_be_the_question' }),
 });
 export type AssistantMessagesInput = z.infer<typeof assistantMessagesInputSchema>;
+
+/** POST /api/assistant/transcriptions: a spoken question. Neither the recording nor the text is kept. */
+export const transcribeInputSchema = z.object({
+  /** An .m4a file without a data: prefix. Every one starts with three zero bytes; the model reads the rest. */
+  audioBase64: z.base64().startsWith('AAAA').max(MAX_RECORDING_BASE64),
+  locale: z.enum(['zh', 'en']),
+});
