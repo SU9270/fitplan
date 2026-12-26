@@ -91,6 +91,14 @@ export function amountSummary(unit: AmountUnit, amount: { quantity: number; gram
   return `${amountLabel(amount.quantity, id, label, t)} · ${t('common.grams', { n: formatNumber(amount.grams) })}`;
 }
 
+/** The number a suggestion is made for; vegetables are not about a nutrient, so theirs is the energy. */
+const EFFECT_NUTRIENT = {
+  protein: 'proteinG',
+  staple: 'carbsG',
+  fat: 'fatG',
+  vegetable: 'kcal',
+} as const satisfies Record<SuggestionView['reason'], keyof MacroTargets>;
+
 /** What a suggestion says, and what it brings ("+19 克蛋白质"). */
 export function suggestionText(
   s: SuggestionView,
@@ -99,8 +107,7 @@ export function suggestionText(
 ): { action: string; effect: string } {
   const amount = amountLabel(s.quantity, s.portionId, s.portionLabel, t);
   const food = displayName(s);
-  const gained =
-    s.reason === 'protein' ? s.change.proteinG : s.reason === 'staple' ? s.change.carbsG : s.change.kcal;
+  const gained = s.change[EFFECT_NUTRIENT[s.reason]];
   return {
     action: t(s.kind === 'add' ? 'suggest.add' : 'suggest.increase', { food, amount }),
     effect: t(`suggest.effect.${s.reason}`, { n: Math.round(gained ?? 0) }),

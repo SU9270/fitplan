@@ -6,6 +6,14 @@ export function localDate(now: Date): string {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
+/**
+ * The day a page shows once a new day has begun: left on the day that was today, it moves on to the
+ * new one; an earlier day the user had gone back to stays.
+ */
+export function followToday(shown: string, oldToday: string, newToday: string): string {
+  return shown === oldToday ? newToday : shown;
+}
+
 export type DayLabel = { kind: 'today' } | { kind: 'yesterday' } | { kind: 'date'; month: number; day: number };
 
 /** How the day switcher names `date`, relative to `today` (both `YYYY-MM-DD`). */

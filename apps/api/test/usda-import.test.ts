@@ -85,6 +85,8 @@ describe('parseZhNames', () => {
     const names = parseZhNames(zhCsv);
     expect(names.length).toBeGreaterThan(200);
     expect(names.filter((n) => n.suggestPortion !== null).length).toBeGreaterThan(20);
+    // The day's suggestions only offer foods the owner picked for the library: canned tuna was left in once.
+    expect(names.filter((n) => n.suggestPortion !== null && n.library === null).map((n) => n.nameZh)).toEqual([]);
     expect(names.filter((n) => n.library !== null).length).toBeGreaterThanOrEqual(50);
     // Only two USDA foods have no household measure to choose from.
     expect(names.filter((n) => n.usualPortion === null).map((n) => n.nameZh)).toEqual(['希腊酸奶（原味，全脂）', '芥蓝（生）']);
@@ -297,7 +299,8 @@ describe('parseCnFoods', () => {
   it('the shipped table has steamed buns with the China Food Composition Table values', () => {
     const foods = parseCnFoods(cnCsv);
     const mantou = foods.find((f) => f.key === 'mantou');
-    expect(mantou).toMatchObject({ nameZh: '馒头', kcal: 223, proteinG: 7, carbsG: 47, fatG: 1.1, library: null, suggest: true });
+    expect(mantou).toMatchObject({ nameZh: '馒头', kcal: 223, proteinG: 7, carbsG: 47, fatG: 1.1, library: 'mantou' });
+    expect(foods.filter((f) => f.suggest && f.library === null).map((f) => f.nameZh)).toEqual([]);
   });
 });
 

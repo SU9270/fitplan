@@ -261,6 +261,7 @@ export const zh = {
   'suggest.increase': '{food} 加到 {amount}',
   'suggest.effect.protein': '+{n} 克蛋白质',
   'suggest.effect.staple': '+{n} 克碳水',
+  'suggest.effect.fat': '+{n} 克脂肪',
   'suggest.effect.vegetable': '+{n} 千卡',
   'suggest.apply': '应用',
   'suggest.applyLabel': '应用：{text}',

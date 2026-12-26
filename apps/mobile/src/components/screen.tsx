@@ -13,8 +13,10 @@ type ScreenProps = {
   fill?: boolean;
   /** Pinned to the bottom above the content, whatever is scrolled (a short-lived result line). */
   overlay?: ReactNode;
-  /** Stays under the scrolling content and above the keyboard (the chat's input). */
+  /** Stays under the scrolling content and above the keyboard (the chat's input, a page's main button). */
   footer?: ReactNode;
+  /** Scrolling closes the keyboard, for a page that is searched and then read. */
+  scrollHidesKeyboard?: boolean;
   scrollRef?: Ref<ScrollViewInstance>;
 };
 
@@ -22,7 +24,16 @@ type ScreenProps = {
  * Full-screen container: safe area, keyboard avoidance and scrolling for form screens.
  * `inTabs`: the tab bar already covers the bottom inset, so leave it out.
  */
-export function Screen({ children, centered = false, inTabs = false, fill = false, overlay, footer, scrollRef }: ScreenProps) {
+export function Screen({
+  children,
+  centered = false,
+  inTabs = false,
+  fill = false,
+  overlay,
+  footer,
+  scrollHidesKeyboard = false,
+  scrollRef,
+}: ScreenProps) {
   return (
     <SafeAreaView style={styles.safe} edges={inTabs ? TAB_SCREEN_EDGES : undefined}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -33,6 +44,7 @@ export function Screen({ children, centered = false, inTabs = false, fill = fals
           alwaysBounceVertical={!fill}
           contentContainerStyle={[styles.content, centered && styles.centered]}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode={scrollHidesKeyboard ? 'on-drag' : 'none'}
         >
           <View style={[styles.column, fill && styles.fill]}>{children}</View>
         </ScrollView>

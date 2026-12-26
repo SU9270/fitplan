@@ -1,7 +1,7 @@
 import type { Meal } from '@fitplan/validators';
-import { router, useFocusEffect } from 'expo-router';
-import { memo, useCallback, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { router, useFocusEffect, useNavigation } from 'expo-router';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, AppState, StyleSheet, Text, View } from 'react-native';
 import { ActivityRings } from '../../components/activity-rings';
 import { Card, CardHeader, Tile } from '../../components/card';
 import { DateSwitcher } from '../../components/date-switcher';
@@ -13,7 +13,7 @@ import { MACROS, MacroTiles } from '../../components/macro-tiles';
 import { Screen } from '../../components/screen';
 import { Perforation } from '../../components/ticket';
 import type { DiaryDay, DiaryEntry } from '../../diary/api-types';
-import { localDate } from '../../diary/dates';
+import { followToday, localDate } from '../../diary/dates';
 import { progress } from '../../diary/display';
 import { rememberEntries } from '../../diary/entry-store';
 import { feedbackSummary, type SuggestionView } from '../../diary/plate-view';
@@ -37,6 +37,7 @@ const openEntry = (entry: DiaryEntry) => router.push({ pathname: '/entry/[id]', 
  */
 export default function Today() {
   const { t } = useLocale();
+  const navigation = useNavigation();
   const [today, setToday] = useState(() => localDate(new Date()));
   const [date, setDate] = useState(today);
   const [day, setDay] = useState<DayState>({ state: 'loading' });
@@ -72,6 +73,21 @@ export default function Today() {
       void load(date);
     }, [load, date]),
   );
+
+  // Coming back to the app on a new day: left on today, the page would still show the day before under
+  // the title "今天", and new entries would go there. Also while another tab is in front.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      const newToday = localDate(new Date());
+      if (state !== 'active' || newToday === today) return;
+      setToday(newToday);
+      // A page above the tabs (adding a food) still logs to the day it was opened for, so stay on that
+      // day: back here it is called "昨天" and shows the new entry.
+      const next = navigation.getParent()?.isFocused() === false ? date : followToday(date, today, newToday);
+      if (next !== date) changeDate(next);
+    });
+    return () => subscription.remove();
+  }, [navigation, today, date]);
 
   /** Apply a suggestion: add the suggested food to `meal`, or set the entry to the suggested amount. */
   function apply(meal: Meal, suggestion: SuggestionView) {

@@ -1,4 +1,5 @@
 import {
+  FAT_SUGGESTION_MAX_PORTIONS,
   FRACTIONAL_PORTION_PENALTY,
   GAP_TOLERANCE,
   KCAL_PER_G_CARBS,
@@ -112,6 +113,8 @@ export interface PlateEntry {
 /** An entry with the meal it was logged in. */
 export interface DayPlateEntry extends PlateEntry {
   meal: Meal;
+  /** The user is allergic to it or avoids it (they logged it all the same): never suggest more of it. */
+  avoided?: boolean;
 }
 
 /** A food that may be suggested, with the portion suggestions are counted in. */
@@ -124,10 +127,12 @@ export interface SuggestionCandidate {
   portion: { id: string; grams: number };
 }
 
+type AdditionReason = 'protein' | 'staple' | 'fat' | 'vegetable';
+
 export type Suggestion =
   | {
       kind: 'add';
-      reason: 'protein' | 'staple' | 'vegetable';
+      reason: AdditionReason;
       foodId: string;
       portionId: string;
       quantity: number;
@@ -161,21 +166,22 @@ const byFoodId = (a: { foodId: string }, b: { foodId: string }) => (a.foodId < b
 
 /**
  * The candidate (and amount) that best fills `need` grams of `nutrient`: portions rounded to
- * 0.5 and kept within 0.5–2; closer to the need is better, fractional portions and going past
+ * 0.5 and kept within 0.5–`maxPortions`; closer to the need is better, fractional portions and going past
  * the day's kcal band cost extra. Ties go to the lower food id, so results are stable.
  */
 function bestAddition(
   candidates: readonly SuggestionCandidate[],
-  nutrient: 'proteinG' | 'carbsG',
+  nutrient: 'proteinG' | 'carbsG' | 'fatG',
   need: number,
   kcalRoom: { eaten: number; target: number },
+  maxPortions = SUGGESTION_MAX_PORTIONS,
 ): { candidate: SuggestionCandidate; quantity: number } | null {
   let best: { candidate: SuggestionCandidate; quantity: number; score: number } | null = null;
   for (const candidate of [...candidates].sort(byFoodId)) {
     const perPortion = ((candidate.per100g[nutrient] ?? 0) * candidate.portion.grams) / 100;
     if (perPortion <= 0) continue;
     const quantity = Math.min(
-      SUGGESTION_MAX_PORTIONS,
+      maxPortions,
       Math.max(SUGGESTION_PORTION_STEP, roundToStep(need / perPortion, SUGGESTION_PORTION_STEP)),
     );
     const addedKcal = ((candidate.per100g.kcal ?? 0) * candidate.portion.grams * quantity) / 100;
@@ -190,7 +196,7 @@ function bestAddition(
 }
 
 function addition(
-  reason: 'protein' | 'staple' | 'vegetable',
+  reason: AdditionReason,
   pick: { candidate: SuggestionCandidate; quantity: number },
 ): Suggestion {
   return {
@@ -247,7 +253,9 @@ function topUp(
  * Up to three adjustments for the day, made in `meal` (the meal the user is at), in this order:
  * protein short → more of a protein entry of that meal (at most one more portion) or else add a
  * protein food; carbs short (and kcal not over) → more of a staple entry or else add a staple;
- * no vegetables all day → add a ~100 g vegetable portion. Nothing is ever cut. Earlier meals are not rewritten, foods already in `meal` are not
+ * fat short (and kcal not over) → add a fat food (one portion at most, and never more of an entry:
+ * the "other" cell also holds oil and sweets); no vegetables all day → add a ~100 g vegetable
+ * portion. Nothing is ever cut. Earlier meals are not rewritten, foods already in `meal` are not
  * added again, and breakfast and snacks only get foods from LIGHT_MEAL_CATEGORIES (so no
  * vegetables). A day with nothing logged gets no suggestions.
  */
@@ -263,11 +271,11 @@ export function suggestDayAdjustments({ meal, target, entries, candidates }: Sug
   const kcalRoom = { eaten: eaten.kcal, target: target.kcal };
   const suggestions: Suggestion[] = [];
 
-  const inSlot = (slot: PlateSlot) => inMeal.filter((e) => e.slot === slot);
+  const canIncrease = (slot: PlateSlot) => inMeal.filter((e) => e.slot === slot && !e.avoided);
 
   if (gap.proteinG.status === 'short') {
     const need = -gap.proteinG.diff;
-    const more = topUp(inSlot('protein'), 'protein', 'proteinG', need);
+    const more = topUp(canIncrease('protein'), 'protein', 'proteinG', need);
     const pick = more ? null : bestAddition(available('protein'), 'proteinG', need, kcalRoom);
     if (more) suggestions.push(more);
     else if (pick) suggestions.push(addition('protein', pick));
@@ -277,10 +285,16 @@ export function suggestDayAdjustments({ meal, target, entries, candidates }: Sug
   // target is not called out (2026-11-22).
   if (gap.kcal.status !== 'over' && gap.carbsG.status === 'short') {
     const need = -gap.carbsG.diff;
-    const more = topUp(inSlot('staple'), 'staple', 'carbsG', need);
+    const more = topUp(canIncrease('staple'), 'staple', 'carbsG', need);
     const pick = more ? null : bestAddition(available('staple'), 'carbsG', need, kcalRoom);
     if (more) suggestions.push(more);
     else if (pick) suggestions.push(addition('staple', pick));
+  }
+
+  if (gap.kcal.status !== 'over' && gap.fatG.status === 'short') {
+    // The only candidates in the "other" cell are the fat foods (nuts, avocado).
+    const pick = bestAddition(available('other'), 'fatG', -gap.fatG.diff, kcalRoom, FAT_SUGGESTION_MAX_PORTIONS);
+    if (pick) suggestions.push(addition('fat', pick));
   }
 
   if (!entries.some((e) => e.slot === 'vegetable')) {

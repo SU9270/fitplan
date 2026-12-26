@@ -1,5 +1,5 @@
 import { env } from 'cloudflare:workers';
-import { CONSENT_VERSION } from '@fitplan/validators';
+import { ASSISTANT_CONSENT_VERSION, CONSENT_VERSION, type FoodRestrictions } from '@fitplan/validators';
 import { describe, expect, it } from 'vitest';
 import { authed, seedUsdaFood, signedInUser, unique } from './helpers';
 
@@ -210,6 +210,60 @@ describe('plates', () => {
     expect(late.suggestions.map((s) => s.reason)).toEqual(['protein']);
 
     expect((await authed(cookie, 'GET', `/api/diary?date=${today()}&meal=brunch`)).status).toBe(400);
+  });
+
+  describe('for a user with allergies or foods to avoid', () => {
+    const DAIRY = 'Dairy and Egg Products';
+    const label = (id: string, contains: string) => env.DB.prepare('UPDATE foods SET contains = ? WHERE id = ?').bind(contains, id).run();
+    async function restrict(cookie: string, restrictions: Partial<FoodRestrictions>) {
+      expect((await authed(cookie, 'POST', '/api/assistant/consent', { version: ASSISTANT_CONSENT_VERSION, granted: true })).status).toBe(201);
+      const body = { allergens: [], avoid: [], avoidText: '', ...restrictions };
+      expect((await authed(cookie, 'PUT', '/api/assistant/restrictions', body)).status).toBe(200);
+    }
+    const proteinFood = async (nameZh: string, contains: string | null, proteinG: number, aliases: string[] = []) => {
+      const portions = [{ label: '1 serving', grams: 100 }];
+      const { id } = await seedUsdaFood({ name: unique('food'), nameZh, aliases, category: DAIRY, proteinG, carbsG: 0, portions, suggestPortion: 0 });
+      if (contains !== null) await label(id, contains);
+      return id;
+    };
+    /** The protein food suggested at dinner to a user far short of the target. */
+    async function suggestedTo(cookie: string) {
+      const rice = await seedUsdaFood({ name: unique('rice'), kcal: 130, proteinG: 2.69, carbsG: 28.17, fatG: 0.28 });
+      await log(cookie, { foodId: rice.id, meal: 'dinner', quantity: 250 });
+      return feedback(await day(cookie)).suggestions.find((s) => s.reason === 'protein')?.foodId;
+    }
+
+    it('leaves out what they are allergic to, and foods whose ingredients are not known', async () => {
+      // The more protein the better the fit, so each one would win if it were allowed.
+      const yogurt = await proteinFood('酸奶', 'milk', 40);
+      const unlabelled = await proteinFood('没标过的', null, 35);
+      const chicken = await proteinFood('鸡胸肉', 'none', 30);
+
+      const anyone = await userWithGoal();
+      const allergic = await userWithGoal();
+      await restrict(allergic.cookie, { allergens: ['milk'] });
+      const picky = await userWithGoal();
+      await restrict(picky.cookie, { avoidText: '不吃酸奶' });
+
+      expect(await suggestedTo(anyone.cookie)).toBe(yogurt);
+      expect(await suggestedTo(allergic.cookie)).toBe(chicken);
+      expect(await suggestedTo(picky.cookie)).toBe(unlabelled);
+    });
+
+    it('does not suggest more of a food they logged themselves', async () => {
+      const chicken = await proteinFood('鸡胸肉', 'none', 28);
+      const egg = await proteinFood('水煮蛋', 'egg', 13);
+      const { cookie } = await userWithGoal();
+      await log(cookie, { foodId: chicken, meal: 'lunch', quantity: 400 });
+      const eggs = await log(cookie, { foodId: egg, meal: 'dinner', portionId: `${egg}-p0`, quantity: 1 });
+      // 112 + 13 of 140 g: one more portion of egg would do.
+      expect(feedback(await day(cookie)).suggestions[0]).toMatchObject({ kind: 'adjust', entryId: eggs.id });
+
+      await restrict(cookie, { allergens: ['egg'] });
+      const { suggestions } = feedback(await day(cookie));
+      expect(suggestions[0]).toMatchObject({ kind: 'add', reason: 'protein' });
+      expect(suggestions.filter((x) => x.entryId === eggs.id || x.foodId === egg)).toEqual([]);
+    });
   });
 
   it('suggests nothing to cut when the day is over its kcal band', async () => {

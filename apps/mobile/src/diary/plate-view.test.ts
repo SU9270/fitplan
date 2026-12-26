@@ -128,6 +128,22 @@ describe('suggestionText', () => {
     } as SuggestionView;
     expect(suggestionText(add, name, t)).toEqual({ action: '加 3 个大的 水煮蛋', effect: '+19 克蛋白质' });
   });
+
+  it('says how much fat a fat food brings', () => {
+    setLocale('zh');
+    const add = {
+      name: 'Avocados, raw, all commercial varieties',
+      nameZh: '牛油果',
+      kind: 'add',
+      reason: 'fat',
+      foodId: 'usda-2',
+      portionId: 'p',
+      portionLabel: '1 avocado, NS as to Florida or California',
+      quantity: 0.5,
+      change: { kcal: 160.8, proteinG: 2.01, carbsG: 8.57, fatG: 14.73 },
+    } as SuggestionView;
+    expect(suggestionText(add, name, t)).toEqual({ action: '加 0.5 个 牛油果', effect: '+15 克脂肪' });
+  });
 });
 
 describe('suggestionText for a top-up', () => {

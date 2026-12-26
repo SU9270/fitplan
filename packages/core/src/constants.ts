@@ -141,6 +141,8 @@ export const MAX_SUGGESTIONS = 3;
 export const SUGGESTION_PORTION_STEP = 0.5;
 /** … and at most this many portions (three cups of rice was too much to suggest). */
 export const SUGGESTION_MAX_PORTIONS = 2;
+/** A fat food (nuts, avocado) at most once: two handfuls of nuts are already over 300 kcal. */
+export const FAT_SUGGESTION_MAX_PORTIONS = 1;
 /**
  * A short protein / staple cell is topped up from a food already in it ("one more egg") when at
  * most this many extra portions close the gap; otherwise a new food is suggested.

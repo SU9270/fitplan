@@ -48,12 +48,13 @@ glaze, like a ceramic toy food.
 |---|---|
 | 20 篇以上 | 水煮蛋、燕麦片、牛肉、鸡胸肉、三文鱼、北豆腐、嫩豆腐、红薯、牛油果 |
 | 10–19 篇 | 糙米饭、希腊酸奶、西兰花、菠菜、香蕉、杏仁、橄榄油、白米饭、全麦面包、虾、乳清蛋白粉、胡萝卜、番茄、意面、黄瓜、甜玉米、火鸡胸肉、青椒、花生酱、猪里脊、土豆、罗马生菜、白蘑菇、香菇、苹果、梨、蓝莓、牛肉末 90%瘦、西芹 |
-| 4–9 篇 | 无糖豆浆、毛豆、核桃、荞麦面、洋葱、芦笋、鸡腿肉、鲭鱼、蛋清、菜花、青豆、南瓜、橙子、罗非鱼、芒果、腰果、鳕鱼、小白菜、草莓、牛腱子、大白菜、金针菇、四季豆、木耳、全麦意面、原味酸奶 |
+| 4–9 篇 | 无糖豆浆、毛豆、核桃、荞麦面、洋葱、芦笋、鸡腿肉、鲭鱼、蛋清、菜花、青豆、南瓜、橙子、罗非鱼、芒果、腰果、鳕鱼、小白菜、草莓、牛腱子、大白菜、金针菇、四季豆、木耳、原味酸奶 |
 
 **每组的数量要是 3 的倍数**（2026-12-25 负责人定的：每行 3 个，最后一行要填满）。现在碳水 12、蛋白质 21、脂肪 6、蔬菜 21、水果 9、高纤维 6、Omega-3 6。
 
 - 为了填满，加了 4 种差一点够标准的：全麦薄饼（8 篇，中文只有 1 篇）、菠萝（5 篇，都是英文）、冬瓜和绿豆芽（各 3 篇，都是中文）
 - 一种食物可能同时在几组里（全麦薄饼在碳水和高纤维，牛油果在脂肪、水果和高纤维），加减之前先算清楚每组会变成几个。分组规则在 `packages/core/src/library.ts`
+- 馒头只有 1 篇提到，2026-12-26 负责人指定放进碳水组，换掉全麦意面（4–9 篇）：平常更常吃
 - 「我的」一组是用户自己收藏的，数量管不了
 
 次数够但没放的：
@@ -138,7 +139,7 @@ glaze, like a ceramic toy food.
 | 63 | `winter_melon.png` | 冬瓜（煮熟） | thick round cross-section slice of winter melon (wax gourd) with dark green rind, white flesh and pale seeds in the center |
 | 64 | `bean_sprouts.png` | 绿豆芽 | small heap of white mung bean sprouts with pale yellow heads |
 | 65 | `pineapple.png` | 菠萝 | pineapple with its green leafy crown |
-| 66 | `whole_wheat_pasta.png` | 全麦意面（煮熟） | small heap of cooked whole wheat penne pasta tubes, light brown with fine ridges |
+| 66 | `mantou.png` | 馒头 | pair of plain round white Chinese steamed buns (mantou), smooth soft domed tops（另加 no plate, no steamer basket） |
 | 67 | `whole_wheat_tortilla.png` | 全麦薄饼 | stack of three soft round whole wheat flour tortillas, the top one folded in half, light brown with a few darker toasted spots |
 | 68 | `yogurt.png` | 原味酸奶（低脂） | short plain clear glass jar without any label, filled to the top with smooth white plain yogurt, with a small swirl on the surface |
 
@@ -153,7 +154,7 @@ glaze, like a ceramic toy food.
 
 ## USDA 没有的食物
 
-USDA SR Legacy 里没有的中国常见食物（馒头、千张、山药、杏鲍菇、水发木耳、空心菜、油麦菜、娃娃菜、火龙果），营养数据用《中国食物成分表》，写在 `apps/api/data/cn-foods.csv`：每 100 克的热量和营养素（空着表示未知，存 NULL，不写 0）、一个份量（如 `1 medium`, 100 克）、`reference` 列写明数字出自哪个条目。`food:import` 会把它们和 USDA 食物一起导入，来源记为 `cn_fct`，食物页显示「数据来源：中国食物成分表」。`category` 填一个 USDA 分类名（馒头填 `Baked Products`），这样盘子分格和「早餐、加餐只推荐轻食」的规则把它当作同类 USDA 食物处理。这些食物排在食物库每组的最后；现在食物库里只剩木耳一种（USDA 只有干木耳，每 100 克 284 千卡，按泡发后的重量记会多算约 10 倍，所以用中国数据的「水发」，27 千卡）。
+USDA SR Legacy 里没有的中国常见食物（馒头、千张、山药、杏鲍菇、水发木耳、空心菜、油麦菜、娃娃菜、火龙果），营养数据用《中国食物成分表》，写在 `apps/api/data/cn-foods.csv`：每 100 克的热量和营养素（空着表示未知，存 NULL，不写 0）、一个份量（如 `1 medium`, 100 克）、`reference` 列写明数字出自哪个条目。`food:import` 会把它们和 USDA 食物一起导入，来源记为 `cn_fct`，食物页显示「数据来源：中国食物成分表」。`category` 填一个 USDA 分类名（馒头填 `Baked Products`），这样盘子分格和「早餐、加餐只推荐轻食」的规则把它当作同类 USDA 食物处理。这些食物排在食物库每组的最后；现在食物库里有馒头和木耳两种（USDA 只有干木耳，每 100 克 284 千卡，按泡发后的重量记会多算约 10 倍，所以用中国数据的「水发」，27 千卡）。
 
 馒头：223 千卡、蛋白质 7 克、碳水 47 克、脂肪 1.1 克（每 100 克，《中国食物成分表》馒头均值，经香港食物安全中心的营养资料核对）；膳食纤维、糖、钠没有核实，暂时为空。一个中等馒头按 100 克算。
 
@@ -165,7 +166,8 @@ USDA SR Legacy 里没有的中国常见食物（馒头、千张、山药、杏�
 
 ## 有数据但没放进图片网格的食物
 
-- **2026-12-25 精简时去掉的 41 种**：都能搜到，标准见上面「哪些食物进食物库」。馒头是负责人以前选的，这次也去掉了（只有 1 篇提到）
+- **2026-12-25 精简时去掉的 41 种**：都能搜到，标准见上面「哪些食物进食物库」。其中馒头 2026-12-26 又放回来了
+- **全麦意面**：能搜到。2026-12-26 负责人让换成馒头
 - **茅屋奶酪**：能搜到。2026-12-24 配过图，负责人看过后让从食物库去掉
 - **千张**：能搜到。2026-12-24 配过图，负责人看过后让从食物库去掉。名字容易混：很多地方叫它豆皮、豆腐皮，而中国的食物成分表里「豆腐皮」是另一种食物（豆浆表面揭起来晒干的皮，每 100 克 1720 千焦，约 411 千卡，千张是 261 千卡）。App 里搜「豆皮」「豆腐皮」得到的是千张，晒干的那种没有收录
 - **藜麦、鹰嘴豆、奇亚籽**：能搜到。原来在食物库里，2026-12-24 负责人让去掉

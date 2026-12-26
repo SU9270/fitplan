@@ -148,7 +148,19 @@ export default function FoodScreen() {
   const isCustom = detail.source === 'custom';
   const image = detail.libraryKey === null ? undefined : LIBRARY_IMAGES[detail.libraryKey];
   return (
-    <Screen>
+    <Screen
+      footer={
+        <>
+          <ErrorText message={error && failureText(error, t)} />
+          <PrimaryButton
+            title={t('food.addTo', { meal: t(`meal.${meal}`) })}
+            onPress={add}
+            busy={busy}
+            disabled={!checked.ok}
+          />
+        </>
+      }
+    >
       <ScreenHeader
         title={displayName(detail, locale)}
         subtitle={locale === 'zh' && detail.nameZh ? detail.name : undefined}
@@ -191,13 +203,6 @@ export default function FoodScreen() {
       {!isCustom ? <Per100gExtras food={detail} /> : null}
       <Text style={styles.muted}>{t(`food.source.${detail.source}`)}</Text>
 
-      <ErrorText message={error && failureText(error, t)} />
-      <PrimaryButton
-        title={t('food.addTo', { meal: t(`meal.${meal}`) })}
-        onPress={add}
-        busy={busy}
-        disabled={!checked.ok}
-      />
       {isCustom ? (
         <View style={styles.actions}>
           <TextButton

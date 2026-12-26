@@ -28,6 +28,8 @@ import {
   type QuickAddInput,
 } from '@fitplan/validators';
 import { and, asc, count, desc, eq, inArray, isNotNull, isNull, lte, notInArray, or, sql } from 'drizzle-orm';
+import { assistantFood, splitFoods, type AssistantFood } from '../assistant/food-rules';
+import { getRestrictions } from '../assistant/restrictions';
 import type { Db } from '../db/client';
 import { insertChunks } from '../db/insert-chunks';
 import { diaryEntries, foodPortions, foods } from '../db/schema';
@@ -133,12 +135,12 @@ function toView(row: EntryRow): DiaryEntryView {
   };
 }
 
-type Candidate = SuggestionCandidate & { name: string; nameZh: string | null; portionLabel: string | null };
+type Candidate = SuggestionCandidate & { name: string; nameZh: string | null; portionLabel: string | null; labels: AssistantFood };
 
 /** Foods curated as suggestions (`suggest_portion` in data/usda-zh.csv and data/cn-foods.csv), with that portion. */
 async function suggestionCandidates(db: Db): Promise<Candidate[]> {
   const rows = await db
-    .select({ food: summaryColumns, portion: { id: foodPortions.id, grams: foodPortions.grams, label: foodPortions.label } })
+    .select({ food: { ...summaryColumns, aliases: foods.aliases, contains: foods.contains }, portion: { id: foodPortions.id, grams: foodPortions.grams, label: foodPortions.label } })
     .from(foods)
     .innerJoin(foodPortions, eq(foodPortions.id, foods.suggestPortionId))
     .where(isNotNull(foods.suggestPortionId));
@@ -153,8 +155,36 @@ async function suggestionCandidates(db: Db): Promise<Candidate[]> {
       name: food.name,
       nameZh: food.nameZh,
       portionLabel: portion.label,
+      labels: assistantFood({ ...food, nameZh: food.nameZh ?? food.name }),
     };
   });
+}
+
+/** The foods logged in a meal, under the id of their entry, with what the allergy rules look at. */
+async function loggedFoods(db: Db, userId: string, date: string, meal: Meal): Promise<AssistantFood[]> {
+  const rows = await db
+    .select({
+      id: diaryEntries.id,
+      nameZh: sql<string>`coalesce(${diaryEntries.foodNameZh}, ${diaryEntries.foodName})`,
+      category: diaryEntries.foodCategory,
+      aliases: foods.aliases,
+      contains: foods.contains,
+    })
+    .from(diaryEntries)
+    .leftJoin(foods, eq(foods.id, diaryEntries.foodId))
+    .where(and(eq(diaryEntries.userId, userId), eq(diaryEntries.date, date), eq(diaryEntries.meal, meal)));
+  return rows.map(assistantFood);
+}
+
+/**
+ * Ids of the candidates and of the meal's entries that this user is allergic to or avoids, by the
+ * assistant's rules. Empty for users who never told it.
+ */
+async function avoidedIds(db: Db, userId: string, date: string, meal: Meal, candidates: readonly Candidate[]): Promise<Set<string>> {
+  const restrictions = await getRestrictions(db, userId);
+  if (restrictions === null) return new Set();
+  const logged = await loggedFoods(db, userId, date, meal);
+  return new Set(splitFoods([...candidates.map((c) => c.labels), ...logged], restrictions).removed.map((food) => food.id));
 }
 
 function describe(suggestion: Suggestion, candidates: readonly Candidate[], rows: readonly EntryRow[]): SuggestionView | null {
@@ -197,6 +227,7 @@ export async function getDiaryDay(
   if (!target || !rows.some((r) => r.meal === DAY_FEEDBACK_AFTER_MEAL)) return { ...day, feedback: null };
 
   const candidates = await suggestionCandidates(db);
+  const avoided = await avoidedIds(db, userId, date, suggestFor, candidates);
   const plate: DayPlateEntry[] = rows.map((r) => ({
     id: r.id,
     meal: r.meal,
@@ -206,8 +237,10 @@ export async function getDiaryDay(
     grams: r.grams,
     quantity: r.quantity,
     portionId: r.portionId,
+    avoided: avoided.has(r.id),
   }));
-  const suggestions = suggestDayAdjustments({ meal: suggestFor, target, entries: plate, candidates })
+  const allowed = candidates.filter((c) => !avoided.has(c.foodId));
+  const suggestions = suggestDayAdjustments({ meal: suggestFor, target, entries: plate, candidates: allowed })
     .map((s) => describe(s, candidates, rows))
     .filter((s): s is SuggestionView => s !== null);
   return {
