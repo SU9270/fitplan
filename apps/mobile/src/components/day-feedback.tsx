@@ -5,6 +5,7 @@ import { entryName } from '../diary/efficiency';
 import { feedbackItems, feedbackSummary, suggestionText, type DayFeedback as Feedback, type FeedbackTone, type SuggestionView } from '../diary/plate-view';
 import { useLocale } from '../i18n';
 import { tokens } from '../theme/tokens';
+import { ColorDot } from './color-dot';
 import { type } from './display';
 import { Perforation, Ticket, TicketSection } from './ticket';
 
@@ -61,7 +62,7 @@ export function DayFeedback({ feedback, onApply, applying }: Props) {
         onPress={() => setOpen(true)}
         style={({ pressed }) => [styles.summary, pressed && styles.pressed]}
       >
-        <View style={[styles.dot, { backgroundColor: TONE_COLORS[summary.tone] }]} />
+        <ColorDot color={TONE_COLORS[summary.tone]} />
         <Text style={styles.summaryText} numberOfLines={1}>
           {summary.text}
         </Text>
@@ -91,7 +92,7 @@ export function DayFeedback({ feedback, onApply, applying }: Props) {
         <View style={styles.tags} accessible accessibilityLiveRegion="polite">
           {items.map((item) => (
             <View key={item.text} style={styles.tag}>
-              <View style={[styles.dot, { backgroundColor: PAPER_TONE_COLORS[item.tone] }]} />
+              <ColorDot color={PAPER_TONE_COLORS[item.tone]} />
               <Text style={[styles.tagText, item.tone === 'met' && styles.tagQuiet]}>{item.text}</Text>
             </View>
           ))}
@@ -131,7 +132,6 @@ export function DayFeedback({ feedback, onApply, applying }: Props) {
   );
 }
 
-const DOT = 8;
 /** The "看建议" pill and the "应用" button. */
 const PILL_HEIGHT = 36;
 
@@ -172,11 +172,6 @@ const styles = StyleSheet.create({
   },
   pillTextPrimary: {
     color: tokens.color.onPrimary,
-  },
-  dot: {
-    width: DOT,
-    height: DOT,
-    borderRadius: DOT / 2,
   },
   ticketHead: {
     minHeight: tokens.touchTarget + tokens.space.xs,

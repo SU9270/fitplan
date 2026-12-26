@@ -5,6 +5,7 @@ import { entryName } from '../diary/efficiency';
 import { splitPlate } from '../diary/plate-view';
 import { useLocale } from '../i18n';
 import { tokens } from '../theme/tokens';
+import { ColorDot } from './color-dot';
 import { type } from './display';
 
 export const SLOT_COLORS: Record<PlateSlot, string> = {
@@ -44,7 +45,7 @@ export function MealPlate({ entries, onOpenEntry }: Props) {
               onPress={() => onOpenEntry(entry)}
               style={({ pressed }) => [styles.item, pressed && styles.pressed]}
             >
-              <View style={[styles.swatch, { backgroundColor: SLOT_COLORS[slot] }]} />
+              <ColorDot color={SLOT_COLORS[slot]} />
               <Text style={styles.itemName} numberOfLines={1}>
                 {name(entry)}
               </Text>
@@ -56,8 +57,6 @@ export function MealPlate({ entries, onOpenEntry }: Props) {
     </View>
   );
 }
-
-const SWATCH = 8;
 
 const styles = StyleSheet.create({
   foods: {
@@ -74,11 +73,6 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.6,
-  },
-  swatch: {
-    width: SWATCH,
-    height: SWATCH,
-    borderRadius: tokens.hairline,
   },
   itemName: {
     flex: 1,

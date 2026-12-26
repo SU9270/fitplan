@@ -9,6 +9,7 @@ import { getLocale, useLocale } from '../i18n';
 import { portionZh } from '../i18n/portion-zh';
 import { tokens } from '../theme/tokens';
 import { Card, CardHeader, Tile } from './card';
+import { ColorDot } from './color-dot';
 import { type } from './display';
 import { ErrorText, TextField } from './form';
 import { MACROS } from './macro-tiles';
@@ -79,7 +80,7 @@ export function AmountForm({ per100g, portions, value, onChange }: Props) {
           {MACROS.map(({ field, label, color }) => (
             <View key={field} style={styles.macro}>
               <View style={styles.macroLabelRow}>
-                <View style={[styles.swatch, { backgroundColor: color }]} />
+                <ColorDot color={color} />
                 <Text style={styles.macroLabel}>{t(label)}</Text>
               </View>
               <Text style={[type.num, styles.macroValue]}>{gramsText(eaten?.[field] ?? null, t)}</Text>
@@ -172,8 +173,6 @@ function Chip({ label, selected, onPress }: { label: string; selected: boolean; 
   );
 }
 
-const SWATCH = 8;
-
 const styles = StyleSheet.create({
   container: {
     gap: tokens.space.md,
@@ -248,11 +247,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: tokens.space.xs + tokens.hairline,
-  },
-  swatch: {
-    width: SWATCH,
-    height: SWATCH,
-    borderRadius: tokens.hairline,
   },
   macroLabel: {
     color: tokens.color.textSecondary,
