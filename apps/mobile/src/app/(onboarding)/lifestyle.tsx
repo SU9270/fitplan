@@ -2,7 +2,6 @@ import type { ActivityLevel } from '@fitplan/core';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { ErrorText } from '../../components/form';
 import { OptionCard, OptionGroup } from '../../components/option-card';
 import { ChipRow } from '../../components/segmented-control';
 import { StepLayout } from '../../components/step-layout';
@@ -10,7 +9,7 @@ import { useLocale } from '../../i18n';
 import { useOnboarding } from '../../onboarding/draft';
 import type { TrainingExperience } from '../../onboarding/draft-model';
 import { computePreview } from '../../onboarding/preview';
-import { hasErrors, lifestyleErrors } from '../../onboarding/validation';
+import { firstError, lifestyleErrors } from '../../onboarding/validation';
 import { oneLine, tokens } from '../../theme/tokens';
 
 const ACTIVITY_LEVELS = [1, 2, 3, 4, 5] as const satisfies readonly ActivityLevel[];
@@ -22,15 +21,11 @@ export default function Lifestyle() {
   const { draft, updateDraft } = useOnboarding();
   const [attempted, setAttempted] = useState(false);
 
-  const errors = lifestyleErrors(draft);
-  const show = (key: keyof typeof errors) => {
-    const message = attempted ? errors[key] : undefined;
-    return message ? t(message) : null;
-  };
+  const error = firstError(lifestyleErrors(draft));
 
   function next() {
     setAttempted(true);
-    if (!hasErrors(errors)) router.push('/health');
+    if (!error) router.push('/health');
   }
 
   return (
@@ -41,6 +36,7 @@ export default function Lifestyle() {
       preview={computePreview(draft)}
       onBack={() => router.back()}
       onNext={next}
+      error={attempted && error ? t(error) : null}
     >
       <View style={styles.group}>
         <Text style={styles.label}>{t('onboarding.activity.label')}</Text>
@@ -55,7 +51,6 @@ export default function Lifestyle() {
             />
           ))}
         </OptionGroup>
-        <ErrorText message={show('activity')} />
       </View>
 
       <View style={styles.group}>
@@ -70,7 +65,6 @@ export default function Lifestyle() {
           }))}
           onChange={(n) => updateDraft((d) => ({ ...d, trainingDaysPerWeek: n }))}
         />
-        <ErrorText message={show('days')} />
       </View>
 
       <View style={styles.group}>
@@ -86,7 +80,6 @@ export default function Lifestyle() {
             />
           ))}
         </OptionGroup>
-        <ErrorText message={show('experience')} />
       </View>
     </StepLayout>
   );

@@ -38,7 +38,7 @@ export default function Goal() {
       subtitle={t('onboarding.goal.subtitle')}
       preview={computePreview(draft)}
       onNext={() => router.push('/basics')}
-      footer={
+      leave={
         editing ? (
           <TextButton tone="quiet" title={t('onboarding.cancelEdit')} onPress={() => router.back()} />
         ) : (

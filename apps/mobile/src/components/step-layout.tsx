@@ -4,7 +4,7 @@ import { useLocale } from '../i18n';
 import type { Preview } from '../onboarding/preview';
 import { paragraph, tokens } from '../theme/tokens';
 import { Title } from './display';
-import { PrimaryButton, TextButton } from './form';
+import { ErrorText, PrimaryButton, TextButton } from './form';
 import { LanguageSwitch } from './language-switch';
 import { PreviewStrip } from './preview-strip';
 import { Group, Screen } from './screen';
@@ -17,17 +17,22 @@ type Props = {
   title: string;
   subtitle: string;
   children: ReactNode;
-  /** Local estimate shown above the buttons; `null` hides it. */
+  /** Local estimate shown at the end of the page; `null` hides it. */
   preview: Preview | null;
   onBack?: () => void;
   onNext: () => void;
   nextTitle?: string;
   nextBusy?: boolean;
-  /** Extra content under the buttons (e.g. sign out on the first step). */
-  footer?: ReactNode;
+  /** Why the step cannot go on. It sits above the button, so it is seen wherever the page is scrolled. */
+  error?: string | null;
+  /** The quiet button at the end of the first step (sign out or cancel), which has no step to go back to. */
+  leave?: ReactNode;
 };
 
-/** Shared frame of the four questionnaire steps: progress, title, content, preview, navigation. */
+/**
+ * Shared frame of the four questionnaire steps: progress, title, content and preview scroll; the button to the
+ * next step stays at the bottom of the screen.
+ */
 export function StepLayout({
   step,
   title,
@@ -38,11 +43,19 @@ export function StepLayout({
   onNext,
   nextTitle,
   nextBusy,
-  footer,
+  error = null,
+  leave,
 }: Props) {
   const { t } = useLocale();
   return (
-    <Screen>
+    <Screen
+      footer={
+        <>
+          <ErrorText message={error} />
+          <PrimaryButton title={nextTitle ?? t('onboarding.next')} onPress={onNext} busy={nextBusy} />
+        </>
+      }
+    >
       <View style={styles.topRow}>
         <View style={styles.progress}>
           <StepProgress step={step} total={ONBOARDING_STEPS} />
@@ -58,9 +71,8 @@ export function StepLayout({
         <PreviewStrip preview={preview} />
         <Group>
           <Text style={styles.disclaimer}>{t('onboarding.disclaimer')}</Text>
-          <PrimaryButton title={nextTitle ?? t('onboarding.next')} onPress={onNext} busy={nextBusy} />
           {onBack ? <TextButton tone="quiet" title={t('onboarding.back')} onPress={onBack} disabled={nextBusy} /> : null}
-          {footer}
+          {leave}
         </Group>
       </View>
     </Screen>
@@ -79,8 +91,7 @@ const styles = StyleSheet.create({
   heading: {
     gap: tokens.space.xs,
   },
-  // One form, so its questions are closer than the parts of other pages. On the first step this also
-  // keeps the top of the button in view, which shows that the page goes on.
+  // One form, so its questions are closer than the parts of other pages.
   questions: {
     gap: tokens.space.lg,
   },

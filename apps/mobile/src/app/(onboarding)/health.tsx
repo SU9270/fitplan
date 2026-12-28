@@ -3,7 +3,6 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { CheckRow } from '../../components/check-row';
-import { ErrorText } from '../../components/form';
 import { StepLayout } from '../../components/step-layout';
 import { useLocale } from '../../i18n';
 import { useOnboarding } from '../../onboarding/draft';
@@ -19,6 +18,7 @@ export default function Health() {
   const { draft, updateDraft } = useOnboarding();
   const { submit, busy, error } = useSubmitProfile();
   const [attempted, setAttempted] = useState(false);
+  const problem = attempted && !draft.consent ? 'onboarding.consent.required' : error;
 
   async function next() {
     setAttempted(true);
@@ -37,6 +37,7 @@ export default function Health() {
       onNext={() => void next()}
       nextTitle={t('onboarding.health.submit')}
       nextBusy={busy}
+      error={problem && t(problem)}
     >
       <View style={styles.group}>
         {HEALTH_FLAGS.map((flag) => (
@@ -56,9 +57,7 @@ export default function Health() {
           checked={draft.consent}
           onChange={(consent) => updateDraft((d) => ({ ...d, consent }))}
         />
-        <ErrorText message={attempted && !draft.consent ? t('onboarding.consent.required') : null} />
       </View>
-      <ErrorText message={error && t(error)} />
     </StepLayout>
   );
 }
