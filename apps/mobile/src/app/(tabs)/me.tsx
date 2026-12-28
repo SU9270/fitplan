@@ -12,7 +12,7 @@ import { kicker, useLocale, type MessageKey } from '../../i18n';
 import { useGate } from '../../lib/gate';
 import { useOnboarding } from '../../onboarding/draft';
 import { useMe } from '../../profile/use-me';
-import { tokens } from '../../theme/tokens';
+import { headline, oneLine, tokens } from '../../theme/tokens';
 
 /**
  * Me tab: the member card (name, daily target, body facts), three logging numbers, the ways to the
@@ -128,10 +128,10 @@ const styles = StyleSheet.create({
   },
   statValue: {
     color: tokens.color.text,
-    fontSize: tokens.fontSize.title,
+    ...headline(tokens.fontSize.title),
   },
   statLabel: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption - 1,
+    ...oneLine(tokens.fontSize.caption - 1),
   },
 });

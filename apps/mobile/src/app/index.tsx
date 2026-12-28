@@ -5,7 +5,7 @@ import { useLocale } from '../i18n';
 import { authClient } from '../lib/auth-client';
 import { useGate } from '../lib/gate';
 import { reasonText } from '../lib/request';
-import { tokens } from '../theme/tokens';
+import { oneLine, paragraph, tokens } from '../theme/tokens';
 
 /** Entry route: redirects according to the gate, or shows loading / a retryable error. */
 export default function Index() {
@@ -49,12 +49,12 @@ const styles = StyleSheet.create({
   text: {
     textAlign: 'center',
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.body,
+    ...paragraph(tokens.fontSize.body),
   },
   title: {
     textAlign: 'center',
     color: tokens.color.text,
-    fontSize: tokens.fontSize.subtitle,
+    ...oneLine(tokens.fontSize.subtitle),
     fontWeight: tokens.fontWeight.semibold,
   },
 });

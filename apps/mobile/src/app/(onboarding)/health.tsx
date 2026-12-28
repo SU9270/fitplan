@@ -9,7 +9,7 @@ import { useLocale } from '../../i18n';
 import { useOnboarding } from '../../onboarding/draft';
 import { computePreview } from '../../onboarding/preview';
 import { useSubmitProfile } from '../../onboarding/use-submit';
-import { tokens } from '../../theme/tokens';
+import { oneLine, tokens } from '../../theme/tokens';
 
 // Pregnancy / nursing is no longer asked (product decision 2026-11-03; see the foundation spec, section 4.3).
 const HEALTH_FLAGS = ['eatingDisorderHistory', 'medicalDiet'] as const satisfies readonly (keyof HealthFlags)[];
@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
   },
   label: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...oneLine(tokens.fontSize.caption),
     fontWeight: tokens.fontWeight.semibold,
   },
 });

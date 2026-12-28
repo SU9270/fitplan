@@ -10,6 +10,7 @@ import type { MeData } from '../profile/use-me';
 import { tokens } from '../theme/tokens';
 import { ErrorText, TextButton } from './form';
 import { Panel, PanelSetting } from './panel';
+import { Group } from './screen';
 import { SegmentedControl } from './segmented-control';
 import { Toggle } from './toggle';
 
@@ -53,44 +54,46 @@ export function SettingsPanel({ me }: { me: MeData }) {
 
   return (
     <>
-      <Panel>
-        <PanelSetting title={t('lang.label')}>
-          <SegmentedControl
-            compact
-            label={t('lang.label')}
-            value={locale}
-            options={LOCALES.map((l) => ({ value: l, label: t(`lang.${l}`) }))}
-            onChange={(l) => void saveSettings({ locale: l })}
-          />
-        </PanelSetting>
-        {saved ? (
-          <PanelSetting title={t('profile.units')}>
+      <Group>
+        <Panel>
+          <PanelSetting title={t('lang.label')}>
             <SegmentedControl
               compact
-              label={t('profile.units')}
-              value={saved.unitSystem}
-              options={UNITS.map((u) => ({
-                value: u,
-                label: t(`profile.units.${u}.short`),
-                accessibilityLabel: t(`profile.units.${u}`),
-              }))}
-              onChange={(u) => void saveSettings({ unitSystem: u })}
+              label={t('lang.label')}
+              value={locale}
+              options={LOCALES.map((l) => ({ value: l, label: t(`lang.${l}`) }))}
+              onChange={(l) => void saveSettings({ locale: l })}
             />
           </PanelSetting>
-        ) : null}
-        {photos.state === 'ready' && photos.data.available ? (
-          <PanelSetting title={t('photo.setting')}>
-            <Toggle label={t('photo.setting')} on={photos.data.consented} onChange={switchPhotos} />
-          </PanelSetting>
-        ) : null}
-        {/* Whoever has agreed can always take it back, also when there is no chat for them now. */}
-        {assistant.state === 'ready' && (assistant.data.consented || (assistant.data.available && !assistant.data.helpOnly)) ? (
-          <PanelSetting title={t('assistant.setting')}>
-            <Toggle label={t('assistant.setting')} on={assistant.data.consented} onChange={switchAssistant} />
-          </PanelSetting>
-        ) : null}
-      </Panel>
-      <ErrorText message={settingsError && failureText(settingsError, t)} />
+          {saved ? (
+            <PanelSetting title={t('profile.units')}>
+              <SegmentedControl
+                compact
+                label={t('profile.units')}
+                value={saved.unitSystem}
+                options={UNITS.map((u) => ({
+                  value: u,
+                  label: t(`profile.units.${u}.short`),
+                  accessibilityLabel: t(`profile.units.${u}`),
+                }))}
+                onChange={(u) => void saveSettings({ unitSystem: u })}
+              />
+            </PanelSetting>
+          ) : null}
+          {photos.state === 'ready' && photos.data.available ? (
+            <PanelSetting title={t('photo.setting')}>
+              <Toggle label={t('photo.setting')} on={photos.data.consented} onChange={switchPhotos} />
+            </PanelSetting>
+          ) : null}
+          {/* Whoever has agreed can always take it back, also when there is no chat for them now. */}
+          {assistant.state === 'ready' && (assistant.data.consented || (assistant.data.available && !assistant.data.helpOnly)) ? (
+            <PanelSetting title={t('assistant.setting')}>
+              <Toggle label={t('assistant.setting')} on={assistant.data.consented} onChange={switchAssistant} />
+            </PanelSetting>
+          ) : null}
+        </Panel>
+        <ErrorText message={settingsError && failureText(settingsError, t)} />
+      </Group>
       <View style={styles.ways}>
         <TextButton tone="quiet" title={t('auth.signOut')} onPress={() => void signOut()} />
         <TextButton tone="quiet" title={t('account.delete.title')} onPress={() => router.push('/delete-account')} />

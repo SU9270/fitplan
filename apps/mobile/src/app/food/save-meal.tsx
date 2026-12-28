@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Card, Tile } from '../../components/card';
 import { ErrorText, PrimaryButton, TextField } from '../../components/form';
-import { Screen } from '../../components/screen';
+import { Group, Screen } from '../../components/screen';
 import { ScreenHeader } from '../../components/screen-header';
 import { localDate } from '../../diary/dates';
 import { defaultTemplateName, entryName } from '../../diary/efficiency';
@@ -50,8 +50,10 @@ export default function SaveMeal() {
           <TextField label={t('templates.save.name')} value={name} onChangeText={setName} maxLength={80} autoFocus />
         </Tile>
       </Card>
-      <ErrorText message={error && failureText(error, t)} />
-      <PrimaryButton title={t('common.save')} onPress={save} busy={busy} disabled={name.trim() === ''} />
+      <Group>
+        <ErrorText message={error && failureText(error, t)} />
+        <PrimaryButton title={t('common.save')} onPress={save} busy={busy} disabled={name.trim() === ''} />
+      </Group>
     </Screen>
   );
 }

@@ -7,7 +7,7 @@ import { displayName } from '../diary/display';
 import { amountSummary } from '../diary/plate-view';
 import { useLocale } from '../i18n';
 import type { ReviewRow, RowAmount } from '../photo/review';
-import { tokens } from '../theme/tokens';
+import { oneLine, tokens } from '../theme/tokens';
 import { AmountFields } from './amount-form';
 import { Card } from './card';
 import { type } from './display';
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   },
   name: {
     color: tokens.color.text,
-    fontSize: tokens.fontSize.subtitle,
+    ...oneLine(tokens.fontSize.subtitle),
     fontWeight: tokens.fontWeight.bold,
   },
   nameText: {
@@ -121,12 +121,12 @@ const styles = StyleSheet.create({
   missing: {
     flex: 1,
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.body,
+    ...oneLine(tokens.fontSize.body),
     fontWeight: tokens.fontWeight.medium,
   },
   kcal: {
     color: tokens.color.text,
-    fontSize: tokens.fontSize.body,
+    ...oneLine(tokens.fontSize.body),
   },
   toggle: {
     // Still a full target when an unfinished amount leaves only the arrow.

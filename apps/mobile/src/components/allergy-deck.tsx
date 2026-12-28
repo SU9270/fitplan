@@ -5,7 +5,7 @@ import { AccessibilityInfo, Animated, Easing, Image, PanResponder, Pressable, St
 import { ALLERGEN_IMAGES } from '../assistant/allergen-images';
 import { swipe } from '../assistant/allergy-cards';
 import { useLocale } from '../i18n';
-import { tokens } from '../theme/tokens';
+import { headline, oneLine, tokens } from '../theme/tokens';
 import { Title, type } from './display';
 
 type Props = {
@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
     top: tokens.space.lg,
     left: tokens.space.xl,
     color: tokens.color.onPaperSecondary,
-    fontSize: tokens.fontSize.subtitle,
+    ...oneLine(tokens.fontSize.subtitle),
   },
   picture: {
     flexShrink: 1,
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
     transform: [{ rotate: '-10deg' }],
   },
   stampText: {
-    fontSize: tokens.fontSize.display,
+    ...headline(tokens.fontSize.display),
     fontWeight: tokens.fontWeight.heavy,
   },
   stampAvoidText: {
@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
   },
   answerText: {
     color: tokens.color.text,
-    fontSize: tokens.fontSize.subtitle,
+    ...oneLine(tokens.fontSize.subtitle),
     fontWeight: tokens.fontWeight.bold,
   },
 });

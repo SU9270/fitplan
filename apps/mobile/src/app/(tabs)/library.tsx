@@ -17,7 +17,7 @@ import { LIBRARY_IMAGES } from '../../library/images';
 import { groupValue, mealAt, shortName } from '../../library/library-view';
 import { api } from '../../lib/api';
 import { callJson, failureText, type Failure } from '../../lib/request';
-import { tokens } from '../../theme/tokens';
+import { oneLine, paragraph, tokens } from '../../theme/tokens';
 
 type LibraryFood = InferResponseType<typeof api.api.foods.library.$get, 200>['foods'][number];
 type Loaded =
@@ -69,38 +69,39 @@ export default function Library() {
 
   return (
     <Screen inTabs overlay={tab === 'mine' && notice ? <MyLibraryNoticeLine notice={notice} /> : null}>
-      <View style={styles.heading}>
-        <Kicker>{kicker('library.title')}</Kicker>
-        <Title numberOfLines={1}>{t('library.title')}</Title>
-        {/* "我的" shows amounts, not per-100 g values, so it has its own line. */}
-        <Text style={styles.caption}>{t(tab === 'mine' ? 'library.about.mine' : 'library.subtitle')}</Text>
+      <View style={styles.top}>
+        <View style={styles.heading}>
+          <Kicker>{kicker('library.title')}</Kicker>
+          <Title numberOfLines={1}>{t('library.title')}</Title>
+          {/* "我的" shows amounts, not per-100 g values, so it has its own line. */}
+          <Text style={styles.caption}>{t(tab === 'mine' ? 'library.about.mine' : 'library.subtitle')}</Text>
+        </View>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          accessibilityRole="tablist"
+          accessibilityLabel={t('library.groups')}
+          contentContainerStyle={styles.chips}
+        >
+          {LIBRARY_TABS.map((g) => {
+            const selected = g === tab;
+            return (
+              <Pressable
+                key={g}
+                accessibilityRole="tab"
+                accessibilityState={{ selected }}
+                onPress={() => {
+                  setTab(g);
+                  setNotice(null);
+                }}
+                style={[styles.chip, selected && styles.chipSelected]}
+              >
+                <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{t(`library.group.${g}`)}</Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
       </View>
-
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        accessibilityRole="tablist"
-        accessibilityLabel={t('library.groups')}
-        contentContainerStyle={styles.chips}
-      >
-        {LIBRARY_TABS.map((g) => {
-          const selected = g === tab;
-          return (
-            <Pressable
-              key={g}
-              accessibilityRole="tab"
-              accessibilityState={{ selected }}
-              onPress={() => {
-                setTab(g);
-                setNotice(null);
-              }}
-              style={[styles.chip, selected && styles.chipSelected]}
-            >
-              <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{t(`library.group.${g}`)}</Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
 
       {loaded.state === 'loading' ? (
         <ActivityIndicator color={tokens.color.primary} accessibilityLabel={t('gate.loading')} />
@@ -160,17 +161,21 @@ function FoodTile({ food, group, width }: { food: LibraryFood; group: LibraryGro
 }
 
 const styles = StyleSheet.create({
+  // The groups belong to the page's title, so they are closer to it than to the foods.
+  top: {
+    gap: tokens.space.lg,
+  },
   heading: {
     gap: tokens.hairline,
   },
   caption: {
     marginTop: tokens.hairline,
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.label,
+    ...paragraph(tokens.fontSize.label),
   },
   muted: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.body,
+    ...paragraph(tokens.fontSize.body),
     textAlign: 'center',
   },
   chips: {
@@ -192,7 +197,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     color: tokens.color.text,
-    fontSize: tokens.fontSize.label,
+    ...oneLine(tokens.fontSize.label),
     fontWeight: tokens.fontWeight.medium,
   },
   chipTextSelected: {

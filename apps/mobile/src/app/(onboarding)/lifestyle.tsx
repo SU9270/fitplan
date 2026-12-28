@@ -11,7 +11,7 @@ import { useOnboarding } from '../../onboarding/draft';
 import type { TrainingExperience } from '../../onboarding/draft-model';
 import { computePreview } from '../../onboarding/preview';
 import { hasErrors, lifestyleErrors } from '../../onboarding/validation';
-import { tokens } from '../../theme/tokens';
+import { oneLine, tokens } from '../../theme/tokens';
 
 const ACTIVITY_LEVELS = [1, 2, 3, 4, 5] as const satisfies readonly ActivityLevel[];
 const EXPERIENCES = ['beginner', 'intermediate', 'advanced'] as const satisfies readonly TrainingExperience[];
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
   },
   label: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...oneLine(tokens.fontSize.caption),
     fontWeight: tokens.fontWeight.semibold,
   },
 });

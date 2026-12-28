@@ -3,8 +3,11 @@ import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocale } from '../i18n';
-import { tokens } from '../theme/tokens';
+import { paragraph, tokens } from '../theme/tokens';
 import { Title } from './display';
+
+/** A title longer than this (an English USDA name) would shrink to fit two large lines, and its line height does not shrink with it. */
+const LONG_TITLE = 36;
 
 type Props = {
   title: string;
@@ -19,7 +22,7 @@ type Props = {
 export function ScreenHeader({ title, subtitle, right, hero }: Props) {
   const { t } = useLocale();
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, title === '' && styles.untitled]}>
       <View style={styles.bar}>
         <Pressable
           accessibilityRole="button"
@@ -35,7 +38,13 @@ export function ScreenHeader({ title, subtitle, right, hero }: Props) {
       {hero}
       {title !== '' ? (
         <View style={styles.texts}>
-          <Title size="display">{title}</Title>
+          {title.length > LONG_TITLE ? (
+            <Title size="title" numberOfLines={3}>
+              {title}
+            </Title>
+          ) : (
+            <Title size="display">{title}</Title>
+          )}
           {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
         </View>
       ) : null}
@@ -46,6 +55,10 @@ export function ScreenHeader({ title, subtitle, right, hero }: Props) {
 const styles = StyleSheet.create({
   container: {
     gap: tokens.space.lg,
+  },
+  // The page brings its own title: as far under the button as the title here.
+  untitled: {
+    marginBottom: tokens.space.lg - tokens.gap.section,
   },
   bar: {
     flexDirection: 'row',
@@ -71,6 +84,6 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.label,
+    ...paragraph(tokens.fontSize.label),
   },
 });

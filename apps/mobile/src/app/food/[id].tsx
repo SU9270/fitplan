@@ -8,7 +8,7 @@ import { ColorDot } from '../../components/color-dot';
 import { ErrorText, PrimaryButton, TextButton } from '../../components/form';
 import { InfoRow } from '../../components/info-row';
 import { SLOT_COLORS } from '../../components/meal-plate';
-import { Screen } from '../../components/screen';
+import { Group, Screen } from '../../components/screen';
 import { ScreenHeader } from '../../components/screen-header';
 import { checkAmount, formatNumber } from '../../diary/amount';
 import type { FoodDetail } from '../../diary/api-types';
@@ -20,7 +20,7 @@ import { LIBRARY_IMAGES } from '../../library/images';
 import { api } from '../../lib/api';
 import { call, callJson, failureText, type Failure } from '../../lib/request';
 import { createInFlightGuard } from '../../lib/in-flight';
-import { tokens } from '../../theme/tokens';
+import { oneLine, paragraph, tokens } from '../../theme/tokens';
 
 type FoodState = { state: 'loading' } | { state: 'error'; failure: Failure | null } | { state: 'ready'; food: FoodDetail };
 
@@ -201,8 +201,10 @@ export default function FoodScreen() {
 
       <AmountForm per100g={detail.per100g} portions={detail.portions} value={amount} onChange={setAmount} />
 
-      {!isCustom ? <Per100gExtras food={detail} /> : null}
-      <Text style={styles.muted}>{t(`food.source.${detail.source}`)}</Text>
+      <Group>
+        {!isCustom ? <Per100gExtras food={detail} /> : null}
+        <Text style={styles.muted}>{t(`food.source.${detail.source}`)}</Text>
+      </Group>
 
       {isCustom ? (
         <View style={styles.actions}>
@@ -271,12 +273,12 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radius.sm,
     backgroundColor: tokens.color.onPrimary,
     color: tokens.color.primary,
-    fontSize: tokens.fontSize.caption - 1,
+    ...oneLine(tokens.fontSize.caption - 1),
     fontWeight: tokens.fontWeight.heavy,
   },
   muted: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...paragraph(tokens.fontSize.caption),
   },
   actions: {
     gap: tokens.space.xs,
@@ -298,7 +300,7 @@ const styles = StyleSheet.create({
   },
   favoriteText: {
     color: tokens.color.text,
-    fontSize: tokens.fontSize.label,
+    ...oneLine(tokens.fontSize.label),
     fontWeight: tokens.fontWeight.bold,
   },
   favoriteTextOn: {

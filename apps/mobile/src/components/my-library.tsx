@@ -13,7 +13,7 @@ import { mealAt } from '../library/library-view';
 import { api } from '../lib/api';
 import { call, failureText, type CallResponse, type Failure } from '../lib/request';
 import { withJson } from '../lib/with-json';
-import { tokens } from '../theme/tokens';
+import { oneLine, paragraph, tokens } from '../theme/tokens';
 import { Card, CardHeader } from './card';
 import { type } from './display';
 import { ErrorText } from './form';
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
   },
   initial: {
     color: tokens.color.onPrimary,
-    fontSize: tokens.fontSize.title,
+    ...oneLine(tokens.fontSize.title),
     fontWeight: tokens.fontWeight.semibold,
   },
   plateEmpty: {
@@ -297,7 +297,7 @@ const styles = StyleSheet.create({
   },
   mealValue: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...oneLine(tokens.fontSize.caption),
   },
   mealTexts: {
     flex: 1,
@@ -305,7 +305,7 @@ const styles = StyleSheet.create({
   },
   mealTitle: {
     color: tokens.color.text,
-    fontSize: tokens.fontSize.body,
+    ...oneLine(tokens.fontSize.body),
     fontWeight: tokens.fontWeight.medium,
   },
   add: {
@@ -337,12 +337,12 @@ const styles = StyleSheet.create({
   noticeText: {
     flex: 1,
     color: tokens.color.text,
-    fontSize: tokens.fontSize.label,
+    ...oneLine(tokens.fontSize.label),
     fontWeight: tokens.fontWeight.medium,
   },
   muted: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.body,
+    ...paragraph(tokens.fontSize.body),
     textAlign: 'center',
   },
 });

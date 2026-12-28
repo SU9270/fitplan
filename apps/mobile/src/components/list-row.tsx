@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { tokens } from '../theme/tokens';
+import { oneLine, tokens } from '../theme/tokens';
 import { type } from './display';
 
 type Props = {
@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
   title: {
     flexShrink: 1,
     color: tokens.color.text,
-    fontSize: tokens.fontSize.body,
+    ...oneLine(tokens.fontSize.body),
     fontWeight: tokens.fontWeight.medium,
   },
   badge: {
@@ -78,15 +78,15 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radius.sm,
     backgroundColor: tokens.color.primarySoft,
     color: tokens.color.primary,
-    fontSize: tokens.fontSize.caption,
+    ...oneLine(tokens.fontSize.caption),
     fontWeight: tokens.fontWeight.medium,
   },
   subtitle: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...oneLine(tokens.fontSize.caption),
   },
   value: {
     color: tokens.color.text,
-    fontSize: tokens.fontSize.label,
+    ...oneLine(tokens.fontSize.label),
   },
 });

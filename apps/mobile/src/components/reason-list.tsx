@@ -2,7 +2,7 @@ import type { GuardrailReason } from '@fitplan/core';
 import { StyleSheet, Text, View } from 'react-native';
 import { reasonMessageKey } from '../onboarding/reasons';
 import { useLocale } from '../i18n';
-import { tokens } from '../theme/tokens';
+import { paragraph, tokens } from '../theme/tokens';
 
 type Props = {
   reasons: readonly GuardrailReason[];
@@ -36,14 +36,12 @@ const styles = StyleSheet.create({
   },
   bullet: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.label,
-    lineHeight: tokens.fontSize.label * 1.5,
+    ...paragraph(tokens.fontSize.label),
   },
   text: {
     flex: 1,
     color: tokens.color.text,
-    fontSize: tokens.fontSize.label,
-    lineHeight: tokens.fontSize.label * 1.5,
+    ...paragraph(tokens.fontSize.label),
   },
   bulletPaper: {
     color: tokens.color.onPaperSecondary,

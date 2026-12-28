@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { tokens } from '../theme/tokens';
+import { oneLine, tokens } from '../theme/tokens';
 
 const COLUMNS = 3;
 
@@ -72,12 +72,12 @@ export const tileStyles = StyleSheet.create({
   name: {
     paddingHorizontal: tokens.space.xs,
     color: tokens.color.text,
-    fontSize: tokens.fontSize.label,
+    ...oneLine(tokens.fontSize.label),
     fontWeight: tokens.fontWeight.bold,
   },
   value: {
     paddingHorizontal: tokens.space.xs,
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption - 1,
+    ...oneLine(tokens.fontSize.caption - 1),
   },
 });

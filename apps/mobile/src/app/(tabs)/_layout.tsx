@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocale } from '../../i18n';
-import { tokens } from '../../theme/tokens';
+import { oneLine, tokens } from '../../theme/tokens';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
   },
   label: {
     marginTop: tokens.space.xs,
-    fontSize: tokens.fontSize.micro,
+    ...oneLine(tokens.fontSize.micro),
     fontWeight: tokens.fontWeight.bold,
   },
 });

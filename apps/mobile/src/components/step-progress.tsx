@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { useLocale } from '../i18n';
-import { tokens } from '../theme/tokens';
+import { oneLine, tokens } from '../theme/tokens';
 import { type } from './display';
 
 /** Segmented progress bar for the questionnaire ("第 2 / 4 步"). */
@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
   },
   label: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...oneLine(tokens.fontSize.caption),
   },
   bar: {
     flexDirection: 'row',

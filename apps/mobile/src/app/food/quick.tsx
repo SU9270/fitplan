@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Card, Tile } from '../../components/card';
 import { ErrorText, PrimaryButton, TextField } from '../../components/form';
-import { Screen } from '../../components/screen';
+import { Group, Screen } from '../../components/screen';
 import { ScreenHeader } from '../../components/screen-header';
 import { localDate } from '../../diary/dates';
 import { EMPTY_QUICK_FORM, toQuickAddInput, type QuickFormField, type QuickFormValues } from '../../diary/efficiency';
@@ -67,8 +67,10 @@ export default function QuickAdd() {
           </Tile>
         ))}
       </Card>
-      <ErrorText message={error && failureText(error, t)} />
-      <PrimaryButton title={t('food.addTo', { meal: t(`meal.${meal}`) })} onPress={save} busy={busy} />
+      <Group>
+        <ErrorText message={error && failureText(error, t)} />
+        <PrimaryButton title={t('food.addTo', { meal: t(`meal.${meal}`) })} onPress={save} busy={busy} />
+      </Group>
     </Screen>
   );
 }

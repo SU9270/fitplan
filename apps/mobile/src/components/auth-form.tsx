@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocale } from '../i18n';
-import { tokens } from '../theme/tokens';
+import { headline, oneLine, tokens } from '../theme/tokens';
 import { type } from './display';
 import { Egg } from './egg';
 import { TextField } from './form';
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
   },
   brand: {
     color: tokens.color.text,
-    fontSize: tokens.fontSize.body,
+    ...oneLine(tokens.fontSize.body),
     letterSpacing: 0.6,
   },
   above: {
@@ -122,8 +122,7 @@ const styles = StyleSheet.create({
   title: {
     marginBottom: tokens.space.sm,
     color: tokens.color.text,
-    fontSize: tokens.fontSize.title + 4,
-    lineHeight: (tokens.fontSize.title + 4) * 1.3,
+    ...headline(tokens.fontSize.title + 4),
     fontWeight: tokens.fontWeight.semibold,
   },
   link: {
@@ -137,7 +136,7 @@ const styles = StyleSheet.create({
   },
   linkText: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.label + 1,
+    ...oneLine(tokens.fontSize.label + 1),
     textAlign: 'center',
   },
   linkAction: {

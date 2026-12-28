@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { tokens } from '../theme/tokens';
+import { paragraph, tokens } from '../theme/tokens';
 
 type Props = {
   label: string;
@@ -61,7 +61,6 @@ const styles = StyleSheet.create({
   label: {
     flex: 1,
     color: tokens.color.text,
-    fontSize: tokens.fontSize.label + 1,
-    lineHeight: (tokens.fontSize.label + 1) * 1.4,
+    ...paragraph(tokens.fontSize.label + 1),
   },
 });

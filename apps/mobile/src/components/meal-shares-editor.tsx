@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { shareTotal, stepShare } from '../diary/plate-view';
 import { useLocale } from '../i18n';
-import { tokens } from '../theme/tokens';
+import { oneLine, paragraph, tokens } from '../theme/tokens';
 import { type } from './display';
 import { ErrorText, SoftButton } from './form';
 
@@ -94,12 +94,12 @@ const styles = StyleSheet.create({
   },
   label: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...oneLine(tokens.fontSize.caption),
     fontWeight: tokens.fontWeight.semibold,
   },
   hint: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...paragraph(tokens.fontSize.caption),
   },
   row: {
     flexDirection: 'row',
@@ -109,13 +109,13 @@ const styles = StyleSheet.create({
   meal: {
     flex: 1,
     color: tokens.color.text,
-    fontSize: tokens.fontSize.body,
+    ...oneLine(tokens.fontSize.body),
   },
   value: {
     minWidth: tokens.touchTarget,
     textAlign: 'center',
     color: tokens.color.text,
-    fontSize: tokens.fontSize.body,
+    ...oneLine(tokens.fontSize.body),
   },
   step: {
     width: STEP,
@@ -130,11 +130,11 @@ const styles = StyleSheet.create({
   },
   stepText: {
     color: tokens.color.text,
-    fontSize: tokens.fontSize.subtitle,
+    ...oneLine(tokens.fontSize.subtitle),
   },
   total: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.label,
+    ...oneLine(tokens.fontSize.label),
     textAlign: 'right',
   },
   totalOff: {

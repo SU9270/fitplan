@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Children, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { tokens } from '../theme/tokens';
+import { oneLine, tokens } from '../theme/tokens';
 
 /** One raised block of rows with a hairline between them (the Me page). Empty children take no row. */
 export function Panel({ children }: { children: ReactNode }) {
@@ -89,11 +89,11 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     flexShrink: 1,
     color: tokens.color.text,
-    fontSize: tokens.fontSize.body,
+    ...oneLine(tokens.fontSize.body),
     fontWeight: tokens.fontWeight.medium,
   },
   value: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.label,
+    ...oneLine(tokens.fontSize.label),
   },
 });

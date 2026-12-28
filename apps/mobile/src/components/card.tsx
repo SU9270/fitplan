@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { tokens } from '../theme/tokens';
+import { headline, oneLine, paragraph, tokens } from '../theme/tokens';
 import { Kicker, Title, type } from './display';
 
 /**
@@ -93,11 +93,11 @@ const styles = StyleSheet.create({
   },
   headerTexts: {
     flex: 1,
-    gap: tokens.hairline,
+    gap: tokens.space.xs,
   },
   label: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...oneLine(tokens.fontSize.caption),
     fontWeight: tokens.fontWeight.semibold,
   },
   labelRow: {
@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: tokens.color.text,
-    fontSize: tokens.fontSize.display,
+    ...headline(tokens.fontSize.display),
   },
   unit: {
     color: tokens.color.textSecondary,
@@ -123,6 +123,6 @@ const styles = StyleSheet.create({
   },
   empty: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.label,
+    ...paragraph(tokens.fontSize.label),
   },
 });

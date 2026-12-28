@@ -1,11 +1,11 @@
 import { StyleSheet, Text } from 'react-native';
 import { useLocale, type MessageKey } from '../i18n';
 import { failureText, type Failure } from '../lib/request';
-import { tokens } from '../theme/tokens';
+import { paragraph, tokens } from '../theme/tokens';
 import { Card, Tile } from './card';
 import { Title } from './display';
 import { ErrorText, PrimaryButton, TextButton } from './form';
-import { Screen } from './screen';
+import { Group, Screen } from './screen';
 
 type Props = {
   title: MessageKey;
@@ -33,10 +33,12 @@ export function ConsentPage({ title, texts, off, busy, failure, onAgree, onDecli
           </Tile>
         ))}
       </Card>
-      <Text style={styles.muted}>{t(off)}</Text>
-      <ErrorText message={failure && failureText(failure, t)} />
-      <PrimaryButton title={t('consent.agree')} onPress={onAgree} busy={busy} />
-      <TextButton tone="quiet" title={t('consent.decline')} onPress={onDecline} disabled={busy} />
+      <Group>
+        <Text style={styles.muted}>{t(off)}</Text>
+        <ErrorText message={failure && failureText(failure, t)} />
+        <PrimaryButton title={t('consent.agree')} onPress={onAgree} busy={busy} />
+        <TextButton tone="quiet" title={t('consent.decline')} onPress={onDecline} disabled={busy} />
+      </Group>
     </Screen>
   );
 }
@@ -44,11 +46,10 @@ export function ConsentPage({ title, texts, off, busy, failure, onAgree, onDecli
 const styles = StyleSheet.create({
   text: {
     color: tokens.color.text,
-    fontSize: tokens.fontSize.body,
-    lineHeight: tokens.fontSize.body * 1.5,
+    ...paragraph(tokens.fontSize.body),
   },
   muted: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.label,
+    ...paragraph(tokens.fontSize.label),
   },
 });

@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
-import { tokens } from '../theme/tokens';
+import { oneLine, paragraph, tokens } from '../theme/tokens';
 
 type TextFieldProps = Omit<TextInputProps, 'style' | 'accessibilityLabel'> & {
   label: string;
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
   },
   label: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...oneLine(tokens.fontSize.caption),
     fontWeight: tokens.fontWeight.semibold,
   },
   input: {
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
   },
   reliefLabel: {
     color: tokens.color.text,
-    fontSize: tokens.fontSize.body,
+    ...oneLine(tokens.fontSize.body),
     fontWeight: tokens.fontWeight.medium,
   },
   reliefInput: {
@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
     transform: [{ translateY: 1 }],
   },
   reliefButtonText: {
-    fontSize: tokens.fontSize.body,
+    ...oneLine(tokens.fontSize.body),
     fontWeight: tokens.fontWeight.semibold,
   },
   inactive: {
@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
   },
   primaryText: {
     color: tokens.color.onPrimary,
-    fontSize: tokens.fontSize.body + 1,
+    ...oneLine(tokens.fontSize.body + 1),
     fontWeight: tokens.fontWeight.heavy,
   },
   soft: {
@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
   },
   softText: {
     color: tokens.color.primary,
-    fontSize: tokens.fontSize.label + 1,
+    ...oneLine(tokens.fontSize.label + 1),
     fontWeight: tokens.fontWeight.bold,
   },
   textButton: {
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
   },
   textButtonText: {
     color: tokens.color.primary,
-    fontSize: tokens.fontSize.label + 1,
+    ...oneLine(tokens.fontSize.label + 1),
     fontWeight: tokens.fontWeight.semibold,
   },
   textButtonQuiet: {
@@ -271,6 +271,6 @@ const styles = StyleSheet.create({
   },
   error: {
     color: tokens.color.danger,
-    fontSize: tokens.fontSize.caption,
+    ...paragraph(tokens.fontSize.caption),
   },
 });

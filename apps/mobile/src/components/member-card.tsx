@@ -4,7 +4,7 @@ import { useLocale, type MessageKey } from '../i18n';
 import { authClient } from '../lib/auth-client';
 import { formatHeight, formatWeight } from '../profile/format';
 import type { ProfileBody } from '../profile/use-me';
-import { tokens } from '../theme/tokens';
+import { headline, oneLine, tokens } from '../theme/tokens';
 import { type } from './display';
 import { Egg } from './egg';
 import { Loaded, type Loadable } from './loadable';
@@ -123,26 +123,24 @@ const styles = StyleSheet.create({
   name: {
     flexShrink: 1,
     color: tokens.color.text,
-    fontSize: tokens.fontSize.subtitle,
+    ...oneLine(tokens.fontSize.subtitle),
     fontWeight: tokens.fontWeight.bold,
   },
   small: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption - 1,
+    ...oneLine(tokens.fontSize.caption - 1),
   },
   target: {
     gap: tokens.hairline,
   },
   label: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...oneLine(tokens.fontSize.caption),
     fontWeight: tokens.fontWeight.semibold,
   },
-  // Fugaz One keeps 0.42 of its size below the digits, so a line under 1.25 cuts off their tops.
   kcal: {
     color: tokens.color.primary,
-    fontSize: KCAL_SIZE,
-    lineHeight: KCAL_SIZE * 1.3,
+    ...headline(KCAL_SIZE),
   },
   unit: {
     color: tokens.color.textSecondary,
@@ -156,8 +154,6 @@ const styles = StyleSheet.create({
   },
   fact: {
     color: tokens.color.text,
-    fontSize: tokens.fontSize.body,
-    // Fixed, because Chinese ("男") and Fugaz One numbers bring different heights of their own.
-    lineHeight: tokens.fontSize.body * 1.3,
+    ...oneLine(tokens.fontSize.body),
   },
 });

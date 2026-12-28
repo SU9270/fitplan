@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { useLocale } from '../i18n';
 import type { Preview } from '../onboarding/preview';
-import { tokens } from '../theme/tokens';
+import { headline, oneLine, paragraph, tokens } from '../theme/tokens';
 import { type } from './display';
 import { MacroTiles } from './macro-tiles';
 import { ReasonList } from './reason-list';
@@ -76,17 +76,16 @@ const styles = StyleSheet.create({
   },
   title: {
     color: tokens.color.onPaperSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...oneLine(tokens.fontSize.caption),
     fontWeight: tokens.fontWeight.bold,
   },
   bmi: {
     color: tokens.color.onPaperSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...oneLine(tokens.fontSize.caption),
   },
   kcal: {
     color: tokens.color.onPaper,
-    fontSize: tokens.fontSize.hero,
-    lineHeight: tokens.fontSize.hero * 1.15,
+    ...headline(tokens.fontSize.hero),
   },
   kcalUnit: {
     color: tokens.color.onPaperSecondary,
@@ -94,12 +93,11 @@ const styles = StyleSheet.create({
   },
   blocked: {
     color: tokens.color.onPaper,
-    fontSize: tokens.fontSize.body,
+    ...paragraph(tokens.fontSize.body),
     fontWeight: tokens.fontWeight.bold,
   },
   footnote: {
     color: tokens.color.onPaperSecondary,
-    fontSize: tokens.fontSize.caption,
-    lineHeight: tokens.fontSize.caption * 1.4,
+    ...paragraph(tokens.fontSize.caption),
   },
 });

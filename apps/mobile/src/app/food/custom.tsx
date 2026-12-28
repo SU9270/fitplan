@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator } from 'react-native';
 import { Card, Tile } from '../../components/card';
 import { ErrorText, PrimaryButton, TextField } from '../../components/form';
-import { Screen } from '../../components/screen';
+import { Group, Screen } from '../../components/screen';
 import { ScreenHeader } from '../../components/screen-header';
 import { EMPTY_CUSTOM_FORM, formFromFood, toCustomFoodInput, type CustomFormField, type CustomFormValues } from '../../diary/custom-form';
 import { stringParam } from '../../diary/route-params';
@@ -120,8 +120,10 @@ export default function CustomFood() {
               </Tile>
             ))}
           </Card>
-          <ErrorText message={error && failureText(error, t)} />
-          <PrimaryButton title={t('common.save')} onPress={save} busy={busy} />
+          <Group>
+            <ErrorText message={error && failureText(error, t)} />
+            <PrimaryButton title={t('common.save')} onPress={save} busy={busy} />
+          </Group>
         </>
       )}
     </Screen>

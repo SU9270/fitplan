@@ -14,7 +14,7 @@ import { RestrictionsForm } from '../../components/restrictions-form';
 import { Screen } from '../../components/screen';
 import { kicker, useLocale } from '../../i18n';
 import { failureText } from '../../lib/request';
-import { tokens } from '../../theme/tokens';
+import { paragraph, tokens } from '../../theme/tokens';
 
 /**
  * Assistant tab: what to eat (an AI suggests, our food database does the numbers) and how to use
@@ -141,6 +141,6 @@ const styles = StyleSheet.create({
   },
   muted: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.label,
+    ...paragraph(tokens.fontSize.label),
   },
 });

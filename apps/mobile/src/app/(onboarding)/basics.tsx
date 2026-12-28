@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { ErrorText, TextField } from '../../components/form';
 import { SegmentedControl } from '../../components/segmented-control';
+import { Group } from '../../components/screen';
 import { StepLayout } from '../../components/step-layout';
 import { useLocale } from '../../i18n';
 import { useOnboarding } from '../../onboarding/draft';
@@ -11,7 +12,7 @@ import { computePreview } from '../../onboarding/preview';
 import { basicsErrors, hasErrors } from '../../onboarding/validation';
 import type { UnitSystem } from '../../profile/format';
 import type { Sex } from '@fitplan/core';
-import { tokens } from '../../theme/tokens';
+import { oneLine, paragraph, tokens } from '../../theme/tokens';
 
 const SEXES = ['male', 'female', 'unspecified'] as const satisfies readonly Sex[];
 const UNITS = ['metric', 'imperial'] as const satisfies readonly UnitSystem[];
@@ -42,14 +43,16 @@ export default function Basics() {
       onBack={() => router.back()}
       onNext={next}
     >
-      <TextField
-        label={t('onboarding.age.label')}
-        value={draft.age}
-        onChangeText={(age) => updateDraft((d) => ({ ...d, age }))}
-        keyboardType="number-pad"
-        maxLength={3}
-      />
-      <ErrorText message={show('age')} />
+      <Group>
+        <TextField
+          label={t('onboarding.age.label')}
+          value={draft.age}
+          onChangeText={(age) => updateDraft((d) => ({ ...d, age }))}
+          keyboardType="number-pad"
+          maxLength={3}
+        />
+        <ErrorText message={show('age')} />
+      </Group>
 
       <View style={styles.group}>
         <Text style={styles.label}>{t('onboarding.sex.label')}</Text>
@@ -73,46 +76,50 @@ export default function Basics() {
         />
       </View>
 
-      {imperial ? (
-        <View style={styles.row}>
-          <View style={styles.cell}>
-            <TextField
-              label={t('onboarding.height.ft')}
-              value={draft.height.ft}
-              onChangeText={(v) => updateDraft((d) => setHeightField(d, 'ft', v))}
-              keyboardType="number-pad"
-              maxLength={1}
-            />
+      <Group>
+        {imperial ? (
+          <View style={styles.row}>
+            <View style={styles.cell}>
+              <TextField
+                label={t('onboarding.height.ft')}
+                value={draft.height.ft}
+                onChangeText={(v) => updateDraft((d) => setHeightField(d, 'ft', v))}
+                keyboardType="number-pad"
+                maxLength={1}
+              />
+            </View>
+            <View style={styles.cell}>
+              <TextField
+                label={t('onboarding.height.in')}
+                value={draft.height.in}
+                onChangeText={(v) => updateDraft((d) => setHeightField(d, 'in', v))}
+                keyboardType="decimal-pad"
+                maxLength={4}
+              />
+            </View>
           </View>
-          <View style={styles.cell}>
-            <TextField
-              label={t('onboarding.height.in')}
-              value={draft.height.in}
-              onChangeText={(v) => updateDraft((d) => setHeightField(d, 'in', v))}
-              keyboardType="decimal-pad"
-              maxLength={4}
-            />
-          </View>
-        </View>
-      ) : (
+        ) : (
+          <TextField
+            label={t('onboarding.height.cm')}
+            value={draft.height.cm}
+            onChangeText={(v) => updateDraft((d) => setHeightField(d, 'cm', v))}
+            keyboardType="decimal-pad"
+            maxLength={5}
+          />
+        )}
+        <ErrorText message={show('height')} />
+      </Group>
+
+      <Group>
         <TextField
-          label={t('onboarding.height.cm')}
-          value={draft.height.cm}
-          onChangeText={(v) => updateDraft((d) => setHeightField(d, 'cm', v))}
+          label={imperial ? t('onboarding.weight.lb') : t('onboarding.weight.kg')}
+          value={imperial ? draft.weight.lb : draft.weight.kg}
+          onChangeText={(v) => updateDraft((d) => setWeightField(d, imperial ? 'lb' : 'kg', v))}
           keyboardType="decimal-pad"
           maxLength={5}
         />
-      )}
-      <ErrorText message={show('height')} />
-
-      <TextField
-        label={imperial ? t('onboarding.weight.lb') : t('onboarding.weight.kg')}
-        value={imperial ? draft.weight.lb : draft.weight.kg}
-        onChangeText={(v) => updateDraft((d) => setWeightField(d, imperial ? 'lb' : 'kg', v))}
-        keyboardType="decimal-pad"
-        maxLength={5}
-      />
-      <ErrorText message={show('weight')} />
+        <ErrorText message={show('weight')} />
+      </Group>
     </StepLayout>
   );
 }
@@ -123,12 +130,12 @@ const styles = StyleSheet.create({
   },
   label: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...oneLine(tokens.fontSize.caption),
     fontWeight: tokens.fontWeight.semibold,
   },
   hint: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...paragraph(tokens.fontSize.caption),
   },
   row: {
     flexDirection: 'row',

@@ -19,12 +19,11 @@ export default function AssistantMeal() {
   if (!foods) return <Redirect href="/assistant" />;
   return (
     <Screen>
-      <ScreenHeader title={t('assistant.review.title')} />
+      <ScreenHeader title={t('assistant.review.title')} subtitle={t('assistant.review.hint')} />
       <MealReview
         items={foods.map((food) => ({ name: food.name, food }))}
         date={dateParam(params.date, localDate(new Date()))}
         meal={mealParam(params.meal)}
-        hint={t('assistant.review.hint')}
       />
     </Screen>
   );

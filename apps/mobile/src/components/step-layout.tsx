@@ -2,12 +2,12 @@ import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useLocale } from '../i18n';
 import type { Preview } from '../onboarding/preview';
-import { tokens } from '../theme/tokens';
+import { paragraph, tokens } from '../theme/tokens';
 import { Title } from './display';
 import { PrimaryButton, TextButton } from './form';
 import { LanguageSwitch } from './language-switch';
 import { PreviewStrip } from './preview-strip';
-import { Screen } from './screen';
+import { Group, Screen } from './screen';
 import { StepProgress } from './step-progress';
 
 const ONBOARDING_STEPS = 4;
@@ -53,13 +53,15 @@ export function StepLayout({
         <Title size="display">{title}</Title>
         <Text style={styles.subtitle}>{subtitle}</Text>
       </View>
-      {children}
-      <PreviewStrip preview={preview} />
-      <Text style={styles.disclaimer}>{t('onboarding.disclaimer')}</Text>
-      <View style={styles.nav}>
-        <PrimaryButton title={nextTitle ?? t('onboarding.next')} onPress={onNext} busy={nextBusy} />
-        {onBack ? <TextButton tone="quiet" title={t('onboarding.back')} onPress={onBack} disabled={nextBusy} /> : null}
-        {footer}
+      <View style={styles.questions}>
+        {children}
+        <PreviewStrip preview={preview} />
+        <Group>
+          <Text style={styles.disclaimer}>{t('onboarding.disclaimer')}</Text>
+          <PrimaryButton title={nextTitle ?? t('onboarding.next')} onPress={onNext} busy={nextBusy} />
+          {onBack ? <TextButton tone="quiet" title={t('onboarding.back')} onPress={onBack} disabled={nextBusy} /> : null}
+          {footer}
+        </Group>
       </View>
     </Screen>
   );
@@ -74,23 +76,21 @@ const styles = StyleSheet.create({
   progress: {
     flex: 1,
   },
-  // More room under the heading than between the fields that follow, so it reads as the step's title.
   heading: {
     gap: tokens.space.xs,
-    marginTop: tokens.space.sm,
-    marginBottom: tokens.space.sm,
+  },
+  // One form, so its questions are closer than the parts of other pages. On the first step this also
+  // keeps the top of the button in view, which shows that the page goes on.
+  questions: {
+    gap: tokens.space.lg,
   },
   subtitle: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.label + 1,
-    lineHeight: (tokens.fontSize.label + 1) * 1.45,
+    ...paragraph(tokens.fontSize.label + 1),
   },
   disclaimer: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...paragraph(tokens.fontSize.caption),
     textAlign: 'center',
-  },
-  nav: {
-    gap: tokens.space.xs,
   },
 });

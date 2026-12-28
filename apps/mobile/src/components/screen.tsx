@@ -50,7 +50,7 @@ export function Screen({
         </ScrollView>
         {footer ? (
           <View style={styles.footer}>
-            <View style={styles.column}>{footer}</View>
+            <View style={[styles.column, styles.group]}>{footer}</View>
           </View>
         ) : null}
         {overlay ? (
@@ -62,6 +62,11 @@ export function Screen({
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
+}
+
+/** Parts of a page that belong together (the four meals, a note and its button): closer than the rest of the page. */
+export function Group({ children }: { children: ReactNode }) {
+  return <View style={styles.group}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
@@ -86,7 +91,10 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 480,
     alignSelf: 'center',
-    gap: tokens.space.lg,
+    gap: tokens.gap.section,
+  },
+  group: {
+    gap: tokens.gap.group,
   },
   fill: {
     flexGrow: 1,

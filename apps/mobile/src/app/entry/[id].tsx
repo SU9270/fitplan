@@ -5,7 +5,7 @@ import { Alert, StyleSheet, Text } from 'react-native';
 import { AmountForm, type AmountState } from '../../components/amount-form';
 import { Card, CardHeader } from '../../components/card';
 import { ErrorText, PrimaryButton, TextButton } from '../../components/form';
-import { Screen } from '../../components/screen';
+import { Group, Screen } from '../../components/screen';
 import { InfoRow } from '../../components/info-row';
 import { ScreenHeader } from '../../components/screen-header';
 import { SegmentedControl } from '../../components/segmented-control';
@@ -19,7 +19,7 @@ import { api } from '../../lib/api';
 import { call, failureText, type Failure } from '../../lib/request';
 import { withJson } from '../../lib/with-json';
 import { createInFlightGuard } from '../../lib/in-flight';
-import { tokens } from '../../theme/tokens';
+import { paragraph, tokens } from '../../theme/tokens';
 
 /**
  * Change an entry's amount or meal, or delete it. The preview uses the entry's own snapshot
@@ -119,7 +119,7 @@ export default function EntryScreen() {
     <Screen>
       <ScreenHeader title={entryName(entry, locale, t)} subtitle={t('entry.title')} />
       {quick ? (
-        <>
+        <Group>
           <Card>
             <CardHeader label={t('food.nutrients.title')} />
             <InfoRow label={t('diary.kcalUnit')} value={valueText(entry.nutrients.kcal, 'kcal')} />
@@ -136,17 +136,16 @@ export default function EntryScreen() {
               onChange={(m) => setAmount({ ...amount, meal: m })}
             />
           </Card>
-          <Text style={styles.muted}>{t('quick.editNote')}</Text>
-        </>
+        </Group>
       ) : (
-        <>
-          <AmountForm per100g={per100gOf(entry.nutrients, entry.grams)} portions={portions} value={amount} onChange={setAmount} />
-          <Text style={styles.muted}>{t('entry.snapshotNote')}</Text>
-        </>
+        <AmountForm per100g={per100gOf(entry.nutrients, entry.grams)} portions={portions} value={amount} onChange={setAmount} />
       )}
-      <ErrorText message={error && failureText(error, t)} />
-      <PrimaryButton title={t('common.save')} onPress={save} busy={busy} disabled={!quick && !checked.ok} />
-      <TextButton tone="quiet" title={t('entry.delete')} onPress={confirmDelete} />
+      <Group>
+        <Text style={styles.muted}>{t(quick ? 'quick.editNote' : 'entry.snapshotNote')}</Text>
+        <ErrorText message={error && failureText(error, t)} />
+        <PrimaryButton title={t('common.save')} onPress={save} busy={busy} disabled={!quick && !checked.ok} />
+        <TextButton tone="quiet" title={t('entry.delete')} onPress={confirmDelete} />
+      </Group>
     </Screen>
   );
 }
@@ -154,6 +153,6 @@ export default function EntryScreen() {
 const styles = StyleSheet.create({
   muted: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...paragraph(tokens.fontSize.caption),
   },
 });

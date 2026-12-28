@@ -4,11 +4,11 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Card } from '../../components/card';
 import { ConsentPage } from '../../components/consent-page';
-import { ErrorText, TextButton } from '../../components/form';
+import { ErrorText, SoftButton, TextButton } from '../../components/form';
 import { ListRow } from '../../components/list-row';
 import { PhotoEntry } from '../../components/photo-entry';
 import { QuickPicks } from '../../components/quick-picks';
-import { Screen } from '../../components/screen';
+import { Group, Screen } from '../../components/screen';
 import { ScreenHeader } from '../../components/screen-header';
 import type { FoodSummary } from '../../diary/api-types';
 import { localDate } from '../../diary/dates';
@@ -21,7 +21,7 @@ import { createInFlightGuard } from '../../lib/in-flight';
 import { PHOTO_CONSENT_TEXTS } from '../../photo/consent';
 import { deliverFood } from '../../photo/hand-over';
 import { usePhotoEntry } from '../../photo/use-photo-entry';
-import { tokens } from '../../theme/tokens';
+import { paragraph, tokens } from '../../theme/tokens';
 
 /** Wait this long after the last keystroke before searching. */
 const DEBOUNCE_MS = 300;
@@ -102,39 +102,43 @@ export default function FoodSearch() {
   return (
     <Screen scrollHidesKeyboard>
       <ScreenHeader title={picking ? t('photo.pick') : t('food.addTo', { meal: t(`meal.${meal}`) })} />
-      <View style={styles.search}>
-        <Ionicons name="search" size={tokens.fontSize.subtitle} color={tokens.color.textSecondary} />
-        <TextInput
-          accessibilityLabel={t('food.search.label')}
-          accessibilityHint={t('food.search.hint')}
-          placeholder={t('food.search.placeholder')}
-          placeholderTextColor={tokens.color.textTertiary}
-          value={query}
-          onChangeText={setQuery}
-          // Elsewhere the page has quicker ways than typing, and the keyboard would cover them.
-          autoFocus={picking}
-          autoCorrect={false}
-          autoCapitalize="none"
-          returnKeyType="search"
-          clearButtonMode="while-editing"
-          selectionColor={tokens.color.primary}
-          keyboardAppearance="dark"
-          style={styles.input}
-        />
-      </View>
-
-      <ErrorText message={pickFailure && failureText(pickFailure, t)} />
-
-      {results.state === 'idle' && photo.status?.available ? (
-        <PhotoEntry
-          remaining={photo.status.remaining}
-          problem={photo.problem}
-          onStart={(source) => {
-            Keyboard.dismiss();
-            photo.start(source);
-          }}
-        />
-      ) : null}
+      {/* The ways to add a food; what to pick from comes below them. */}
+      <Group>
+        <View style={styles.search}>
+          <Ionicons name="search" size={tokens.fontSize.subtitle} color={tokens.color.textSecondary} />
+          <TextInput
+            accessibilityLabel={t('food.search.label')}
+            accessibilityHint={t('food.search.hint')}
+            placeholder={t('food.search.placeholder')}
+            placeholderTextColor={tokens.color.textTertiary}
+            value={query}
+            onChangeText={setQuery}
+            // Elsewhere the page has quicker ways than typing, and the keyboard would cover them.
+            autoFocus={picking}
+            autoCorrect={false}
+            autoCapitalize="none"
+            returnKeyType="search"
+            clearButtonMode="while-editing"
+            selectionColor={tokens.color.primary}
+            keyboardAppearance="dark"
+            style={styles.input}
+          />
+        </View>
+        <ErrorText message={pickFailure && failureText(pickFailure, t)} />
+        {results.state === 'idle' && photo.status?.available ? (
+          <PhotoEntry
+            remaining={photo.status.remaining}
+            problem={photo.problem}
+            onStart={(source) => {
+              Keyboard.dismiss();
+              photo.start(source);
+            }}
+          />
+        ) : null}
+        {results.state === 'idle' && !picking ? (
+          <SoftButton title={t('quick.open')} onPress={() => router.push({ pathname: '/food/quick', params: { date, meal } })} />
+        ) : null}
+      </Group>
       {results.state === 'idle' && !picking ? <QuickPicks date={date} meal={meal} /> : null}
       {results.state === 'loading' ? (
         <ActivityIndicator color={tokens.color.primary} accessibilityLabel={t('gate.loading')} />
@@ -194,7 +198,7 @@ const styles = StyleSheet.create({
   },
   muted: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.body,
+    ...paragraph(tokens.fontSize.body),
     textAlign: 'center',
   },
   footer: {

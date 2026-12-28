@@ -96,6 +96,16 @@ export const tokens = {
     xl: 24,
     xxl: 32,
   },
+  /**
+   * Distances on a page by how closely things belong together, far enough apart that it shows
+   * without a line or a box around them.
+   */
+  gap: {
+    /** Things of one kind (the four meals), a control and its label, a button and its note. */
+    group: 8,
+    /** One part of a page and the next. */
+    section: 24,
+  },
   /** Card measurements: every card, ticket and banner uses the same inset, so text lines up down the page. */
   card: {
     /** Shell padding around the tiles. */
@@ -123,6 +133,19 @@ export const tokens = {
     hero: 40,
     /** One word that fills a card. */
     poster: 56,
+  },
+  /**
+   * Line heights as a multiple of the font size; styles take them through `headline`, `oneLine` and
+   * `paragraph` below. Without one, every font brings its own: the system font 1.2, which is too
+   * tight for Chinese, and Fugaz One 1.47, so a line is also taller when it has a number in it.
+   */
+  lineHeight: {
+    /** Titles and large numbers. Fugaz One keeps 0.42 of its size below the digits: under 1.25 the tops of `?` and `/` are cut off, under 1.15 those of digits. */
+    headline: 1.25,
+    /** Names, labels, values, buttons: text that is usually one line. */
+    oneLine: 1.4,
+    /** Text that is read and wraps. */
+    paragraph: 1.5,
   },
   fontWeight: {
     regular: '400',
@@ -192,3 +215,16 @@ export const tokens = {
   /** Height of a screen's main button and of standalone inputs. */
   controlHeight: 52,
 } as const;
+
+type TextRole = keyof typeof tokens.lineHeight;
+
+const sized = (role: TextRole) => (size: number) => ({ fontSize: size, lineHeight: Math.round(size * tokens.lineHeight[role]) });
+
+/**
+ * A font size with the line height that goes with it: `...oneLine(tokens.fontSize.body)` in a style.
+ * Not for a `TextInput` (iOS then sets the text off center), nor for a `Text` inside another one,
+ * which keeps the line height around it: those take a plain `fontSize`.
+ */
+export const headline = sized('headline');
+export const oneLine = sized('oneLine');
+export const paragraph = sized('paragraph');

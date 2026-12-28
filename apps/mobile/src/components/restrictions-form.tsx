@@ -7,10 +7,11 @@ import { saveRestrictions } from '../assistant/requests';
 import { useLocale } from '../i18n';
 import { failureText, type Failure } from '../lib/request';
 import { createInFlightGuard } from '../lib/in-flight';
-import { tokens } from '../theme/tokens';
+import { oneLine, paragraph, tokens } from '../theme/tokens';
 import { AllergyDeck } from './allergy-deck';
 import { Title, type } from './display';
 import { ErrorText, PrimaryButton, TextButton, TextField } from './form';
+import { Group } from './screen';
 
 type Props = {
   /** Null = not answered yet. */
@@ -106,9 +107,11 @@ export function RestrictionsForm({ initial, onSaved, onLater }: Props) {
         <Text style={styles.note}>{t('restrictions.other.note')}</Text>
       </View>
       <View style={styles.space} />
-      <Text style={styles.note}>{t('restrictions.note')}</Text>
-      <ErrorText message={failure && failureText(failure, t)} />
-      <PrimaryButton title={t('common.save')} onPress={save} busy={busy} />
+      <Group>
+        <Text style={styles.note}>{t('restrictions.note')}</Text>
+        <ErrorText message={failure && failureText(failure, t)} />
+        <PrimaryButton title={t('common.save')} onPress={save} busy={busy} />
+      </Group>
     </>
   );
 }
@@ -162,7 +165,7 @@ const styles = StyleSheet.create({
   },
   foodName: {
     color: tokens.color.text,
-    fontSize: tokens.fontSize.label,
+    ...oneLine(tokens.fontSize.label),
     fontWeight: tokens.fontWeight.bold,
     textAlign: 'center',
   },
@@ -194,7 +197,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     color: tokens.color.text,
-    fontSize: tokens.fontSize.label + 1,
+    ...oneLine(tokens.fontSize.label + 1),
     fontWeight: tokens.fontWeight.medium,
   },
   chipTextChecked: {
@@ -203,6 +206,6 @@ const styles = StyleSheet.create({
   },
   note: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.label,
+    ...paragraph(tokens.fontSize.label),
   },
 });

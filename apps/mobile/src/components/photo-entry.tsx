@@ -4,7 +4,7 @@ import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocale, type MessageKey } from '../i18n';
 import type { PhotoSource } from '../photo/capture';
 import type { PhotoProblem } from '../photo/use-photo-entry';
-import { tokens } from '../theme/tokens';
+import { oneLine, paragraph, tokens } from '../theme/tokens';
 import { TextButton } from './form';
 
 type Props = { remaining: number; problem: PhotoProblem | null; onStart: (source: PhotoSource) => void };
@@ -75,12 +75,12 @@ const styles = StyleSheet.create({
   },
   label: {
     color: tokens.color.primary,
-    fontSize: tokens.fontSize.label + 1,
+    ...oneLine(tokens.fontSize.label + 1),
     fontWeight: tokens.fontWeight.bold,
   },
   note: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.label,
+    ...paragraph(tokens.fontSize.label),
     textAlign: 'center',
   },
 });

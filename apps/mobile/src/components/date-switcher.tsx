@@ -3,7 +3,7 @@ import { shiftDate } from '@fitplan/core';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { dayLabel } from '../diary/dates';
 import { kicker, useLocale } from '../i18n';
-import { tokens } from '../theme/tokens';
+import { oneLine, tokens } from '../theme/tokens';
 import { Kicker, Title } from './display';
 
 type Props = { date: string; today: string; onChange: (date: string) => void };
@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
   },
   todayText: {
     color: tokens.color.primary,
-    fontSize: tokens.fontSize.label,
+    ...oneLine(tokens.fontSize.label),
     fontWeight: tokens.fontWeight.bold,
   },
   arrow: {

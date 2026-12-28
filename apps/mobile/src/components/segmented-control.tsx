@@ -109,6 +109,8 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.color.paper,
     ...tokens.shadow.raised,
   },
+  // No line height, here and in the chips: the box has its own height and centers the text. Two English
+  // lines would fill it to the edge, and a single Fugaz One digit would sit too high.
   segmentText: {
     color: tokens.color.textSecondary,
     fontSize: tokens.fontSize.label + 1,
