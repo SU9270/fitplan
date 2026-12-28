@@ -7,7 +7,7 @@
  *
  * Depth on a dark page comes from lightness, not shadows (a dark shadow on black is invisible):
  * background → card → surface → surfaceRaised, each a step lighter; `field` is the one step
- * darker, for inputs set into a card.
+ * darker, for inputs set into a card. The sign-in form and the Me page are the exceptions, see `relief`.
  */
 export const tokens = {
   color: {
@@ -154,6 +154,38 @@ export const tokens = {
       shadowOffset: { width: 0, height: 8 },
       elevation: 8,
     },
+  },
+  /**
+   * The sign-in and sign-up form and the Me page only: things with a little thickness, like real
+   * keys. A field (and a block of rows on Me) has a faint light along its top edge; the button also
+   * has a darker bottom edge and a close shadow, and loses them when pressed.
+   */
+  relief: {
+    field: '#141416',
+    fieldBorder: 'rgba(255, 255, 255, 0.1)',
+    fieldBorderFocused: 'rgba(255, 210, 63, 0.75)',
+    fieldShadow: 'inset 0px 1px 0px rgba(255, 255, 255, 0.06), 0px 1px 2px rgba(0, 0, 0, 0.6)',
+    fieldShadowFocused: 'inset 0px 1px 0px rgba(255, 255, 255, 0.06), 0px 0px 0px 4px rgba(255, 210, 63, 0.14)',
+    buttonBorder: '#F3C02B',
+    buttonFill: 'linear-gradient(to bottom, #FFDA5C, #FFCC30)',
+    buttonShadow:
+      'inset 0px 1px 0px rgba(255, 255, 255, 0.6), inset 0px -1px 0px rgba(140, 96, 0, 0.28), 0px 1px 2px rgba(0, 0, 0, 0.6), 0px 6px 18px -6px rgba(255, 210, 63, 0.3)',
+    buttonFillPressed: 'linear-gradient(to bottom, #EFCB52, #EFBE2B)',
+    buttonShadowPressed: 'inset 0px 2px 3px rgba(110, 74, 0, 0.35)',
+    /**
+     * The member card on Me, three layers: fine brushed lines (a 4 × 12 tile, repeated), light from
+     * the top left corner, and the black of the card itself.
+     */
+    cardBorder: 'rgba(255, 255, 255, 0.13)',
+    cardFill: [
+      'linear-gradient(108.43deg, rgba(255, 255, 255, 0.03) 12.5%, transparent 12.5%, transparent 50%, rgba(255, 255, 255, 0.03) 50%, rgba(255, 255, 255, 0.03) 62.5%, transparent 62.5%)',
+      'radial-gradient(120% 130% at 12% -10%, rgba(255, 255, 255, 0.17), transparent 52%)',
+      'linear-gradient(155deg, #29292C, #171719 48%, #101011)',
+    ].join(', '),
+    cardFillSize: '4px 12px, 100% 100%, 100% 100%',
+    cardFillRepeat: 'repeat, no-repeat, no-repeat',
+    cardShadow:
+      'inset 0px 1px 0px rgba(255, 255, 255, 0.2), inset 0px -1px 0px rgba(0, 0, 0, 0.7), 0px 2px 3px rgba(0, 0, 0, 0.7), 0px 18px 30px -14px #000000',
   },
   /** Minimum touch target (Apple HIG: 44pt). */
   touchTarget: 44,

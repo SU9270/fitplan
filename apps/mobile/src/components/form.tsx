@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useState, type ComponentProps } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { tokens } from '../theme/tokens';
 
@@ -7,31 +7,50 @@ type TextFieldProps = Omit<TextInputProps, 'style' | 'accessibilityLabel'> & {
   label: string;
   /** Extra spoken context, e.g. the password rule. */
   hint?: string;
+  /** The look of the sign-in and sign-up form (`tokens.relief`). */
+  relief?: boolean;
+  /** Placed relative to the input itself, not the label (the egg on its top edge). */
+  ornament?: ReactNode;
 };
 
 /** Labelled text input; the visible label doubles as the accessibility label. The border turns yellow while typing. */
-export function TextField({ label, hint, onFocus, onBlur, ...inputProps }: TextFieldProps) {
+export function TextField({ label, hint, relief = false, ornament, onFocus, onBlur, ...inputProps }: TextFieldProps) {
   const [focused, setFocused] = useState(false);
+  const input = (
+    <TextInput
+      accessibilityLabel={label}
+      accessibilityHint={hint}
+      placeholderTextColor={tokens.color.textTertiary}
+      selectionColor={tokens.color.primary}
+      keyboardAppearance="dark"
+      style={[
+        styles.input,
+        focused && styles.inputFocused,
+        relief && styles.reliefInput,
+        relief && focused && styles.reliefInputFocused,
+      ]}
+      onFocus={(e) => {
+        setFocused(true);
+        onFocus?.(e);
+      }}
+      onBlur={(e) => {
+        setFocused(false);
+        onBlur?.(e);
+      }}
+      {...inputProps}
+    />
+  );
   return (
     <View style={styles.field}>
-      <Text style={styles.label}>{label}</Text>
-      <TextInput
-        accessibilityLabel={label}
-        accessibilityHint={hint}
-        placeholderTextColor={tokens.color.textTertiary}
-        selectionColor={tokens.color.primary}
-        keyboardAppearance="dark"
-        style={[styles.input, focused && styles.inputFocused]}
-        onFocus={(e) => {
-          setFocused(true);
-          onFocus?.(e);
-        }}
-        onBlur={(e) => {
-          setFocused(false);
-          onBlur?.(e);
-        }}
-        {...inputProps}
-      />
+      <Text style={[styles.label, relief && styles.reliefLabel]}>{label}</Text>
+      {ornament ? (
+        <View>
+          {input}
+          {ornament}
+        </View>
+      ) : (
+        input
+      )}
     </View>
   );
 }
@@ -43,8 +62,13 @@ type ButtonProps = {
   disabled?: boolean;
 };
 
+type PrimaryButtonProps = ButtonProps & {
+  /** The look of the sign-in and sign-up form (`tokens.relief`). */
+  relief?: boolean;
+};
+
 /** The screen's one main action: a tall yellow button. */
-export function PrimaryButton({ title, onPress, busy = false, disabled = false }: ButtonProps) {
+export function PrimaryButton({ title, onPress, busy = false, disabled = false, relief = false }: PrimaryButtonProps) {
   const inactive = busy || disabled;
   return (
     <Pressable
@@ -53,12 +77,18 @@ export function PrimaryButton({ title, onPress, busy = false, disabled = false }
       accessibilityState={{ disabled: inactive, busy }}
       disabled={inactive}
       onPress={onPress}
-      style={({ pressed }) => [styles.primary, pressed && styles.primaryPressed, inactive && styles.inactive]}
+      style={({ pressed }) => [
+        styles.primary,
+        pressed && styles.primaryPressed,
+        relief && styles.reliefButton,
+        relief && pressed && styles.reliefButtonPressed,
+        inactive && styles.inactive,
+      ]}
     >
       {busy ? (
         <ActivityIndicator color={tokens.color.onPrimary} />
       ) : (
-        <Text style={styles.primaryText}>{title}</Text>
+        <Text style={[styles.primaryText, relief && styles.reliefButtonText]}>{title}</Text>
       )}
     </Pressable>
   );
@@ -148,6 +178,21 @@ const styles = StyleSheet.create({
   inputFocused: {
     borderColor: tokens.color.primary,
   },
+  reliefLabel: {
+    color: tokens.color.text,
+    fontSize: tokens.fontSize.body,
+    fontWeight: tokens.fontWeight.medium,
+  },
+  reliefInput: {
+    borderWidth: 1,
+    borderColor: tokens.relief.fieldBorder,
+    backgroundColor: tokens.relief.field,
+    boxShadow: tokens.relief.fieldShadow,
+  },
+  reliefInputFocused: {
+    borderColor: tokens.relief.fieldBorderFocused,
+    boxShadow: tokens.relief.fieldShadowFocused,
+  },
   primary: {
     minHeight: tokens.controlHeight,
     alignItems: 'center',
@@ -158,6 +203,21 @@ const styles = StyleSheet.create({
   },
   primaryPressed: {
     backgroundColor: tokens.color.primaryPressed,
+  },
+  reliefButton: {
+    borderWidth: 1,
+    borderColor: tokens.relief.buttonBorder,
+    backgroundImage: tokens.relief.buttonFill,
+    boxShadow: tokens.relief.buttonShadow,
+  },
+  reliefButtonPressed: {
+    backgroundImage: tokens.relief.buttonFillPressed,
+    boxShadow: tokens.relief.buttonShadowPressed,
+    transform: [{ translateY: 1 }],
+  },
+  reliefButtonText: {
+    fontSize: tokens.fontSize.body,
+    fontWeight: tokens.fontWeight.semibold,
   },
   inactive: {
     opacity: 0.4,

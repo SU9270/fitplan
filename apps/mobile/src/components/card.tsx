@@ -60,6 +60,15 @@ export function Tile({ children, style }: { children: ReactNode; style?: StylePr
   return <View style={[styles.tile, style]}>{children}</View>;
 }
 
+/** What a card says when there is nothing in it yet. */
+export function EmptyTile({ text }: { text: string }) {
+  return (
+    <Tile>
+      <Text style={styles.empty}>{text}</Text>
+    </Tile>
+  );
+}
+
 const styles = StyleSheet.create({
   card: {
     gap: tokens.card.gap,
@@ -111,5 +120,9 @@ const styles = StyleSheet.create({
     paddingVertical: tokens.card.tilePaddingY,
     borderRadius: tokens.radius.md,
     backgroundColor: tokens.color.surface,
+  },
+  empty: {
+    color: tokens.color.textSecondary,
+    fontSize: tokens.fontSize.label,
   },
 });
