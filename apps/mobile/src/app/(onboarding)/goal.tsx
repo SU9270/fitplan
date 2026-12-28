@@ -10,7 +10,7 @@ import { useSignOut } from '../../lib/use-sign-out';
 import { useOnboarding } from '../../onboarding/draft';
 import { paceDescription } from '../../onboarding/pace';
 import { computePreview } from '../../onboarding/preview';
-import { tokens } from '../../theme/tokens';
+import { oneLine, paragraph, tokens } from '../../theme/tokens';
 
 const PACES = ['conservative', 'standard', 'aggressive'] as const;
 
@@ -38,7 +38,7 @@ export default function Goal() {
       subtitle={t('onboarding.goal.subtitle')}
       preview={computePreview(draft)}
       onNext={() => router.push('/basics')}
-      footer={
+      leave={
         editing ? (
           <TextButton tone="quiet" title={t('onboarding.cancelEdit')} onPress={() => router.back()} />
         ) : (
@@ -87,12 +87,11 @@ const styles = StyleSheet.create({
   },
   label: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...oneLine(tokens.fontSize.caption),
     fontWeight: tokens.fontWeight.semibold,
   },
   paceHint: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.label,
-    lineHeight: tokens.fontSize.label * 1.45,
+    ...paragraph(tokens.fontSize.label),
   },
 });

@@ -1,17 +1,17 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { ErrorText, TextField } from '../../components/form';
+import { TextField } from '../../components/form';
 import { SegmentedControl } from '../../components/segmented-control';
 import { StepLayout } from '../../components/step-layout';
 import { useLocale } from '../../i18n';
 import { useOnboarding } from '../../onboarding/draft';
 import { setHeightField, setWeightField, switchUnitSystem } from '../../onboarding/draft-model';
 import { computePreview } from '../../onboarding/preview';
-import { basicsErrors, hasErrors } from '../../onboarding/validation';
+import { basicsErrors, firstError } from '../../onboarding/validation';
 import type { UnitSystem } from '../../profile/format';
 import type { Sex } from '@fitplan/core';
-import { tokens } from '../../theme/tokens';
+import { oneLine, paragraph, tokens } from '../../theme/tokens';
 
 const SEXES = ['male', 'female', 'unspecified'] as const satisfies readonly Sex[];
 const UNITS = ['metric', 'imperial'] as const satisfies readonly UnitSystem[];
@@ -21,16 +21,12 @@ export default function Basics() {
   const { draft, updateDraft } = useOnboarding();
   const [attempted, setAttempted] = useState(false);
 
-  const errors = basicsErrors(draft);
-  const show = (key: keyof typeof errors) => {
-    const message = attempted ? errors[key] : undefined;
-    return message ? t(message) : null;
-  };
+  const error = firstError(basicsErrors(draft));
   const imperial = draft.unitSystem === 'imperial';
 
   function next() {
     setAttempted(true);
-    if (!hasErrors(errors)) router.push('/lifestyle');
+    if (!error) router.push('/lifestyle');
   }
 
   return (
@@ -41,6 +37,7 @@ export default function Basics() {
       preview={computePreview(draft)}
       onBack={() => router.back()}
       onNext={next}
+      error={attempted && error ? t(error) : null}
     >
       <TextField
         label={t('onboarding.age.label')}
@@ -49,7 +46,6 @@ export default function Basics() {
         keyboardType="number-pad"
         maxLength={3}
       />
-      <ErrorText message={show('age')} />
 
       <View style={styles.group}>
         <Text style={styles.label}>{t('onboarding.sex.label')}</Text>
@@ -60,7 +56,6 @@ export default function Basics() {
           onChange={(sex) => updateDraft((d) => ({ ...d, sex }))}
         />
         <Text style={styles.hint}>{t('onboarding.sex.hint')}</Text>
-        <ErrorText message={show('sex')} />
       </View>
 
       <View style={styles.group}>
@@ -103,7 +98,6 @@ export default function Basics() {
           maxLength={5}
         />
       )}
-      <ErrorText message={show('height')} />
 
       <TextField
         label={imperial ? t('onboarding.weight.lb') : t('onboarding.weight.kg')}
@@ -112,7 +106,6 @@ export default function Basics() {
         keyboardType="decimal-pad"
         maxLength={5}
       />
-      <ErrorText message={show('weight')} />
     </StepLayout>
   );
 }
@@ -123,12 +116,12 @@ const styles = StyleSheet.create({
   },
   label: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...oneLine(tokens.fontSize.caption),
     fontWeight: tokens.fontWeight.semibold,
   },
   hint: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...paragraph(tokens.fontSize.caption),
   },
   row: {
     flexDirection: 'row',

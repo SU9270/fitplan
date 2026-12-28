@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FAQ, FIRST_FAQ } from '../assistant/faq';
 import { openPage, PAGE_LINKS } from '../assistant/pages';
 import { useLocale } from '../i18n';
-import { tokens } from '../theme/tokens';
+import { oneLine, paragraph, tokens } from '../theme/tokens';
 import { Card, CardHeader } from './card';
 import { SoftButton, TextButton } from './form';
 
@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
   questionText: {
     flex: 1,
     color: tokens.color.text,
-    fontSize: tokens.fontSize.body,
+    ...oneLine(tokens.fontSize.body),
     fontWeight: tokens.fontWeight.medium,
   },
   answer: {
@@ -75,7 +75,6 @@ const styles = StyleSheet.create({
   },
   answerText: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.label + 1,
-    lineHeight: (tokens.fontSize.label + 1) * 1.5,
+    ...paragraph(tokens.fontSize.label + 1),
   },
 });

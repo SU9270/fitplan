@@ -1,8 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { AuthHeader } from '../../components/auth-header';
-import { ErrorText, PrimaryButton, TextButton, TextField } from '../../components/form';
-import { Screen } from '../../components/screen';
+import { AuthLink, AuthScreen, EmailField } from '../../components/auth-form';
+import { ErrorText, PrimaryButton, TextField } from '../../components/form';
 import { useLocale } from '../../i18n';
 import { authClient } from '../../lib/auth-client';
 import { authErrorMessage, validateSignIn, type FormMessage } from '../../lib/auth-form';
@@ -32,21 +31,10 @@ export default function SignIn() {
   }
 
   return (
-    <Screen>
-      <AuthHeader title={t('auth.signIn.title')} subtitle={t('auth.signIn.subtitle')} />
+    <AuthScreen title={t('auth.signIn.title')}>
+      <EmailField value={email} onChangeText={setEmail} />
       <TextField
-        label={t('auth.email.label')}
-        placeholder={t('auth.email.placeholder')}
-        value={email}
-        onChangeText={setEmail}
-        autoCapitalize="none"
-        autoComplete="email"
-        autoCorrect={false}
-        keyboardType="email-address"
-        textContentType="emailAddress"
-        returnKeyType="next"
-      />
-      <TextField
+        relief
         label={t('auth.password.label')}
         value={password}
         onChangeText={setPassword}
@@ -57,8 +45,13 @@ export default function SignIn() {
         onSubmitEditing={() => void submit()}
       />
       <ErrorText message={message && t(message.key, message.params)} />
-      <PrimaryButton title={t('auth.signIn.submit')} busy={busy} onPress={() => void submit()} />
-      <TextButton tone="quiet" title={t('auth.signIn.toSignUp')} onPress={() => router.replace('/sign-up')} disabled={busy} />
-    </Screen>
+      <PrimaryButton relief title={t('auth.signIn.submit')} busy={busy} onPress={() => void submit()} />
+      <AuthLink
+        question={t('auth.signIn.noAccount')}
+        action={t('auth.signIn.toSignUp')}
+        onPress={() => router.replace('/sign-up')}
+        disabled={busy}
+      />
+    </AuthScreen>
   );
 }

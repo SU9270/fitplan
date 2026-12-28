@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
 import { ErrorText, PrimaryButton, TextButton } from '../../components/form';
 import { MealReview } from '../../components/meal-review';
-import { Screen } from '../../components/screen';
+import { Group, Screen } from '../../components/screen';
 import { ScreenHeader } from '../../components/screen-header';
 import type { MealPhotoItem } from '../../diary/api-types';
 import { localDate } from '../../diary/dates';
@@ -12,7 +12,7 @@ import { useLocale } from '../../i18n';
 import { api, WAITS_FOR_AI } from '../../lib/api';
 import { callJson, failureText, type Failure } from '../../lib/request';
 import { currentPhoto, setCurrentPhoto } from '../../photo/hand-over';
-import { tokens } from '../../theme/tokens';
+import { paragraph, tokens } from '../../theme/tokens';
 
 type Asked = { state: 'asking' } | { state: 'failed'; failure: Failure } | { state: 'empty' } | { state: 'review'; items: MealPhotoItem[] };
 
@@ -76,20 +76,20 @@ export default function PhotoReview() {
       ) : null}
 
       {asked.state === 'failed' ? (
-        <>
+        <Group>
           <ErrorText message={recognizeFailureText(asked.failure, t)} />
           {asked.failure.problem === 'consent' || asked.failure.problem === 'limit' ? null : (
             <PrimaryButton title={t('gate.error.retry')} onPress={() => void ask()} />
           )}
           <TextButton tone="quiet" title={t('photo.back')} onPress={() => router.back()} />
-        </>
+        </Group>
       ) : null}
 
       {asked.state === 'empty' ? (
-        <>
+        <Group>
           <Text style={styles.muted}>{t('photo.empty')}</Text>
           <PrimaryButton title={t('photo.back')} onPress={() => router.back()} />
-        </>
+        </Group>
       ) : null}
 
       {asked.state === 'review' ? <MealReview items={asked.items} date={date} meal={meal} hint={t('photo.hint')} /> : null}
@@ -120,6 +120,6 @@ const styles = StyleSheet.create({
   },
   muted: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.label,
+    ...paragraph(tokens.fontSize.label),
   },
 });

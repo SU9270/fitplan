@@ -1,8 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { AuthHeader } from '../../components/auth-header';
-import { ErrorText, PrimaryButton, TextButton, TextField } from '../../components/form';
-import { Screen } from '../../components/screen';
+import { AuthLink, AuthScreen, EmailField } from '../../components/auth-form';
+import { ErrorText, PrimaryButton, TextField } from '../../components/form';
 import { useLocale } from '../../i18n';
 import { authClient } from '../../lib/auth-client';
 import {
@@ -49,21 +48,10 @@ export default function SignUp() {
   const passwordRule = t('auth.password.placeholder', { min: PASSWORD_MIN_LENGTH });
 
   return (
-    <Screen>
-      <AuthHeader title={t('auth.signUp.title')} subtitle={t('auth.signUp.subtitle')} />
+    <AuthScreen title={t('auth.signUp.title')}>
+      <EmailField value={email} onChangeText={setEmail} />
       <TextField
-        label={t('auth.email.label')}
-        placeholder={t('auth.email.placeholder')}
-        value={email}
-        onChangeText={setEmail}
-        autoCapitalize="none"
-        autoComplete="email"
-        autoCorrect={false}
-        keyboardType="email-address"
-        textContentType="emailAddress"
-        returnKeyType="next"
-      />
-      <TextField
+        relief
         label={t('auth.password.label')}
         placeholder={passwordRule}
         hint={passwordRule}
@@ -75,6 +63,7 @@ export default function SignUp() {
         returnKeyType="next"
       />
       <TextField
+        relief
         label={t('auth.inviteCode.label')}
         placeholder={t('auth.inviteCode.placeholder')}
         value={inviteCode}
@@ -85,8 +74,13 @@ export default function SignUp() {
         onSubmitEditing={() => void submit()}
       />
       <ErrorText message={message && t(message.key, message.params)} />
-      <PrimaryButton title={t('auth.signUp.submit')} busy={busy} onPress={() => void submit()} />
-      <TextButton tone="quiet" title={t('auth.signUp.toSignIn')} onPress={() => router.replace('/sign-in')} disabled={busy} />
-    </Screen>
+      <PrimaryButton relief title={t('auth.signUp.submit')} busy={busy} onPress={() => void submit()} />
+      <AuthLink
+        question={t('auth.signUp.haveAccount')}
+        action={t('auth.signUp.toSignIn')}
+        onPress={() => router.replace('/sign-in')}
+        disabled={busy}
+      />
+    </AuthScreen>
   );
 }

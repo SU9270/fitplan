@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocale, type MessageKey } from '../i18n';
-import { tokens } from '../theme/tokens';
+import { oneLine, tokens } from '../theme/tokens';
 import { Title } from './display';
 
 /** What can be asked with one tap. `label` is short; `ask` is the whole question, which the chat shows as sent. */
@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
   },
   exampleText: {
     color: tokens.color.text,
-    fontSize: tokens.fontSize.label + 1,
+    ...oneLine(tokens.fontSize.label + 1),
     fontWeight: tokens.fontWeight.medium,
   },
   mainText: {

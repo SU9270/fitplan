@@ -16,16 +16,16 @@ import { call, callJson, failureText, type Failure } from '../lib/request';
 import { signOutIfUnauthorized } from '../lib/unauthorized';
 import { withJson } from '../lib/with-json';
 import { createInFlightGuard } from '../lib/in-flight';
-import { tokens } from '../theme/tokens';
+import { oneLine, tokens } from '../theme/tokens';
 import { Card, CardHeader } from './card';
 import { type } from './display';
-import { ErrorText, SoftButton } from './form';
+import { ErrorText } from './form';
 import { ListRow } from './list-row';
 
 type Props = { date: string; meal: Meal };
 
 /**
- * The search screen before typing: quick add, the same meal of the day before (while this one is
+ * The search screen before typing: the same meal of the day before (while this one is
  * empty), "我的餐", and frequent / recent foods with a "+" that logs the last amount again (the
  * screen stays open, so several can be added in a row).
  */
@@ -117,7 +117,6 @@ export function QuickPicks({ date, meal }: Props) {
 
   return (
     <>
-      <SoftButton title={t('quick.open')} onPress={() => router.push({ pathname: '/food/quick', params: { date, meal } })} />
       <ErrorText message={error && failureText(error, t)} />
 
       {source ? (
@@ -248,12 +247,12 @@ const styles = StyleSheet.create({
   },
   title: {
     color: tokens.color.text,
-    fontSize: tokens.fontSize.label + 1,
+    ...oneLine(tokens.fontSize.label + 1),
     fontWeight: tokens.fontWeight.medium,
   },
   subtitle: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...oneLine(tokens.fontSize.caption),
   },
   add: {
     width: tokens.touchTarget,

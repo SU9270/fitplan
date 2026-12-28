@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Alert, StyleSheet, Text } from 'react-native';
 import { Card, Tile } from '../components/card';
 import { ErrorText, PrimaryButton, TextField } from '../components/form';
-import { Screen } from '../components/screen';
+import { Group, Screen } from '../components/screen';
 import { ScreenHeader } from '../components/screen-header';
 import { useLocale } from '../i18n';
 import { authClient } from '../lib/auth-client';
@@ -10,7 +10,7 @@ import { authErrorMessage, type FormMessage } from '../lib/auth-form';
 import { signOutIfUnauthorized } from '../lib/unauthorized';
 import { useSignOut } from '../lib/use-sign-out';
 import { createInFlightGuard } from '../lib/in-flight';
-import { tokens } from '../theme/tokens';
+import { paragraph, tokens } from '../theme/tokens';
 
 /**
  * Delete the account and everything saved with it, opened from the settings. The App Store asks
@@ -53,8 +53,10 @@ export default function DeleteAccount() {
       <ScreenHeader title={t('account.delete.title')} />
       <Card>
         <Tile>
-          <Text style={styles.text}>{t('account.delete.body')}</Text>
-          <Text style={styles.text}>{t('account.delete.invite')}</Text>
+          <Group>
+            <Text style={styles.text}>{t('account.delete.body')}</Text>
+            <Text style={styles.text}>{t('account.delete.invite')}</Text>
+          </Group>
         </Tile>
         <Tile>
           <TextField
@@ -68,8 +70,10 @@ export default function DeleteAccount() {
           />
         </Tile>
       </Card>
-      <ErrorText message={message && t(message.key, message.params)} />
-      <PrimaryButton title={t('account.delete.title')} onPress={submit} busy={busy} disabled={password === ''} />
+      <Group>
+        <ErrorText message={message && t(message.key, message.params)} />
+        <PrimaryButton title={t('account.delete.title')} onPress={submit} busy={busy} disabled={password === ''} />
+      </Group>
     </Screen>
   );
 }
@@ -77,7 +81,6 @@ export default function DeleteAccount() {
 const styles = StyleSheet.create({
   text: {
     color: tokens.color.text,
-    fontSize: tokens.fontSize.body,
-    lineHeight: tokens.fontSize.body * 1.5,
+    ...paragraph(tokens.fontSize.body),
   },
 });

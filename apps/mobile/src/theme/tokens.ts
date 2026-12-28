@@ -7,7 +7,7 @@
  *
  * Depth on a dark page comes from lightness, not shadows (a dark shadow on black is invisible):
  * background → card → surface → surfaceRaised, each a step lighter; `field` is the one step
- * darker, for inputs set into a card.
+ * darker, for inputs set into a card. The sign-in form and the Me page are the exceptions, see `relief`.
  */
 export const tokens = {
   color: {
@@ -96,6 +96,16 @@ export const tokens = {
     xl: 24,
     xxl: 32,
   },
+  /**
+   * Distances on a page by how closely things belong together, far enough apart that it shows
+   * without a line or a box around them.
+   */
+  gap: {
+    /** Things of one kind (the four meals), a control and its label, a button and its note. */
+    group: 8,
+    /** One part of a page and the next. */
+    section: 24,
+  },
   /** Card measurements: every card, ticket and banner uses the same inset, so text lines up down the page. */
   card: {
     /** Shell padding around the tiles. */
@@ -123,6 +133,19 @@ export const tokens = {
     hero: 40,
     /** One word that fills a card. */
     poster: 56,
+  },
+  /**
+   * Line heights as a multiple of the font size; styles take them through `headline`, `oneLine` and
+   * `paragraph` below. Without one, every font brings its own: the system font 1.2, which is too
+   * tight for Chinese, and Fugaz One 1.47, so a line is also taller when it has a number in it.
+   */
+  lineHeight: {
+    /** Titles and large numbers. Fugaz One keeps 0.42 of its size below the digits: under 1.25 the tops of `?` and `/` are cut off, under 1.15 those of digits. */
+    headline: 1.25,
+    /** Names, labels, values, buttons: text that is usually one line. */
+    oneLine: 1.4,
+    /** Text that is read and wraps. */
+    paragraph: 1.5,
   },
   fontWeight: {
     regular: '400',
@@ -155,8 +178,53 @@ export const tokens = {
       elevation: 8,
     },
   },
+  /**
+   * The sign-in and sign-up form and the Me page only: things with a little thickness, like real
+   * keys. A field (and a block of rows on Me) has a faint light along its top edge; the button also
+   * has a darker bottom edge and a close shadow, and loses them when pressed.
+   */
+  relief: {
+    field: '#141416',
+    fieldBorder: 'rgba(255, 255, 255, 0.1)',
+    fieldBorderFocused: 'rgba(255, 210, 63, 0.75)',
+    fieldShadow: 'inset 0px 1px 0px rgba(255, 255, 255, 0.06), 0px 1px 2px rgba(0, 0, 0, 0.6)',
+    fieldShadowFocused: 'inset 0px 1px 0px rgba(255, 255, 255, 0.06), 0px 0px 0px 4px rgba(255, 210, 63, 0.14)',
+    buttonBorder: '#F3C02B',
+    buttonFill: 'linear-gradient(to bottom, #FFDA5C, #FFCC30)',
+    buttonShadow:
+      'inset 0px 1px 0px rgba(255, 255, 255, 0.6), inset 0px -1px 0px rgba(140, 96, 0, 0.28), 0px 1px 2px rgba(0, 0, 0, 0.6), 0px 6px 18px -6px rgba(255, 210, 63, 0.3)',
+    buttonFillPressed: 'linear-gradient(to bottom, #EFCB52, #EFBE2B)',
+    buttonShadowPressed: 'inset 0px 2px 3px rgba(110, 74, 0, 0.35)',
+    /**
+     * The member card on Me, three layers: fine brushed lines (a 4 × 12 tile, repeated), light from
+     * the top left corner, and the black of the card itself.
+     */
+    cardBorder: 'rgba(255, 255, 255, 0.13)',
+    cardFill: [
+      'linear-gradient(108.43deg, rgba(255, 255, 255, 0.03) 12.5%, transparent 12.5%, transparent 50%, rgba(255, 255, 255, 0.03) 50%, rgba(255, 255, 255, 0.03) 62.5%, transparent 62.5%)',
+      'radial-gradient(120% 130% at 12% -10%, rgba(255, 255, 255, 0.17), transparent 52%)',
+      'linear-gradient(155deg, #29292C, #171719 48%, #101011)',
+    ].join(', '),
+    cardFillSize: '4px 12px, 100% 100%, 100% 100%',
+    cardFillRepeat: 'repeat, no-repeat, no-repeat',
+    cardShadow:
+      'inset 0px 1px 0px rgba(255, 255, 255, 0.2), inset 0px -1px 0px rgba(0, 0, 0, 0.7), 0px 2px 3px rgba(0, 0, 0, 0.7), 0px 18px 30px -14px #000000',
+  },
   /** Minimum touch target (Apple HIG: 44pt). */
   touchTarget: 44,
   /** Height of a screen's main button and of standalone inputs. */
   controlHeight: 52,
 } as const;
+
+type TextRole = keyof typeof tokens.lineHeight;
+
+const sized = (role: TextRole) => (size: number) => ({ fontSize: size, lineHeight: Math.round(size * tokens.lineHeight[role]) });
+
+/**
+ * A font size with the line height that goes with it: `...oneLine(tokens.fontSize.body)` in a style.
+ * Not for a `TextInput` (iOS then sets the text off center), nor for a `Text` inside another one,
+ * which keeps the line height around it: those take a plain `fontSize`.
+ */
+export const headline = sized('headline');
+export const oneLine = sized('oneLine');
+export const paragraph = sized('paragraph');

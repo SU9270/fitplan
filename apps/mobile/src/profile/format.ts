@@ -15,12 +15,6 @@ export function formatWeight(kg: number, unit: UnitSystem): string {
   return unit === 'metric' ? `${Math.round(kg * 10) / 10} kg` : `${Math.round(kgToLb(kg))} lb`;
 }
 
-/** The avatar letter: the first character of the name (a whole emoji or CJK character), upper-cased. */
-export function initial(name: string): string {
-  const first = Array.from(name.trim())[0];
-  return first ? first.toUpperCase() : '?';
-}
-
 /** The trimmed nickname, or null when it breaks the server's rule (1–40 characters). */
 export function checkNickname(text: string): string | null {
   const parsed = nicknameSchema.safeParse(text);

@@ -2,7 +2,7 @@ import type { MacroTargets } from '@fitplan/core';
 import { StyleSheet, Text, View } from 'react-native';
 import { progress } from '../diary/display';
 import { useLocale, type MessageKey } from '../i18n';
-import { tokens } from '../theme/tokens';
+import { oneLine, tokens } from '../theme/tokens';
 import { ColorDot } from './color-dot';
 import { type } from './display';
 
@@ -83,14 +83,14 @@ const styles = StyleSheet.create({
   },
   label: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption - 1,
+    ...oneLine(tokens.fontSize.caption - 1),
   },
   labelPaper: {
     color: tokens.color.onPaperSecondary,
   },
   value: {
     color: tokens.color.text,
-    fontSize: tokens.fontSize.title - 2,
+    ...oneLine(tokens.fontSize.title - 2),
   },
   valuePaper: {
     color: tokens.color.onPaper,

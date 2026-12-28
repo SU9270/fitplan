@@ -7,7 +7,7 @@ import { amountErrorText, checkAmount, defaultQuantity, formatNumber, type Amoun
 import { amountSummary } from '../diary/plate-view';
 import { getLocale, useLocale } from '../i18n';
 import { portionZh } from '../i18n/portion-zh';
-import { tokens } from '../theme/tokens';
+import { oneLine, paragraph, tokens } from '../theme/tokens';
 import { Card, CardHeader, Tile } from './card';
 import { ColorDot } from './color-dot';
 import { type } from './display';
@@ -175,7 +175,7 @@ function Chip({ label, selected, onPress }: { label: string; selected: boolean; 
 
 const styles = StyleSheet.create({
   container: {
-    gap: tokens.space.md,
+    gap: tokens.gap.group,
   },
   toggle: {
     minHeight: tokens.touchTarget,
@@ -190,14 +190,14 @@ const styles = StyleSheet.create({
   // Same as a `CardHeader` label.
   toggleLabel: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...oneLine(tokens.fontSize.caption),
     fontWeight: tokens.fontWeight.semibold,
   },
   toggleValue: {
     flex: 1,
     textAlign: 'right',
     color: tokens.color.text,
-    fontSize: tokens.fontSize.label,
+    ...oneLine(tokens.fontSize.label),
     fontWeight: tokens.fontWeight.medium,
   },
   chips: {
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     color: tokens.color.text,
-    fontSize: tokens.fontSize.label,
+    ...oneLine(tokens.fontSize.label),
     fontWeight: tokens.fontWeight.medium,
   },
   chipTextSelected: {
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
   },
   hint: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...paragraph(tokens.fontSize.caption),
   },
   macros: {
     flexDirection: 'row',
@@ -250,10 +250,10 @@ const styles = StyleSheet.create({
   },
   macroLabel: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption - 1,
+    ...oneLine(tokens.fontSize.caption - 1),
   },
   macroValue: {
     color: tokens.color.text,
-    fontSize: tokens.fontSize.subtitle,
+    ...oneLine(tokens.fontSize.subtitle),
   },
 });

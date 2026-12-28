@@ -18,17 +18,18 @@ import {
   rowsFrom,
   type ReviewRow,
 } from '../photo/review';
-import { tokens } from '../theme/tokens';
+import { paragraph, tokens } from '../theme/tokens';
 import { Card, CardHeader } from './card';
 import { ErrorText, PrimaryButton, SoftButton } from './form';
 import { ReviewFoodCard } from './review-food';
+import { Group } from './screen';
 
 type Props = {
   /** What the list starts with; later changes are the user's. */
   items: readonly MealPhotoItem[];
   date: string;
   meal: Meal;
-  hint: string;
+  hint?: string;
 };
 
 /** Foods an AI put together, for the user to correct; nothing is logged before 「添加到…」. */
@@ -71,31 +72,35 @@ export function MealReview({ items: found, date, meal, hint }: Props) {
 
   return (
     <>
-      <Text style={styles.muted}>{hint}</Text>
-      {rows.map((row) => (
-        <ReviewFoodCard
-          key={row.key}
-          row={row}
-          onReplace={() => pick(row.key)}
-          onRemove={() => edit((current) => removeRow(current, row.key))}
-          onChangeAmount={(amount) => edit((current) => changeAmount(current, row.key, amount))}
+      <Group>
+        {hint ? <Text style={styles.muted}>{hint}</Text> : null}
+        {rows.map((row) => (
+          <ReviewFoodCard
+            key={row.key}
+            row={row}
+            onReplace={() => pick(row.key)}
+            onRemove={() => edit((current) => removeRow(current, row.key))}
+            onChangeAmount={(amount) => edit((current) => changeAmount(current, row.key, amount))}
+          />
+        ))}
+        {rows.length < MAX_BATCH_ITEMS ? (
+          <SoftButton dashed title={`+ ${t('photo.addMore')}`} onPress={() => pick(null)} />
+        ) : null}
+      </Group>
+      <Group>
+        <Card>
+          <CardHeader label={t('photo.total')} title={String(total.kcal)} unit={t('diary.kcalUnit')} />
+        </Card>
+        {total.unknown ? <Text style={styles.muted}>{t('photo.totalUnknown')}</Text> : null}
+        {missing > 0 ? <Text style={styles.muted}>{t('photo.notLogged', { n: missing })}</Text> : null}
+        <ErrorText message={failure && failureText(failure, t)} />
+        <PrimaryButton
+          title={t('food.addTo', { meal: t(`meal.${meal}`) })}
+          onPress={save}
+          busy={busy}
+          disabled={!items || items.length === 0}
         />
-      ))}
-      {rows.length < MAX_BATCH_ITEMS ? (
-        <SoftButton dashed title={`+ ${t('photo.addMore')}`} onPress={() => pick(null)} />
-      ) : null}
-      <Card>
-        <CardHeader label={t('photo.total')} title={String(total.kcal)} unit={t('diary.kcalUnit')} />
-      </Card>
-      {total.unknown ? <Text style={styles.muted}>{t('photo.totalUnknown')}</Text> : null}
-      {missing > 0 ? <Text style={styles.muted}>{t('photo.notLogged', { n: missing })}</Text> : null}
-      <ErrorText message={failure && failureText(failure, t)} />
-      <PrimaryButton
-        title={t('food.addTo', { meal: t(`meal.${meal}`) })}
-        onPress={save}
-        busy={busy}
-        disabled={!items || items.length === 0}
-      />
+      </Group>
     </>
   );
 }
@@ -103,6 +108,6 @@ export function MealReview({ items: found, date, meal, hint }: Props) {
 const styles = StyleSheet.create({
   muted: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.label,
+    ...paragraph(tokens.fontSize.label),
   },
 });

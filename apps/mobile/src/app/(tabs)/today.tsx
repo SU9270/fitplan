@@ -10,7 +10,7 @@ import { type } from '../../components/display';
 import { ErrorText, PrimaryButton } from '../../components/form';
 import { MealCard } from '../../components/meal-card';
 import { MACROS, MacroTiles } from '../../components/macro-tiles';
-import { Screen } from '../../components/screen';
+import { Group, Screen } from '../../components/screen';
 import { Perforation } from '../../components/ticket';
 import type { DiaryDay, DiaryEntry } from '../../diary/api-types';
 import { followToday, localDate } from '../../diary/dates';
@@ -23,7 +23,7 @@ import { call, callJson, failureText, type Failure } from '../../lib/request';
 import { withJson } from '../../lib/with-json';
 import { mealAt } from '../../library/library-view';
 import { createInFlightGuard } from '../../lib/in-flight';
-import { tokens } from '../../theme/tokens';
+import { oneLine, paragraph, tokens } from '../../theme/tokens';
 
 type DayState = { state: 'loading' } | { state: 'error'; failure: Failure } | { state: 'ready'; day: DiaryDay };
 
@@ -153,19 +153,21 @@ export default function Today() {
       ) : (
         <>
           <Summary day={day.day} />
-          {meals.map(({ meal, kcal, entries }) => (
-            <MealCard
-              key={meal}
-              meal={meal}
-              kcal={kcal}
-              entries={entries}
-              open={openMeals.has(meal)}
-              onToggle={toggleMeal}
-              onAdd={addTo}
-              onOpenEntry={openEntry}
-              onSave={saveMeal}
-            />
-          ))}
+          <Group>
+            {meals.map(({ meal, kcal, entries }) => (
+              <MealCard
+                key={meal}
+                meal={meal}
+                kcal={kcal}
+                entries={entries}
+                open={openMeals.has(meal)}
+                onToggle={toggleMeal}
+                onAdd={addTo}
+                onOpenEntry={openEntry}
+                onSave={saveMeal}
+              />
+            ))}
+          </Group>
           {/* The whole day at once, at the end: meals are not compared one by one. */}
           {feedback ? (
             <Card>
@@ -238,7 +240,7 @@ const RING_CENTER = 100;
 const styles = StyleSheet.create({
   muted: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.label,
+    ...paragraph(tokens.fontSize.label),
   },
   note: {
     paddingHorizontal: tokens.card.headerInset,
@@ -255,7 +257,7 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radius.sm,
     backgroundColor: tokens.color.primary,
     color: tokens.color.onPrimary,
-    fontSize: tokens.fontSize.caption - 1,
+    ...oneLine(tokens.fontSize.caption - 1),
     fontWeight: tokens.fontWeight.heavy,
   },
   // Both lines stay inside the innermost ring.

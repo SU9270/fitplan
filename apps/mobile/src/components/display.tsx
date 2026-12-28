@@ -1,5 +1,5 @@
 import { StyleSheet, Text, type TextStyle } from 'react-native';
-import { tokens } from '../theme/tokens';
+import { headline, oneLine, tokens } from '../theme/tokens';
 
 /** Printable ASCII only: such a title is set in Fugaz One; anything else in the system font. */
 const LATIN = /^[\x20-\x7E]*$/;
@@ -43,13 +43,12 @@ export function Kicker({ children, color }: KickerProps) {
   return <Text style={[styles.kicker, color ? { color } : null]}>{children}</Text>;
 }
 
-/** Line heights: tight for large titles (they are one or two short lines), looser as they get smaller. */
 const SIZES: Record<TitleSize, TextStyle> = {
-  poster: { fontSize: tokens.fontSize.poster, lineHeight: tokens.fontSize.poster * 1.15 },
-  hero: { fontSize: tokens.fontSize.hero, lineHeight: tokens.fontSize.hero * 1.15 },
-  display: { fontSize: tokens.fontSize.display, lineHeight: tokens.fontSize.display * 1.2 },
-  title: { fontSize: tokens.fontSize.title, lineHeight: tokens.fontSize.title * 1.25 },
-  subtitle: { fontSize: tokens.fontSize.subtitle + 2, lineHeight: (tokens.fontSize.subtitle + 2) * 1.3 },
+  poster: headline(tokens.fontSize.poster),
+  hero: headline(tokens.fontSize.hero),
+  display: headline(tokens.fontSize.display),
+  title: headline(tokens.fontSize.title),
+  subtitle: headline(tokens.fontSize.subtitle + 2),
 };
 
 const styles = StyleSheet.create({
@@ -69,7 +68,7 @@ const styles = StyleSheet.create({
   kicker: {
     color: tokens.color.primary,
     fontFamily: tokens.font.display,
-    fontSize: tokens.fontSize.micro + 1,
+    ...oneLine(tokens.fontSize.micro + 1),
     letterSpacing: 1,
   },
 });
@@ -84,7 +83,7 @@ export const type = StyleSheet.create({
   /** A form or section label above its control. */
   sectionLabel: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...oneLine(tokens.fontSize.caption),
     fontWeight: tokens.fontWeight.semibold,
   },
 });

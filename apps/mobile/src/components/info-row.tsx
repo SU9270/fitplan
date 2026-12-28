@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { tokens } from '../theme/tokens';
+import { oneLine, tokens } from '../theme/tokens';
 import { type } from './display';
 
 /** One row inside a card: gray label left, value right. */
@@ -27,11 +27,11 @@ const styles = StyleSheet.create({
   },
   label: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.label,
+    ...oneLine(tokens.fontSize.label),
   },
   value: {
     flexShrink: 1,
     color: tokens.color.text,
-    fontSize: tokens.fontSize.label,
+    ...oneLine(tokens.fontSize.label),
   },
 });

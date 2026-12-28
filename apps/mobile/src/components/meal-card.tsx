@@ -4,7 +4,7 @@ import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { DiaryEntry } from '../diary/api-types';
 import { kicker, useLocale } from '../i18n';
-import { tokens } from '../theme/tokens';
+import { oneLine, tokens } from '../theme/tokens';
 import { Card } from './card';
 import { Kicker, Title, type } from './display';
 import { TextButton } from './form';
@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
   // Digits of equal width, so the four totals line up.
   kcal: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...oneLine(tokens.fontSize.caption),
     fontVariant: ['tabular-nums'],
   },
   add: {

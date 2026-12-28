@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { tokens } from '../theme/tokens';
 
 const TAB_SCREEN_EDGES = ['top', 'left', 'right'] as const;
+const END_INSET = { bottom: tokens.space.xxl };
 
 type ScreenProps = {
   children: ReactNode;
@@ -34,6 +35,9 @@ export function Screen({
   scrollHidesKeyboard = false,
   scrollRef,
 }: ScreenProps) {
+  // When the keyboard opens, iOS scrolls just far enough to show the caret, and the footer cuts the field in half.
+  // It keeps the caret clear of the inset too, so the space at the end of the page is an inset here, not padding.
+  const endInset = Platform.OS === 'ios' && Boolean(footer) && !fill;
   return (
     <SafeAreaView style={styles.safe} edges={inTabs ? TAB_SCREEN_EDGES : undefined}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -42,7 +46,8 @@ export function Screen({
           indicatorStyle="white"
           // A page that fits does not move while something on it is dragged.
           alwaysBounceVertical={!fill}
-          contentContainerStyle={[styles.content, centered && styles.centered]}
+          contentInset={endInset ? END_INSET : undefined}
+          contentContainerStyle={[styles.content, centered && styles.centered, endInset && styles.contentInset]}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode={scrollHidesKeyboard ? 'on-drag' : 'none'}
         >
@@ -50,7 +55,7 @@ export function Screen({
         </ScrollView>
         {footer ? (
           <View style={styles.footer}>
-            <View style={styles.column}>{footer}</View>
+            <View style={[styles.column, styles.group]}>{footer}</View>
           </View>
         ) : null}
         {overlay ? (
@@ -62,6 +67,11 @@ export function Screen({
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
+}
+
+/** Parts of a page that belong together (the four meals, a note and its button): closer than the rest of the page. */
+export function Group({ children }: { children: ReactNode }) {
+  return <View style={styles.group}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
@@ -82,11 +92,19 @@ const styles = StyleSheet.create({
   centered: {
     justifyContent: 'center',
   },
+  // As tall as what is on it: filling the screen as well as the inset would make a short page scroll.
+  contentInset: {
+    flexGrow: 0,
+    paddingBottom: 0,
+  },
   column: {
     width: '100%',
     maxWidth: 480,
     alignSelf: 'center',
-    gap: tokens.space.lg,
+    gap: tokens.gap.section,
+  },
+  group: {
+    gap: tokens.gap.group,
   },
   fill: {
     flexGrow: 1,

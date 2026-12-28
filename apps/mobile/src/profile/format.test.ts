@@ -1,4 +1,4 @@
-import { checkNickname, formatHeight, formatWeight, initial } from './format';
+import { checkNickname, formatHeight, formatWeight } from './format';
 
 describe('formatHeight', () => {
   it('shows centimetres or feet and inches', () => {
@@ -15,15 +15,6 @@ describe('formatWeight', () => {
     expect(formatWeight(68.04, 'metric')).toBe('68 kg');
     expect(formatWeight(70.25, 'metric')).toBe('70.3 kg');
     expect(formatWeight(70, 'imperial')).toBe('154 lb');
-  });
-});
-
-describe('initial', () => {
-  it('takes the first character, whole', () => {
-    expect(initial('su')).toBe('S');
-    expect(initial(' 小苏')).toBe('小');
-    expect(initial('😀 hi')).toBe('😀');
-    expect(initial('  ')).toBe('?');
   });
 });
 

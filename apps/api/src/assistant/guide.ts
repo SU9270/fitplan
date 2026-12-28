@@ -44,9 +44,12 @@ AI 助手页（就是现在这里）
 - 助手只能回答和给卡片，不能自己记饭、改记录或改目标。
 
 我的页
-- 「身体资料与目标」：每日目标是按问卷答案（年龄、性别、身高、体重、活动量、目标、速度）用公式估算的。点「重新填写问卷」改答案，目标会重新计算。体重变了也在这里改。
-- 「记录统计」看记录了多少天。「我的自定义食物」和「我的餐」也在这一页，点一下「我的餐」里的搭配可以删除它。
-- 「设置」里有语言、单位、「拍照记录」、「饮食助手」的开关、「过敏和忌口」、「退出登录」和「删除账号」。「删除账号」要输入密码，会删掉账号和全部记录，找不回来。昵称在这一页最上面，点「修改昵称」。
+- 最上面的卡片上有昵称、「每日目标」和身体资料（身高、体重、年龄、性别、BMI）。点昵称可以改昵称。每日目标是按问卷答案（年龄、性别、身高、体重、活动量、目标、速度）用公式估算的。
+- 卡片下面是「记录天数」「连续记录」「记录条数」。
+- 再下面是一个列表。点里面的「重新填写问卷」（不在卡片上）改问卷答案，目标会重新计算。体重变了也在这里改。
+- 点列表里的「我的自定义食物」看自己建的食物，在里面点「+ 添加自定义食物」新建一样，点一样食物可以改或删。点「我的餐」看存过的搭配，在里面点一个搭配可以删除它。
+- 「过敏和忌口」也在这个列表里，开了饮食助手才有。
+- 再往下是「语言」「单位」和「拍照记录」「饮食助手」的开关，最下面是「退出登录」和「删除账号」。「删除账号」要输入密码，会删掉账号和全部记录，找不回来。
 
 现在没有的功能：记录体重变化、设目标体重、记录运动、扫条形码、提醒、一周菜单、购物清单。`,
   en: `Four tabs at the bottom: “Today”, “Foods”, “AI Assistant”, “Me”.
@@ -87,9 +90,12 @@ AI Assistant page (this one)
 - The assistant only answers and offers cards; it cannot log meals or change entries or targets by itself.
 
 Me page
-- “Body and goal”: the daily targets are estimated with a formula from the questionnaire (age, sex, height, weight, activity, goal, pace). Tap “Edit my answers” to change them, also when the weight has changed; the targets are worked out again.
-- “Logging” shows how many days were logged. “My custom foods” and “My meals” are on this page too; tap one of “My meals” to delete it.
-- “Settings” has the language, units, the switches for “Log with photos” and “Diet assistant”, “Allergies and foods to avoid”, “Sign out” and “Delete account”. “Delete account” asks for the password and deletes the account with everything logged; it cannot be undone. The name is at the top of the page: “Edit name”.
+- The card at the top has the name, the “Daily targets” and the body facts (height, weight, age, sex, BMI). Tap the name to change it. The daily targets are estimated with a formula from the questionnaire (age, sex, height, weight, activity, goal, pace).
+- Under the card: “Days logged”, “Current streak”, “Entries”.
+- Below them is a list. Tap “Edit my answers” in it (it is not on the card) to change the answers, also when the weight has changed; the targets are worked out again.
+- “My custom foods” opens the foods the user made: “+ Add a custom food” makes one, and tapping a food lets you change or delete it. “My meals” opens the saved meals; tap one there to delete it.
+- “Allergies and foods to avoid” is in this list too, once the diet assistant is on.
+- Below are “Language”, “Units” and the switches for “Log with photos” and “Diet assistant”; at the very bottom “Sign out” and “Delete account”. “Delete account” asks for the password and deletes the account with everything logged; it cannot be undone.
 
 Not in the app now: tracking weight, a goal weight, logging exercise, scanning barcodes, reminders, weekly menus, shopping lists.`,
 };

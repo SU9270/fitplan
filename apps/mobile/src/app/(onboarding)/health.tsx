@@ -3,13 +3,12 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { CheckRow } from '../../components/check-row';
-import { ErrorText } from '../../components/form';
 import { StepLayout } from '../../components/step-layout';
 import { useLocale } from '../../i18n';
 import { useOnboarding } from '../../onboarding/draft';
 import { computePreview } from '../../onboarding/preview';
 import { useSubmitProfile } from '../../onboarding/use-submit';
-import { tokens } from '../../theme/tokens';
+import { oneLine, tokens } from '../../theme/tokens';
 
 // Pregnancy / nursing is no longer asked (product decision 2026-11-03; see the foundation spec, section 4.3).
 const HEALTH_FLAGS = ['eatingDisorderHistory', 'medicalDiet'] as const satisfies readonly (keyof HealthFlags)[];
@@ -19,6 +18,7 @@ export default function Health() {
   const { draft, updateDraft } = useOnboarding();
   const { submit, busy, error } = useSubmitProfile();
   const [attempted, setAttempted] = useState(false);
+  const problem = attempted && !draft.consent ? 'onboarding.consent.required' : error;
 
   async function next() {
     setAttempted(true);
@@ -37,6 +37,7 @@ export default function Health() {
       onNext={() => void next()}
       nextTitle={t('onboarding.health.submit')}
       nextBusy={busy}
+      error={problem && t(problem)}
     >
       <View style={styles.group}>
         {HEALTH_FLAGS.map((flag) => (
@@ -56,9 +57,7 @@ export default function Health() {
           checked={draft.consent}
           onChange={(consent) => updateDraft((d) => ({ ...d, consent }))}
         />
-        <ErrorText message={attempted && !draft.consent ? t('onboarding.consent.required') : null} />
       </View>
-      <ErrorText message={error && t(error)} />
     </StepLayout>
   );
 }
@@ -69,7 +68,7 @@ const styles = StyleSheet.create({
   },
   label: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...oneLine(tokens.fontSize.caption),
     fontWeight: tokens.fontWeight.semibold,
   },
 });

@@ -10,7 +10,7 @@ import {
   weightKgOf,
   type OnboardingDraft,
 } from './draft-model';
-import { basicsErrors, lifestyleErrors } from './validation';
+import { basicsErrors, firstError, lifestyleErrors } from './validation';
 
 function typedMetric(): OnboardingDraft {
   let draft: OnboardingDraft = { ...emptyDraft(), age: '20', sex: 'male' };
@@ -84,6 +84,13 @@ describe('validation', () => {
 
   it('flags missing lifestyle answers', () => {
     expect(Object.keys(lifestyleErrors(emptyDraft())).sort()).toEqual(['activity', 'days', 'experience']);
+  });
+
+  it('names the problem nearest the top of the page first', () => {
+    expect(firstError(basicsErrors(emptyDraft()))).toBe('onboarding.error.age');
+    expect(firstError(basicsErrors({ ...typedMetric(), sex: null, weight: emptyDraft().weight }))).toBe('onboarding.error.sex');
+    expect(firstError(lifestyleErrors({ ...emptyDraft(), activityLevel: 3 }))).toBe('onboarding.error.days');
+    expect(firstError(basicsErrors(typedMetric()))).toBeNull();
   });
 });
 

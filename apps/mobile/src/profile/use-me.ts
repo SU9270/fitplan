@@ -6,13 +6,23 @@ import type { AssistantStatus, MealTemplate, PhotoStatus } from '../diary/api-ty
 import { localDate } from '../diary/dates';
 import { useLocale, type Locale } from '../i18n';
 import { api } from '../lib/api';
-import { call, callJson, type Failure, type Reply } from '../lib/request';
+import { callJson, type Failure, type Reply } from '../lib/request';
 import { loadPhotoStatus, savePhotoConsent } from '../photo/consent';
 import type { UnitSystem } from './format';
 
 export type ProfileBody = InferResponseType<typeof api.api.me.profile.$get, 200>;
 type Stats = InferResponseType<typeof api.api.diary.stats.$get, 200>;
-type OwnFoods = InferResponseType<typeof api.api.foods.mine.$get, 200>['foods'];
+export type OwnFoods = InferResponseType<typeof api.api.foods.mine.$get, 200>['foods'];
+
+/** Puts what the server answered, or why it did not, into a page's state. */
+export async function settle<B, T>(request: Promise<Reply<B>>, set: (value: Loadable<T>) => void, dataOf: (body: B) => T) {
+  const out = await request;
+  if (out.kind === 'ok') set({ state: 'ready', data: dataOf(out.body) });
+  if (out.kind === 'failed') set({ state: 'error', failure: out.failure });
+}
+
+export const loadOwnFoods = () => callJson('profile.loadError', () => api.api.foods.mine.$get());
+export const loadTemplates = () => callJson('profile.loadError', () => api.api['meal-templates'].$get());
 
 /** What the Me tab knows and can change. Each part loads on its own, so one failure leaves the rest. */
 export function useMe() {
@@ -23,42 +33,21 @@ export function useMe() {
   const [templates, setTemplates] = useState<Loadable<MealTemplate[]>>({ state: 'loading' });
   const [photos, setPhotos] = useState<Loadable<PhotoStatus>>({ state: 'loading' });
   const [assistant, setAssistant] = useState<Loadable<AssistantStatus>>({ state: 'loading' });
-  /** Why a setting was not saved, or a meal not deleted. */
+  /** Why a setting was not saved. */
   const [settingsError, setSettingsError] = useState<Failure | null>(null);
 
   const load = useCallback(() => {
     const action = 'profile.loadError';
-    async function settle<B, T>(request: Promise<Reply<B>>, set: (value: Loadable<T>) => void, dataOf: (body: B) => T) {
-      const out = await request;
-      if (out.kind === 'ok') set({ state: 'ready', data: dataOf(out.body) });
-      if (out.kind === 'failed') set({ state: 'error', failure: out.failure });
-    }
     const whole = <T>(body: T) => body;
     void settle(callJson(action, () => api.api.me.profile.$get()), setProfile, whole);
     void settle(callJson(action, () => api.api.diary.stats.$get({ query: { today: localDate(new Date()) } })), setStats, whole);
-    void settle(callJson(action, () => api.api.foods.mine.$get()), setFoods, (body) => body.foods);
-    void settle(callJson(action, () => api.api['meal-templates'].$get()), setTemplates, (body) => body.templates);
+    void settle(loadOwnFoods(), setFoods, (body) => body.foods);
+    void settle(loadTemplates(), setTemplates, (body) => body.templates);
     void settle(loadPhotoStatus(), setPhotos, whole);
     void settle(loadAssistantStatus(), setAssistant, whole);
   }, []);
 
   const saved = profile.state === 'ready' ? profile.data.profile : null;
-
-  async function deleteTemplate(template: MealTemplate) {
-    setSettingsError(null);
-    const out = await call('common.deleteError', () =>
-      api.api['meal-templates'][':id'].$delete({ param: { id: template.id } }),
-    );
-    if (out.kind === 'signedOut') return;
-    // Already gone counts as deleted.
-    if (out.kind === 'failed' && out.failure.problem !== 'notFound') {
-      setSettingsError(out.failure);
-      return;
-    }
-    setTemplates((current) =>
-      current.state === 'ready' ? { state: 'ready', data: current.data.filter((x) => x.id !== template.id) } : current,
-    );
-  }
 
   async function saveSettings(patch: { locale?: Locale; unitSystem?: UnitSystem }) {
     setSettingsError(null);
@@ -114,7 +103,6 @@ export function useMe() {
     assistant,
     settingsError,
     load,
-    deleteTemplate,
     saveSettings,
     setPhotoConsent,
     setAssistantConsent,

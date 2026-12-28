@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { entryName } from '../diary/efficiency';
 import { feedbackItems, feedbackSummary, suggestionText, type DayFeedback as Feedback, type FeedbackTone, type SuggestionView } from '../diary/plate-view';
 import { useLocale } from '../i18n';
-import { tokens } from '../theme/tokens';
+import { oneLine, tokens } from '../theme/tokens';
 import { ColorDot } from './color-dot';
 import { type } from './display';
 import { Perforation, Ticket, TicketSection } from './ticket';
@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
   summaryText: {
     flex: 1,
     color: tokens.color.text,
-    fontSize: tokens.fontSize.label,
+    ...oneLine(tokens.fontSize.label),
     fontWeight: tokens.fontWeight.bold,
   },
   pill: {
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   },
   pillText: {
     color: tokens.color.text,
-    fontSize: tokens.fontSize.caption,
+    ...oneLine(tokens.fontSize.caption),
     fontWeight: tokens.fontWeight.bold,
   },
   pillTextPrimary: {
@@ -183,12 +183,12 @@ const styles = StyleSheet.create({
   ticketTitle: {
     flex: 1,
     color: tokens.color.onPaper,
-    fontSize: tokens.fontSize.label + 1,
+    ...oneLine(tokens.fontSize.label + 1),
     fontWeight: tokens.fontWeight.heavy,
   },
   ticketToggle: {
     color: tokens.color.onPaperSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...oneLine(tokens.fontSize.caption),
     fontWeight: tokens.fontWeight.semibold,
   },
   tagsSection: {
@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
   },
   tagText: {
     color: tokens.color.onPaper,
-    fontSize: tokens.fontSize.caption,
+    ...oneLine(tokens.fontSize.caption),
     fontWeight: tokens.fontWeight.semibold,
   },
   tagQuiet: {
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
   },
   suggestTitle: {
     color: tokens.color.onPaperSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...oneLine(tokens.fontSize.caption),
     fontWeight: tokens.fontWeight.bold,
   },
   suggestion: {
@@ -233,12 +233,12 @@ const styles = StyleSheet.create({
   },
   suggestionAction: {
     color: tokens.color.onPaper,
-    fontSize: tokens.fontSize.label,
+    ...oneLine(tokens.fontSize.label),
     fontWeight: tokens.fontWeight.bold,
   },
   suggestionEffect: {
     color: tokens.color.onPaperSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...oneLine(tokens.fontSize.caption),
   },
   // Black with yellow text: the ticket's own main button (yellow would not show on paper).
   apply: {
@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
   },
   applyText: {
     color: tokens.color.primary,
-    fontSize: tokens.fontSize.label,
+    ...oneLine(tokens.fontSize.label),
     fontWeight: tokens.fontWeight.heavy,
   },
 });

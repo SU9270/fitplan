@@ -6,13 +6,13 @@ import { ErrorText, PrimaryButton, TextButton } from '../components/form';
 import { LanguageSwitch } from '../components/language-switch';
 import { MacroTiles } from '../components/macro-tiles';
 import { ReasonList } from '../components/reason-list';
-import { Screen } from '../components/screen';
+import { Group, Screen } from '../components/screen';
 import { Perforation, Ticket, TicketSection } from '../components/ticket';
 import { useLocale, type MessageKey } from '../i18n';
 import { useGate } from '../lib/gate';
 import { useOnboarding } from '../onboarding/draft';
 import { useSubmitProfile } from '../onboarding/use-submit';
-import { tokens } from '../theme/tokens';
+import { headline, oneLine, paragraph, tokens } from '../theme/tokens';
 
 /**
  * Body report from the server's result for the questionnaire:
@@ -42,13 +42,15 @@ export default function Report() {
 
   return (
     <Screen>
-      <View style={styles.topRow}>
-        <View style={styles.title}>
-          <Title size="display">{t('report.title')}</Title>
+      <View style={styles.heading}>
+        <View style={styles.topRow}>
+          <View style={styles.title}>
+            <Title size="display">{t('report.title')}</Title>
+          </View>
+          <LanguageSwitch />
         </View>
-        <LanguageSwitch />
+        {status !== 'blocked' ? <Text style={styles.subtitle}>{t('report.subtitle')}</Text> : null}
       </View>
-      {status !== 'blocked' ? <Text style={styles.subtitle}>{t('report.subtitle')}</Text> : null}
 
       {result.reasons.length > 0 ? (
         <Card tone="warning">
@@ -83,10 +85,9 @@ export default function Report() {
         </>
       ) : null}
 
-      <Text style={styles.disclaimer}>{t('onboarding.disclaimer')}</Text>
-      <ErrorText message={error && t(error)} />
-
-      <View style={styles.actions}>
+      <Group>
+        <Text style={styles.disclaimer}>{t('onboarding.disclaimer')}</Text>
+        <ErrorText message={error && t(error)} />
         {status === 'saved' ? (
           <PrimaryButton title={t(editing ? 'report.backToToday' : 'report.start')} onPress={refreshProfile} />
         ) : status === 'confirm' ? (
@@ -97,7 +98,7 @@ export default function Report() {
         ) : (
           <PrimaryButton title={t('report.edit')} onPress={() => router.back()} />
         )}
-      </View>
+      </Group>
     </Screen>
   );
 }
@@ -115,6 +116,9 @@ function Stat({ label, hint, value }: { label: string; hint?: string; value: str
 }
 
 const styles = StyleSheet.create({
+  heading: {
+    gap: tokens.space.xs,
+  },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -129,13 +133,12 @@ const styles = StyleSheet.create({
   },
   targetLabel: {
     color: tokens.color.onPaperSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...oneLine(tokens.fontSize.caption),
     fontWeight: tokens.fontWeight.bold,
   },
   targetValue: {
     color: tokens.color.onPaper,
-    fontSize: tokens.fontSize.hero,
-    lineHeight: tokens.fontSize.hero * 1.15,
+    ...headline(tokens.fontSize.hero),
   },
   targetUnit: {
     color: tokens.color.onPaperSecondary,
@@ -148,8 +151,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.label + 1,
-    lineHeight: (tokens.fontSize.label + 1) * 1.45,
+    ...paragraph(tokens.fontSize.label + 1),
   },
   stat: {
     flexDirection: 'row',
@@ -167,23 +169,20 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     color: tokens.color.text,
-    fontSize: tokens.fontSize.label,
+    ...oneLine(tokens.fontSize.label),
     fontWeight: tokens.fontWeight.medium,
   },
   statHint: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...paragraph(tokens.fontSize.caption),
   },
   statValue: {
     color: tokens.color.text,
-    fontSize: tokens.fontSize.subtitle,
+    ...oneLine(tokens.fontSize.subtitle),
   },
   disclaimer: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...paragraph(tokens.fontSize.caption),
     textAlign: 'center',
-  },
-  actions: {
-    gap: tokens.space.sm,
   },
 });

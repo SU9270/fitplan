@@ -4,7 +4,7 @@ import type { DiaryEntry } from '../diary/api-types';
 import { entryName } from '../diary/efficiency';
 import { splitPlate } from '../diary/plate-view';
 import { useLocale } from '../i18n';
-import { tokens } from '../theme/tokens';
+import { oneLine, tokens } from '../theme/tokens';
 import { ColorDot } from './color-dot';
 import { type } from './display';
 
@@ -77,11 +77,11 @@ const styles = StyleSheet.create({
   itemName: {
     flex: 1,
     color: tokens.color.text,
-    fontSize: tokens.fontSize.label + 1,
+    ...oneLine(tokens.fontSize.label + 1),
     fontWeight: tokens.fontWeight.medium,
   },
   itemKcal: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.caption,
+    ...oneLine(tokens.fontSize.caption),
   },
 });

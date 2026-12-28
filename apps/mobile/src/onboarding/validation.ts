@@ -6,7 +6,7 @@ const fields = profileInputSchema.shape;
 
 export type StepErrors<K extends string> = Partial<Record<K, MessageKey>>;
 
-/** Per-field problems on the basics step. An empty object means the step is complete. */
+/** Per-field problems on the basics step, in the order of the page. An empty object means the step is complete. */
 export function basicsErrors(draft: OnboardingDraft): StepErrors<'age' | 'sex' | 'height' | 'weight'> {
   const errors: StepErrors<'age' | 'sex' | 'height' | 'weight'> = {};
   if (!fields.age.safeParse(parseNumber(draft.age)).success) errors.age = 'onboarding.error.age';
@@ -25,3 +25,6 @@ export function lifestyleErrors(draft: OnboardingDraft): StepErrors<'activity' |
 }
 
 export const hasErrors = (errors: object): boolean => Object.keys(errors).length > 0;
+
+/** The problem nearest the top of the page: a step shows one at a time, and the next one once it is fixed. */
+export const firstError = (errors: StepErrors<string>): MessageKey | null => Object.values(errors)[0] ?? null;

@@ -12,7 +12,7 @@ import { useLocale } from '../i18n';
 import { failureText, type Failure } from '../lib/request';
 import { mealAt } from '../library/library-view';
 import { setCurrentMeal } from '../photo/hand-over';
-import { tokens } from '../theme/tokens';
+import { oneLine, paragraph, tokens } from '../theme/tokens';
 import { Card } from './card';
 import { type } from './display';
 import { ErrorText, SoftButton, TextButton } from './form';
@@ -144,17 +144,15 @@ const styles = StyleSheet.create({
   },
   text: {
     color: tokens.color.text,
-    fontSize: tokens.fontSize.body,
-    lineHeight: tokens.fontSize.body * 1.5,
+    ...paragraph(tokens.fontSize.body),
   },
   note: {
     color: tokens.color.textTertiary,
-    fontSize: tokens.fontSize.caption,
+    ...paragraph(tokens.fontSize.caption),
   },
   muted: {
     color: tokens.color.textSecondary,
-    fontSize: tokens.fontSize.label,
-    lineHeight: tokens.fontSize.label * 1.45,
+    ...paragraph(tokens.fontSize.label),
   },
   asking: {
     flexDirection: 'row',
@@ -176,11 +174,11 @@ const styles = StyleSheet.create({
   ideaTitle: {
     flex: 1,
     color: tokens.color.text,
-    fontSize: tokens.fontSize.subtitle,
+    ...oneLine(tokens.fontSize.subtitle),
     fontWeight: tokens.fontWeight.bold,
   },
   kcal: {
     color: tokens.color.primary,
-    fontSize: tokens.fontSize.body,
+    ...oneLine(tokens.fontSize.body),
   },
 });
