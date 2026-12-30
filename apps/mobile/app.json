@@ -10,12 +10,17 @@
     ],
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
+    "icon": "./assets/icon.png",
     "ios": {
       "bundleIdentifier": "org.fitplan.app",
       "supportsTablet": false
     },
     "android": {
-      "package": "org.fitplan.app"
+      "package": "org.fitplan.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon-android.png",
+        "backgroundColor": "#1C1C1F"
+      }
     },
     "plugins": [
       "expo-router",
